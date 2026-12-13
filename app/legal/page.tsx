@@ -31,7 +31,7 @@ export default function LegalPage() {
         ] as const
       ).map(([id, n, title, items]) => (
         <section key={id} id={id} className="section wrap" aria-labelledby={`l-${id}`}>
-          <SectionIndex n={n} label={title} />
+          <SectionIndex label={title} />
           <div className="grid">
             <h2 id={`l-${id}`} className="h2 c-1-5">
               {title}

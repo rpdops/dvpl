@@ -42,11 +42,19 @@ export class CloudBuilder {
   /** Height used to normalise aData.w (for the scan band). */
   topY = 60;
 
-  readonly density: number;
+  density: number;
 
   constructor(density: number, seed = 1989) {
     this.density = density;
     this.rand = mulberry32(seed);
+  }
+
+  /** Run fn with density scaled by k: extra detail where the camera ends up close. */
+  detail(k: number, fn: () => void) {
+    const d = this.density;
+    this.density = d * k;
+    fn();
+    this.density = d;
   }
 
   get count() {

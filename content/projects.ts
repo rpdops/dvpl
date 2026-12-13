@@ -99,6 +99,10 @@ export const PROJECTS: Project[] = [
     status: "ongoing",
     milestones: [{ date: "2025-11-01", label: "Inaugurated by the Prime Minister on Chhattisgarh’s 25th foundation day", source: "pmo" }],
     cover: img("gallery/nvs.webp", "Front elevation of the new Chhattisgarh Vidhan Sabha, with domed pavilions above a colonnaded entrance"),
+    gallery: [
+      { src: "/media/dvpl/events/1000014731.webp", alt: "Inauguration of the new Vidhan Sabha building: the portico and lawn", credit: "DVPL" },
+      { src: "/media/dvpl/events/1000014733.webp", alt: "The new assembly chamber under its leaf-pattern ceiling", credit: "DVPL" },
+    ],
     featured: true,
     landmark: true,
     sources: ["live", "pmo", "theprint"],

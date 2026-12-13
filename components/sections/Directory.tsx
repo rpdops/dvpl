@@ -3,17 +3,26 @@ import { getProject } from "@/content/projects";
 import { MEDIA } from "@/content/site";
 import Link from "next/link";
 
-export function ClientGrid({ limit }: { limit?: number }) {
-  const list = limit ? CLIENTS.slice(0, limit) : CLIENTS;
+/** Logo wall: the twelve logos DVPL publishes, then the other clients by name. */
+export function ClientGrid() {
+  const logos = CLIENTS.filter((c) => c.logo);
+  const names = CLIENTS.filter((c) => !c.logo);
   return (
-    <ul className="clients">
-      {list.map((c) => (
-        <li className="client" key={c.abbr}>
-          <span className="client__abbr">{c.abbr}</span>
-          <span className="client__name">{c.name}</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="clients" data-reveal="stagger">
+        {logos.map((c) => (
+          <li className="client" key={c.abbr} title={c.name}>
+            <img src={c.logo} alt={c.name} loading="lazy" width={148} height={148} />
+            <span className="client__name">{c.name}</span>
+          </li>
+        ))}
+      </ul>
+      {names.length > 0 && (
+        <p className="clients__more" data-reveal="up">
+          Also: {names.map((c) => c.name).join(" · ")}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -77,7 +86,7 @@ export function LeadershipDirectory({ groups }: { groups?: string[] }) {
     <div>
       {PEOPLE_GROUPS.filter((g) => !groups || groups.includes(g.id)).map((g) => (
         <div className="people" key={g.id}>
-          <h3 className="mono">{g.label}</h3>
+          <h3 className="people__title">{g.label}</h3>
           <ul>
             {PEOPLE.filter((p) => p.group === g.id).map((p) => (
               <li key={p.name}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+
 import { useEffect, useMemo, useState } from "react";
 import { PROJECTS, SECTOR_LABEL, STATES } from "@/content/projects";
 import type { Project, Sector } from "@/content/types";
@@ -17,13 +19,16 @@ export function ProjectDirectory() {
   const [state, setState] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
 
+  // follow the URL, so nav links such as ?status=ongoing work from any page
+  const params = useSearchParams();
+  const key = params.toString();
   useEffect(() => {
-    const u = new URLSearchParams(location.search);
+    const u = new URLSearchParams(key);
     setQ(u.get("q") ?? "");
     setSector((u.get("sector") as Sector) ?? "");
     setState(u.get("state") ?? "");
     setStatus((u.get("status") as StatusFilter) ?? "all");
-  }, []);
+  }, [key]);
 
   useEffect(() => {
     const u = new URLSearchParams();

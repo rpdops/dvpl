@@ -1,5 +1,80 @@
 /** Navigation, verticals, capabilities, contact, media and downloads. */
 
+/**
+ * Primary navigation, following the live site's menu groups
+ * (Our Journey, Verticals, Projects, Media, Human resource) and labels.
+ * "Testimonial" is left out: the live page has no attributable testimonials.
+ */
+export interface NavLink {
+  label: string;
+  href: string;
+  children?: NavLink[];
+}
+export interface NavGroup {
+  title: string;
+  href: string;
+  links: NavLink[];
+}
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    title: "Our Journey",
+    href: "/company/",
+    links: [
+      { label: "About Us", href: "/company/" },
+      { label: "Director’s Desk", href: "/company/#directors-desk" },
+      { label: "We Build", href: "/infrastructure/#we-build" },
+      { label: "Our Team", href: "/company/#leadership" },
+      { label: "Our Presence", href: "/#presence" },
+      { label: "Our Clientele", href: "/company/#clients" },
+    ],
+  },
+  {
+    title: "Verticals",
+    href: "/infrastructure/",
+    links: [
+      { label: "Infra", href: "/infrastructure/" },
+      {
+        label: "Realty",
+        href: "/realty/",
+        children: [
+          { label: "Evaraa", href: "/realty/#evaraa" },
+          { label: "31 Marina", href: "/realty/#marina" },
+        ],
+      },
+      { label: "Mining", href: "/mining/" },
+    ],
+  },
+  {
+    title: "Projects",
+    href: "/projects/",
+    links: [
+      { label: "Completed", href: "/projects/?status=completed" },
+      { label: "Ongoing", href: "/projects/?status=ongoing" },
+      { label: "Gallery", href: "/media/#gallery" },
+    ],
+  },
+  {
+    title: "Media",
+    href: "/media/",
+    links: [
+      { label: "Achievements", href: "/quality/#achievements" },
+      { label: "Policy", href: "/quality/#policy" },
+      { label: "Events", href: "/media/#events" },
+    ],
+  },
+  {
+    title: "Human resource",
+    href: "/careers/",
+    links: [
+      { label: "Life at DVPL", href: "/careers/" },
+      { label: "Rewards Policy", href: "/careers/#recognition" },
+      { label: "Opportunities", href: "/careers/#opportunities" },
+    ],
+  },
+];
+
+/** Flat list for the footer. */
 export const NAV = [
   { label: "Company", href: "/company/" },
   { label: "Infrastructure", href: "/infrastructure/" },

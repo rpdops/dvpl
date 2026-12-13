@@ -5,11 +5,6 @@ import { CONTACT, DOWNLOADS, NAV, OFFICES } from "@/content/site";
 export function SiteFooter() {
   return (
     <footer className="footer" data-tone="dark">
-      <p className="footer__big">
-        Perform.
-        <br />
-        Transform.
-      </p>
       <div className="footer__cols">
         <div className="footer__col">
           <h2>Dee Vee Projects Limited</h2>
@@ -49,7 +44,7 @@ export function SiteFooter() {
         <div className="footer__col">
           <h2>Site</h2>
           <ul className="small">
-            {NAV.map((n) => (
+            {NAV.filter((n) => n.href !== "/contact/").map((n) => (
               <li key={n.href}>
                 <Link href={n.href}>{n.label}</Link>
               </li>
@@ -86,7 +81,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="footer__base mono">
+      <div className="footer__base">
         <span>© Dee Vee Projects Limited. Content and photographs: DVPL.</span>
         <span>Concept design and development: VOINA. Not the official website.</span>
       </div>

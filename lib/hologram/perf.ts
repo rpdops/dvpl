@@ -10,7 +10,7 @@ export type Tier = "high" | "standard" | "mobile" | "low";
 
 export interface TierConfig {
   tier: Tier;
-  /** sampler density (see docs: ~62k / ~45k / ~34k points before drawRange) */
+  /** sampler density (~103k / ~78k / ~53k / ~43k points before drawRange) */
   density: number;
   /** fraction of the shuffled cloud actually drawn */
   drawFraction: number;
@@ -21,10 +21,10 @@ export interface TierConfig {
 }
 
 export const TIERS: Record<Tier, Omit<TierConfig, "tier">> = {
-  high: { density: 0.42, drawFraction: 1, dpr: 1.75, interactive: true },
-  standard: { density: 0.3, drawFraction: 0.85, dpr: 1.5, interactive: true },
-  mobile: { density: 0.18, drawFraction: 0.55, dpr: 1.5, interactive: true },
-  low: { density: 0.18, drawFraction: 0.35, dpr: 1, interactive: false },
+  high: { density: 0.55, drawFraction: 1, dpr: 1.75, interactive: true },
+  standard: { density: 0.4, drawFraction: 0.9, dpr: 1.5, interactive: true },
+  mobile: { density: 0.26, drawFraction: 0.75, dpr: 1.5, interactive: true },
+  low: { density: 0.18, drawFraction: 0.5, dpr: 1, interactive: false },
 };
 
 export function detectTier(): TierConfig {

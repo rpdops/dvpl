@@ -9,25 +9,25 @@ export const metadata: Metadata = { title: "About this concept", description: "W
 
 /** Every route on the live site, and where its content lives here. */
 const PARITY: [string, string, string][] = [
-  ["/home", "Home: hero, intro, counters, latest and green-rated projects, clients", "/ (hero, sections 02–12)"],
+  ["/home", "Home: hero, intro, counters, latest and green-rated projects, clients", "/"],
   ["/about", "About us: timeline, mission, vision, values", "/company/"],
-  ["/dirdesk", "Director’s desk message", "/company/#leadership"],
-  ["/whatbuild, /services", "We build: ten service areas", "/infrastructure/ · home section 06"],
+  ["/dirdesk", "Director’s desk message", "/company/#directors-desk"],
+  ["/whatbuild, /services", "We build: ten service areas", "/infrastructure/#we-build"],
   ["/ourteam", "Promoters, directors, presidents, VPs, key personnel", "/company/#leadership"],
-  ["/ourmaps", "Presence map: completed and ongoing by city", "Home section 07 · /projects/?state="],
-  ["/ourclients", "Client logo wall", "Home section 08 · /company/ (names; logos need consent)"],
+  ["/ourmaps", "Presence map: completed and ongoing by city", "Home #presence: India map, select a city to see its projects"],
+  ["/ourclients", "Client logo wall", "Home · /company/#clients (the same 12 logos, plus 7 clients by name)"],
   ["/insproject", "Infra vertical", "/infrastructure/"],
   ["/realestate", "Evaraa, brochure form, RERA", "/realty/ (form integration pending)"],
   ["/realestatemarina", "31 Marina", "/realty/ pipeline"],
   ["/mining", "Putulpani iron ore block", "/mining/"],
   ["/completedproject, /ongoingproject, /project", "Filterable project galleries", "/projects/ (search + sector, state, status)"],
-  ["/gallery", "Photo gallery by category", "/media/ gallery · project pages"],
-  ["/certification, /achievment", "ISO, green ratings, appreciation letters", "/quality/"],
-  ["/policy", "Quality, HSE and CSR policy", "/quality/"],
-  ["/events", "Events", "/media/ (dated items pending)"],
+  ["/gallery", "Photo gallery by category", "/media/#gallery · project pages"],
+  ["/certification, /achievment", "ISO, green ratings, appreciation letters", "/quality/#achievements"],
+  ["/policy", "Quality, HSE and CSR policy", "/quality/#policy"],
+  ["/events", "Events", "/media/#events (inauguration photographs + archive)"],
   ["/jointeam", "Life at DVPL", "/careers/"],
   ["/rewardplicy", "Reward and recognition", "/careers/#recognition"],
-  ["/explorecarrier", "Opportunities", "/careers/ (jobs feed pending)"],
+  ["/explorecarrier", "Opportunities", "/careers/#opportunities (jobs feed pending)"],
   ["/testimonial", "Testimonials", "Not migrated: no attributable testimonials supplied"],
   ["/contact", "Contact form and offices", "/contact/ (form not connected)"],
   ["Footer: terms, privacy", "Legal text", "/legal/"],
@@ -45,17 +45,18 @@ export default function ConceptPage() {
       />
 
       <section className="section wrap" aria-labelledby="k-model">
-        <SectionIndex n="01" label="The hero model" />
+        <SectionIndex label="The hero model" />
         <div className="grid" style={{ rowGap: 32 }}>
           <h2 id="k-model" className="h2 c-1-6">
             The Vidhan Sabha, drawn in light.
           </h2>
           <div className="c-7-13 body">
             <p>
-              The opening point cloud is generated in code from about 60,000 points sampled on mathematical surfaces: no 3D file is downloaded. It begins as a
-              plan and rises to an elevation as you scroll, the way a drawing becomes a building.
+              The opening point cloud is generated in code from up to about 100,000 points sampled on mathematical surfaces: no 3D file is downloaded. It
+              begins as a plan seen from high above, then the camera flies down to eye level on the forecourt as you scroll, the way a drawing becomes a
+              building.
             </p>
-            <p className="muted">
+            <p>
               It is an architectural approximation. The front elevation, dome positions, portico column counts and storey heights were read from photographs.
               The three-wing programme comes from official descriptions. The plan depth, courtyards and rear chamber volume are inferred, because no roof plan
               has been published.
@@ -65,7 +66,7 @@ export default function ConceptPage() {
       </section>
 
       <section className="section wrap concrete" aria-labelledby="k-parity">
-        <SectionIndex n="02" label="Content parity" aside={`${PARITY.length} live routes mapped`} />
+        <SectionIndex label="Content parity" />
         <h2 id="k-parity" className="h2" style={{ marginBottom: 48 }}>
           Everything on the current site has a place here.
         </h2>
@@ -92,7 +93,7 @@ export default function ConceptPage() {
       </section>
 
       <section className="section wrap" aria-labelledby="k-verify">
-        <SectionIndex n="03" label="For DVPL to confirm" />
+        <SectionIndex label="For DVPL to confirm" />
         <div className="grid" style={{ rowGap: 32 }}>
           <h2 id="k-verify" className="h2 c-1-6">
             Nothing here is invented. Some of it is unconfirmed.
@@ -112,7 +113,7 @@ export default function ConceptPage() {
       </section>
 
       <section className="section wrap concrete" aria-labelledby="k-src">
-        <SectionIndex n="04" label="Sources" />
+        <SectionIndex label="Sources" />
         <h2 id="k-src" className="sr-only">
           Sources
         </h2>

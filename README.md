@@ -21,16 +21,17 @@ Requires Node 20+. Built with Next.js 16 (App Router, static export), TypeScript
 ```
 app/                     routes (one folder per page; projects/[slug] is pre-rendered per project)
 components/
-  site/                  ConceptNotice, SiteHeader, SiteFooter
-  ui/                    SectionIndex, Figure, MetricGrid, Spec, PageHead
+  site/                  ConceptNotice, SiteHeader (grouped nav), SiteFooter, ScrollFx (scroll animation)
+  ui/                    SectionIndex, Assembly (photo layouts), Figure, MetricGrid, Spec, PageHead
   hero/VidhanSabhaHero   the point-cloud hero (client component)
   projects/              ProjectCard, ProjectDirectory (search + filters)
-  sections/              PresenceMap, Directory (clients, certifications, leadership, media), ContactForm
+  sections/              PresenceMap + PresenceExplorer (India map), Directory (client logos, certifications, leadership, media), ContactForm
 content/                 all company content as typed data, with a source and verification status
   company.ts             identity, metrics, timeline, people, clients, certifications, policies
   projects.ts            the project database
   site.ts                navigation, verticals, capabilities, realty, mining, offices, downloads, media
   sources.ts             every source cited
+  indiaMap.ts            India outline + state lines (generated, see scripts/build-india-map.py)
 lib/hologram/            the WebGL hero, framework-free
   sampler.ts             point sampling primitives
   vidhanSabha.ts         the procedural building
@@ -41,12 +42,13 @@ lib/hologram/            the WebGL hero, framework-free
 public/media/dvpl/       photographs from dvplindia.in (see docs/verification.md)
 docs/                    model notes, content inventory, verification record, audit extracts
 scripts/shoot.mjs        headless visual test driver
+scripts/build-india-map.py  regenerates content/indiaMap.ts from DataMeet GeoJSON
 ```
 
 ## The hero
 
 ### How the building is generated
-`lib/hologram/vidhanSabha.ts` describes the Vidhan Sabha as about 40 architectural calls: `block()` (a parapeted volume with floor lines, piers and window openings), `colonnade()`, `domedTower()` (stepped tiers, drum, dome, finial), plus the forecourt ramps, lawn, boundary wall, trees and a survey grid. Dimensions are in metres. Sources and limits are in [docs/vidhan-sabha-model.md](docs/vidhan-sabha-model.md).
+`lib/hologram/vidhanSabha.ts` describes the Vidhan Sabha as about 40 architectural calls: `block()` (a parapeted volume with floor lines, piers and window openings), `colonnade()`, `domedTower()` (stepped tiers, drum, dome, finial), plus the forecourt drive, lawn, terrace wall, boundary wall, road and street lights, trees, a far tree line and a ground scatter that thins towards the horizon. The central block is sampled at 1.7× density because the camera ends close to it. Dimensions are in metres. Sources and limits are in [docs/vidhan-sabha-model.md](docs/vidhan-sabha-model.md).
 
 ### How particle sampling works
 `lib/hologram/sampler.ts` writes points straight from surface maths, with no intermediate meshes:
@@ -65,34 +67,62 @@ Rest positions are never modified. Recovery comes from the strength envelope, co
 Tuning lives in `engine.ts`: `RADIUS`, `uPush`, and the envelope constants.
 
 ### How the scroll camera works
-The hero is a `230vh` section (`170vh` on phones) with a sticky `100svh` stage. Scroll progress, `-rect.top / (height − viewport)`, is the single source of truth. The engine eases towards it and interpolates spherical coordinates around a moving target:
+The hero is a `280vh` section (`170vh` on phones) with a sticky `100svh` stage. Scroll progress, `-rect.top / (height − viewport)`, is the single source of truth. The engine eases towards it and flies the camera along one quadratic Bézier through three keys (`KEYS` in `engine.ts`), with the look-at target on its own Bézier:
 
-| | polar (from vertical) | field of view | target |
-|---|---|---|---|
-| plan (0) | 1° (avoids the lookAt singularity) | 12° (near-orthographic) | site centre |
-| elevation (1) | 76° | 30° | façade centre |
+| progress | view | lens |
+|---|---|---|
+| 0 | high above the site, looking down at the plan | 36° |
+| 0.5 | three-quarter drone view from the front right | 38° |
+| 1 | eye level on the forecourt lawn, looking up at the portico and dome | 42° |
 
-Distance is recomputed every frame so the model fills a band of the viewport (`BAND`), and the view is lifted with `setViewOffset` to keep the headline clear. Scrolling up reverses it exactly. For testing, `?p=0.5` pins progress.
+Portrait screens have their own keys (head-on, wider lens). Real lenses give true perspective convergence; an earlier long lens (12–30°) flattened the building into a tabletop model. Point size is world-scaled and interpolates with height so the plan does not go dim, and an atmospheric fade dims everything far beyond the building. At the final view the camera drifts slowly sideways so it never sits dead still. Scrolling up reverses it exactly. For testing, `?p=0.5` pins progress.
 
 ### Performance tiers
 `perf.ts` picks a tier from pointer type, viewport, CPU cores and device memory. `?tier=high|standard|mobile|low` overrides it.
 
 | tier | sampler density | points drawn | DPR cap |
 |---|---|---|---|
-| high | 0.42 | ~62k | 1.75 |
-| standard | 0.30 | ~40k | 1.5 |
-| mobile | 0.18 | ~19k | 1.5 |
-| low | 0.18 | ~12k, no dispersion | 1 |
+| high | 0.55 | ~103k | 1.75 |
+| standard | 0.40 | ~70k | 1.5 |
+| mobile | 0.26 | ~40k | 1.5 |
+| low | 0.18 | ~21k, no dispersion | 1 |
 
 After a 2.5 s warm-up the engine averages frame times every 90 frames. Above 26 ms it draws 30% fewer points and lowers the DPR, up to four times; it never steps back up. Rendering pauses when the hero is off-screen (`IntersectionObserver`) or the tab is hidden, and all GPU resources are disposed on unmount. Software rasterisers (SwiftShader, llvmpipe) drop to `low`.
 
-Measured: **47 fps with 62k points on SwiftShader** (a CPU renderer, so the worst case) at 1600×900. Real GPUs are expected to hold 60 fps; verify on target devices.
+Measured: **51 fps with 103k points on SwiftShader** (a CPU renderer, so the worst case) at 1600×763. Real GPUs are expected to hold 60 fps; verify on target devices.
 
 three.js loads as a separate lazy chunk (~123 KB gzip) after the page is interactive. Every hero word is server-rendered HTML.
 
 ### Fallbacks
 - **No WebGL / context lost**: `fallback.ts` projects the same cloud once onto a 2D canvas.
-- **`prefers-reduced-motion`**: a single static elevation view, no scroll camera, no dispersion, no ambient motion, and the hero shrinks to one screen.
+- **`prefers-reduced-motion`**: a single static view, no scroll camera, no dispersion, no ambient motion, no scroll animations anywhere, and the hero shrinks to one screen.
+
+## Scroll animation and photo layouts
+
+`components/site/ScrollFx.tsx` runs every 2D animation from data attributes, with one `IntersectionObserver` for reveals and one for parallax:
+
+| attribute | effect |
+|---|---|
+| `data-reveal="mask"` | headline wipes up from a mask (watched through its parent: Chrome counts `clip-path` in intersection) |
+| `data-reveal="up"` | rises and fades in |
+| `data-reveal="rule"` | section rule draws left to right |
+| `data-reveal="stagger"` | children arrive in sequence |
+| `data-reveal="map"` | India outline draws itself, then the points pop in |
+| `data-reveal="asm"` | photo assembly (below) |
+| `data-count` | number counts up once |
+| `data-parallax` | image drifts inside its frame |
+
+Common patterns (section headings, leads, card grids, tables) are tagged automatically, so pages need little markup. Nothing is hidden until the script has run (`html.fx`), and nothing runs under reduced motion.
+
+`components/ui/Assembly.tsx` lays photographs out on the 12-column grid at different spans, ratios and vertical offsets instead of equal blocks. Each frame is crossed by a brand-blue block along a grid edge, in sequence, leaving the photograph behind; then the image settles and drifts slightly with scroll. `RHYTHM` is a five-step layout used for long lists (the media gallery, sectors).
+
+## Navigation
+
+The header follows the live site's menu: Our Journey, Verticals, Projects, Media, Human resource, plus Contact (`NAV_GROUPS` in `content/site.ts`). Every link goes to a real page or anchor here. "Testimonial" is left out: there are no attributable testimonials.
+
+## Presence map
+
+`PresenceExplorer` draws India from the DataMeet composite boundary (Survey of India outline, CC BY 4.0) with faint state lines, and places each city by its coordinates. Cities closer than a point's width share one point. Selecting a point lists that location's projects with photos and links. To regenerate the paths, download the two GeoJSON files named in `scripts/build-india-map.py` and run it. The state layer predates the 2019 split of Jammu & Kashmir and Ladakh, so that one internal line is missing; the outer boundary is complete.
 
 ## Updating content
 
@@ -113,7 +143,7 @@ The content layer is plain typed data, so a headless CMS can replace it field fo
 | Realty brochure / lead form | The live site posts to a lead endpoint (Salesforce-style fields). Needs credentials from DVPL. |
 | Careers openings | No jobs feed. Needs a CMS list or ATS link. |
 | Downloads | Company profile and Evaraa brochure link to dvplindia.in; certificates and policies need files from DVPL. |
-| Client logos | Shown as names only until use is authorised. |
+| Client logos | The 12 logos from dvplindia.in's client wall are shown; the other 7 clients appear by name. |
 | Analytics | None. |
 
 ## Needs DVPL approval before publishing
@@ -126,6 +156,7 @@ See [docs/verification.md](docs/verification.md). In short: founding year (1989 
 npm run dev -- -p 3456
 node scripts/shoot.mjs "http://localhost:3456/?tier=high"            # desktop: scroll, dispersion, fps, full page
 node scripts/shoot.mjs "http://localhost:3456/?tier=mobile" --mobile # phone
+node scripts/shoot.mjs "http://localhost:3456/?tier=high" --hero     # hero flight only, five positions
 ```
 
 Screenshots go to `test-shots/`, which git ignores.

@@ -7,15 +7,17 @@ The hero model is an **architectural approximation** of the new Chhattisgarh Vid
 | Reference | What it gave us |
 |---|---|
 | DVPL gallery photo `gallery/nvs.webp` (front, near ground level, during construction) | Front elevation: G+2/G+3 wings, central portico with paired columns, stepped tower and drum dome, corner pavilions with domes and ground-floor colonnades |
-| Wikimedia Commons, *Chhattisgarh New Vidhan Sabha, Sector 19, Atal Nagar* (Wikiuser829, CC BY-SA 4.0, 29 Oct 2025) | Whole-complex view from a raised angle: dome count (~11), symmetric three-part composition, 8-column giant portico on a raised entrance, 4-column mid-pavilion porches, 6-column end colonnades, curved elevated forecourt ramp around a lawn, boundary wall and gates |
+| Wikimedia Commons, *Chhattisgarh New Vidhan Sabha, Sector 19, Atal Nagar* (Wikiuser829, CC BY-SA 4.0, 29 Oct 2025) | Whole-complex view from a raised angle: dome count (~11), symmetric three-part composition, giant portico on a raised entrance, 4-column mid-pavilion porches, 6-column end colonnades, curved elevated forecourt ramp around a lawn, boundary wall and gates |
 | India TV photo gallery, 31 Oct 2025 (interiors) | Assembly chamber with a leaf-pattern ceiling and an elongated leaf-shaped skylight (drawn as a leaf outline on the rear chamber roof) |
+| Oneindia and Dynamite News lead photographs, Oct–Nov 2025 (ground level, front) | The central portico: six giant columns across the front with returns, a deep entablature, flat-topped towers either side, the dome close behind on a low drum, and a long retaining wall in front of the terrace |
+| DVPL Events photographs, 1 Nov 2025 | The portico from the lawn; the chamber's leaf-pattern ceiling |
 | PMO / PTI (ThePrint), 1 Nov 2025 | Three wings: A (assembly secretariat), B (main chamber, Central Hall, offices of the Speaker and Chief Minister), C (ministers' offices); about 51 acres |
 
 ## What is read from photographs
 - Symmetry about the central axis; centre block taller than the wings
 - One large drum dome over the centre, two smaller domed towers at the centre block's front corners
 - Per wing: a domed mid-pavilion with a four-column porch, a small dome behind it, and an end pavilion with two domed towers and a six-column ground-floor colonnade
-- Eight-column giant order on a raised terrace at the main entrance
+- Giant order at the main entrance: six columns across the front plus two returns each side, on a raised terrace behind a long retaining wall
 - Curved ramps rising around a front lawn to the entrance terrace
 - Storey counts: centre G+4; wings G+3; end-pavilion fronts G+2
 
@@ -24,6 +26,9 @@ The hero model is an **architectural approximation** of the new Chhattisgarh Vid
 - The **rear chamber volume** behind Wing B and the position of the skylight on its roof
 - Exact dimensions: the model is about 400 m across. That is consistent with the photo's proportions and a 51-acre site, but it is not surveyed.
 - Which dome sits over which hall. Labels name wings only.
+
+## Camera and scale (second pass)
+The first version used a long lens (12–30°) that flattened the building into a tabletop model. The camera now uses real lenses (36–44°) and flies from a high plan view, through a three-quarter drone view, to eye level on the forecourt, so the portico and dome rise above the viewer and the wings recede. The survey grid was removed; a ground that thins towards the horizon, the road, street lights and a far tree line give scale instead.
 
 ## How to improve fidelity
 1. Ask DVPL for a site plan or roof plan, or architectural GA drawings at any level of detail. Swapping dimensions in `lib/hologram/vidhanSabha.ts` takes minutes.

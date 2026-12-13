@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -14,6 +14,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const url = process.argv[2] ?? "http://localhost:3456/";
 const mobile = process.argv.includes("--mobile");
+const heroOnly = process.argv.includes("--hero");
 const out = new URL("../test-shots/", import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
@@ -84,23 +85,28 @@ await sleep(3500);
 
 const prefix = mobile ? "m-" : "d-";
 const hero = await evalJs(`(() => { const h = document.querySelector('.hero'); return h ? h.offsetHeight - innerHeight : 0 })()`);
-for (const p of [0, 0.5, 1]) {
+for (const p of heroOnly ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]) {
   await evalJs(`window.scrollTo(0, ${Math.round(hero * p)})`);
   await sleep(1400);
   await shot(`${prefix}scroll-${p}`);
+}
+if (heroOnly) {
+  ws.close();
+  proc.kill();
+  process.exit(0);
 }
 
 if (!mobile) {
   // dispersion: sweep the cursor across the elevation view, shoot mid-gesture
   for (let i = 0; i <= 14; i++) {
-    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 520 + i * 32, y: 400 + Math.sin(i / 2) * 20 });
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 560 + i * 32, y: 290 + Math.sin(i / 2) * 20 });
     await sleep(30);
   }
   await shot(`${prefix}disperse`);
   // hold still over the portico columns
-  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 800, y: 400 });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 800, y: 290 });
   await sleep(120);
-  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 812, y: 404 });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 812, y: 294 });
   await sleep(250);
   await shot(`${prefix}disperse-hold`);
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1580, y: 120 });
@@ -117,7 +123,7 @@ const total = await evalJs("document.documentElement.scrollHeight");
 let k = 0;
 for (let y = hero + H; y < total; y += H) {
   await evalJs(`window.scrollTo(0, ${y})`);
-  await sleep(450);
+  await sleep(2600);
   await shot(`${prefix}page-${String(++k).padStart(2, "0")}`);
 }
 

@@ -65,7 +65,7 @@ export const vertexShader = /* glsl */ `
 
     // ── point size: constant world size, clamped in pixels ───
     float px = uSize * uScale / max(-mv.z, 1.0);
-    gl_PointSize = clamp(px, 1.0, 3.2) * uDpr * (0.75 + intensity * 0.5);
+    gl_PointSize = clamp(px, 1.0, 4.4) * uDpr * (0.75 + intensity * 0.5);
 
     // ── intensity ────────────────────────────────────────────
     float xn = clamp((position.x + 260.0) / 520.0, 0.0, 1.0);
@@ -76,7 +76,7 @@ export const vertexShader = /* glsl */ `
     float scan = exp(-pow((xn - band) * 16.0, 2.0)) * 0.35 * uMotion;
     float twinkle = 1.0 - 0.12 * uMotion * (0.5 + 0.5 * sin(uTime * 1.3 + seed * 60.0));
 
-    float depthFade = mix(1.0, 0.42, smoothstep(uFadeNear, uFadeFar, -mv.z));
+    float depthFade = mix(1.0, 0.12, smoothstep(uFadeNear, uFadeFar, -mv.z));
 
     vI = clamp(intensity * twinkle + scan + energy * 1.4, 0.0, 1.6);
     vKind = kind;

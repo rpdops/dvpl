@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SectionIndex } from "@/components/ui/SectionIndex";
-import { Figure } from "@/components/ui/Figure";
+import { Assembly } from "@/components/ui/Assembly";
 import { Spec } from "@/components/ui/Spec";
 import { ProjectCard, Status } from "@/components/projects/ProjectCard";
 import { getProject, PROJECTS, relatedProjects, SECTOR_LABEL } from "@/content/projects";
@@ -35,11 +35,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <span aria-hidden>/</span>
           <Link href="/projects/">Projects</Link>
           <span aria-hidden>/</span>
-          <span>{p.id}</span>
+          <span>{p.shortName ?? p.name}</span>
         </nav>
         <div className="grid" style={{ marginTop: 24 }}>
           <h1 className="h1 c-1-9">{p.name}</h1>
-          <p className="c-10-13 mono muted" style={{ alignSelf: "end" }}>
+          <p className="c-10-13" style={{ alignSelf: "end" }}>
             {p.city}, {p.state}
             <br />
             {SECTOR_LABEL[p.sector]}
@@ -51,7 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="wrap">
         {p.cover ? (
-          <Figure image={p.cover} ratio="wide" priority />
+          <Assembly items={[{ src: p.cover.src, alt: p.cover.alt, caption: p.cover.note ?? `Photo: ${p.cover.credit}`, col: "1 / -1", ratio: 21 / 9, from: "left" }]} />
         ) : (
           <div className="pcard__noimg mono" style={{ aspectRatio: "21/9" }}>
             Photograph to be supplied by DVPL
@@ -60,7 +60,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       </div>
 
       <section className="section wrap" aria-labelledby="p-spec">
-        <SectionIndex n="01" label="Project record" aside={p.id} />
+        <SectionIndex label="Project record" />
         <div className="grid" style={{ rowGap: 48 }}>
           <div className="c-1-6">
             <h2 id="p-spec" className="sr-only">
@@ -69,7 +69,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {p.summary ? <p className="lead">{p.summary}</p> : <p className="lead">{p.name} in {p.city}, {p.state}: a {SECTOR_LABEL[p.sector].toLowerCase()} project.</p>}
             {p.milestones?.map((m) => (
               <p key={m.date} className="mt-6">
-                <span className="mono muted">{fmt(m.date)}</span>
+                <span className="muted">{fmt(m.date)}</span>
                 <br />
                 {m.label}
               </p>
@@ -90,7 +90,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ]}
             />
             {official.length > 0 && (
-              <p className="small muted mt-5">
+              <p className="mt-5">
                 Public record:{" "}
                 {official.map((s, i) => (
                   <span key={s!.id}>
@@ -108,22 +108,26 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       {p.gallery && p.gallery.length > 0 && (
         <section className="section wrap" aria-labelledby="p-gal">
-          <SectionIndex n="02" label="Gallery" />
+          <SectionIndex label="Gallery" />
           <h2 id="p-gal" className="sr-only">
             Gallery
           </h2>
-          <div className="grid" style={{ rowGap: 32 }}>
-            {p.gallery.map((g) => (
-              <div key={g.src} className="sp-6">
-                <Figure image={g} />
-              </div>
-            ))}
-          </div>
+          <Assembly
+            items={p.gallery.map((g, i) => ({
+              src: g.src,
+              alt: g.alt,
+              caption: g.alt,
+              note: g.note ?? `Photo: ${g.credit}`,
+              col: i % 2 ? "7 / span 6" : "1 / span 5",
+              ratio: i % 2 ? 3 / 2 : 4 / 5,
+              offset: i % 2 ? 8 : 0,
+            }))}
+          />
         </section>
       )}
 
       <section className="section wrap concrete" aria-labelledby="p-rel">
-        <SectionIndex n={p.gallery?.length ? "03" : "02"} label="Related projects" />
+        <SectionIndex label="Related projects" />
         <h2 id="p-rel" className="sr-only">
           Related projects
         </h2>

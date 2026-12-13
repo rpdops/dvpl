@@ -1,6 +1,6 @@
 /**
  * Static fallback: the same procedural point cloud, projected once onto a
- * 2D canvas from the elevation view. Used when WebGL is unavailable or the
+ * 2D canvas from the final eye-level view. Used when WebGL is unavailable or the
  * context is lost. No three.js dependency.
  */
 import { buildVidhanSabha } from "./vidhanSabha";
@@ -16,19 +16,18 @@ export function renderStaticCloud(canvas: HTMLCanvasElement) {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const { positions, data, count } = buildVidhanSabha(0.22);
+  const { positions, data, count } = buildVidhanSabha(0.3);
 
-  // simple perspective camera: 11° above the horizon, slightly west
-  const elev = (11 * Math.PI) / 180;
-  const az = -0.13;
-  const dist = Math.max(520, 470 / (w / h));
-  const target = [0, 24, 0];
-  const cam = [target[0] + dist * Math.cos(elev) * Math.sin(az), target[1] + dist * Math.sin(elev), target[2] + dist * Math.cos(elev) * Math.cos(az)];
+  // the engine's final view (engine.ts KEYS): eye level on the forecourt
+  const portrait = w / h < 0.9;
+  const cam = portrait ? [0, 9, 200] : [34, 12, 215];
+  const target = portrait ? [0, 22, 0] : [-4, 16, 0];
+  const fov = portrait ? 52 : 42;
   // basis
   const f = norm([target[0] - cam[0], target[1] - cam[1], target[2] - cam[2]]);
   const r = norm(cross(f, [0, 1, 0]));
   const u = cross(r, f);
-  const focal = h / (2 * Math.tan((30 * Math.PI) / 360));
+  const focal = h / (2 * Math.tan((fov * Math.PI) / 360));
 
   ctx.globalCompositeOperation = "lighter";
   for (let i = 0; i < count; i++) {

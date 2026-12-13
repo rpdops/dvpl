@@ -12,7 +12,7 @@
  */
 
 import * as THREE from "three";
-import { buildVidhanSabha, MODEL_BOUNDS } from "./vidhanSabha";
+import { buildVidhanSabha } from "./vidhanSabha";
 import { fragmentShader, TRAIL, vertexShader } from "./shaders";
 import { isSoftwareRenderer, TIERS, type TierConfig } from "./perf";
 
@@ -42,10 +42,37 @@ export interface Hologram {
 const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Camera keyframes in spherical coordinates around a moving target. */
-const CAM = {
-  plan: { polar: 0.018, azimuth: 0, fov: 12, target: new THREE.Vector3(0, 0, MODEL_BOUNDS.plan.centerZ - 20) },
-  elevation: { polar: 1.33, azimuth: -0.13, fov: 30, target: new THREE.Vector3(0, 24, 0) },
+/**
+ * Camera path. Three keys, joined by one quadratic Bézier through the middle
+ * key, so the move is a single continuous flight:
+ *   0   plan: high above the site, looking straight down (slight tilt keeps
+ *       the domes rising towards the lens)
+ *   0.5 aerial: a three-quarter drone view from the front right
+ *   1   eye level on the forecourt lawn, looking up at the portico and dome
+ * A real lens (34–44°) gives true convergence; the old long lens flattened
+ * the building into a model.
+ */
+type Key = { pos: THREE.Vector3; target: THREE.Vector3; fov: number };
+const KEYS: Record<"landscape" | "portrait", [Key, Key, Key]> = {
+  landscape: [
+    { pos: new THREE.Vector3(0, 640, 30), target: new THREE.Vector3(0, 0, 8), fov: 36 },
+    { pos: new THREE.Vector3(150, 190, 300), target: new THREE.Vector3(-6, 6, 10), fov: 38 },
+    { pos: new THREE.Vector3(34, 12, 215), target: new THREE.Vector3(-4, 16, 0), fov: 42 },
+  ],
+  portrait: [
+    { pos: new THREE.Vector3(0, 760, 40), target: new THREE.Vector3(0, 0, 10), fov: 46 },
+    { pos: new THREE.Vector3(90, 230, 360), target: new THREE.Vector3(0, 10, 10), fov: 50 },
+    { pos: new THREE.Vector3(0, 9, 200), target: new THREE.Vector3(0, 22, 0), fov: 52 },
+  ],
+};
+
+const bezier = (out: THREE.Vector3, a: THREE.Vector3, m: THREE.Vector3, c: THREE.Vector3, t: number) => {
+  // control point chosen so the curve passes through m at t = 0.5
+  const cx = 2 * m.x - (a.x + c.x) / 2;
+  const cy = 2 * m.y - (a.y + c.y) / 2;
+  const cz = 2 * m.z - (a.z + c.z) / 2;
+  const u = 1 - t;
+  return out.set(u * u * a.x + 2 * u * t * cx + t * t * c.x, u * u * a.y + 2 * u * t * cy + t * t * c.y, u * u * a.z + 2 * u * t * cz + t * t * c.z);
 };
 
 export function createHologram(opts: HologramOptions): Hologram {
@@ -57,14 +84,14 @@ export function createHologram(opts: HologramOptions): Hologram {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(CAM.plan.fov, 1, 5, 6000);
+  const camera = new THREE.PerspectiveCamera(36, 1, 2, 4000);
 
   /* ── geometry ─────────────────────────────────────────────── */
   const model = buildVidhanSabha(cfg.density);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(model.positions, 3));
   geometry.setAttribute("aData", new THREE.BufferAttribute(model.data, 4));
-  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 20, 0), 400);
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 20, 0), 1200);
   let drawn = Math.round(model.count * cfg.drawFraction);
   geometry.setDrawRange(0, drawn);
 
@@ -72,7 +99,7 @@ export function createHologram(opts: HologramOptions): Hologram {
   const uniforms = {
     uTime: { value: 0 },
     uReveal: { value: reducedMotion ? 2 : 0 },
-    uSize: { value: 0.9 },
+    uSize: { value: 0.32 },
     uScale: { value: 1 },
     uDpr: { value: 1 },
     uAspect: { value: 1 },
@@ -125,47 +152,37 @@ export function createHologram(opts: HologramOptions): Hologram {
   const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
   const tmpTarget = new THREE.Vector3();
 
-  const fitDistance = (fovDeg: number, w: number, h: number) => {
-    const t = Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2);
-    return Math.max(w / 2 / (t * camera.aspect), h / 2 / t);
-  };
+  const tmpPos = new THREE.Vector3();
+  let clock = 0;
 
   const placeCamera = () => {
     const e = ease(progress);
-    const portrait = camera.aspect < 1;
-    // portrait: head-on and a little higher, so side walls stay edge-on
-    const endPolar = portrait ? 1.2 : CAM.elevation.polar;
-    const endAz = portrait ? 0 : CAM.elevation.azimuth;
-    const polar = lerp(CAM.plan.polar, endPolar, e) + parallax.y * 0.01 * e;
-    const az = lerp(CAM.plan.azimuth, endAz, e) + parallax.x * 0.02;
-    // portrait: flatter lens so the long façade does not shear at the edges
-    const fov = lerp(CAM.plan.fov, CAM.elevation.fov, e) * (portrait ? 0.7 : 1);
-    tmpTarget.lerpVectors(CAM.plan.target, CAM.elevation.target, e);
+    const [k0, k1, k2] = KEYS[camera.aspect < 0.9 ? "portrait" : "landscape"];
+    bezier(tmpPos, k0.pos, k1.pos, k2.pos, e);
+    bezier(tmpTarget, k0.target, k1.target, k2.target, e);
+    const fov = e < 0.5 ? lerp(k0.fov, k1.fov, e * 2) : lerp(k1.fov, k2.fov, e * 2 - 1);
 
-    // plan: fit the site plan; elevation: fit the façade width
-    // the model is framed into a band (BAND of the viewport height) so the
-    // headline and project block at the bottom never sit on top of it
-    const BAND = portrait ? 0.52 : 0.66;
-    const planW = portrait ? 330 : MODEL_BOUNDS.plan.width;
-    const planH = (portrait ? 330 : 280) / BAND;
-    const elevW = portrait ? 330 : MODEL_BOUNDS.elevation.width * 1.06;
-    const dPlan = fitDistance(fov, planW, planH) * 1.02;
-    const dElev = fitDistance(fov, elevW, MODEL_BOUNDS.elevation.height * 3);
-    const dist = lerp(dPlan, dElev, e);
+    // cursor parallax + a slow drift so the final view never sits dead still
+    const drift = reducedMotion ? 0 : Math.sin(clock * 0.11) * 5 * e;
+    tmpPos.x += parallax.x * (6 + 10 * e) + drift;
+    tmpPos.y += parallax.y * 3 * e;
 
-    const sp = Math.sin(polar);
-    camera.position.set(tmpTarget.x + dist * sp * Math.sin(az), tmpTarget.y + dist * Math.cos(polar), tmpTarget.z + dist * sp * Math.cos(az));
+    camera.position.copy(tmpPos);
     camera.fov = fov;
-    camera.near = Math.max(5, dist * 0.2);
-    camera.far = dist * 4;
-    // lift the frame: model centre sits at ~42% of the viewport height
-    camera.setViewOffset(width, height, 0, height * 0.08, width, height);
+    const dist = tmpPos.distanceTo(tmpTarget);
+    camera.near = 2;
+    camera.far = 2600;
+    // keep the bottom band clear for the headline: lift the frame
+    camera.setViewOffset(width, height, 0, height * lerp(0.02, camera.aspect < 0.9 ? 0.04 : 0.1, e), width, height);
     camera.updateProjectionMatrix();
     camera.lookAt(tmpTarget);
 
     uniforms.uScale.value = height / (2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2));
-    uniforms.uFadeNear.value = dist * 0.85;
-    uniforms.uFadeFar.value = dist * 1.9;
+    // world-size points: larger from high up so the plan does not go dim
+    uniforms.uSize.value = lerp(0.78, 0.32, e);
+    // atmospheric depth: things beyond the building fade into the night
+    uniforms.uFadeNear.value = dist * 1.1;
+    uniforms.uFadeFar.value = dist * 3.2;
   };
 
   /* ── pointer trail ────────────────────────────────────────── */
@@ -284,6 +301,7 @@ export function createHologram(opts: HologramOptions): Hologram {
     let animating = false;
     if (!reducedMotion) {
       uniforms.uTime.value = t;
+      clock = t;
       if (uniforms.uReveal.value < 1.6) {
         uniforms.uReveal.value = Math.min(1.6, t / 1.5);
         animating = true;
@@ -306,7 +324,7 @@ export function createHologram(opts: HologramOptions): Hologram {
 
     onFrame?.({
       progress,
-      elevationDeg: 90 - THREE.MathUtils.radToDeg(lerp(CAM.plan.polar, camera.aspect < 1 ? 1.2 : CAM.elevation.polar, ease(progress))),
+      elevationDeg: THREE.MathUtils.radToDeg(Math.asin(Math.max(-1, Math.min(1, (camera.position.y - tmpTarget.y) / Math.max(1, camera.position.distanceTo(tmpTarget)))))),
       points: drawn,
       tier: cfg.tier,
       project,

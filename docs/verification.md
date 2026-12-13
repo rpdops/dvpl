@@ -23,7 +23,7 @@ Internal working document; it is not rendered on public pages. Audit date: 14 De
 | `/whatbuild` `/services` | Ten service areas with descriptions | `/infrastructure/`, home 06 | Migrated (rewritten tighter) |
 | `/ourteam` | Promoters, WTDs, directors, president, VPs, key personnel with photos | `/company/#leadership` | Names migrated; **photos withheld pending approval** |
 | `/ourmaps` | Leaflet map, 29 cities | Home 07 SVG survey map, `/projects/?state=` | Migrated; 4 coordinates corrected (below) |
-| `/ourclients` | 12 client logos | Home 08, `/company/` | Names only; logos need authorisation |
+| `/ourclients` | 12 client logos | Home `#clients`, `/company/#clients` | Same 12 logos, taken from the live site (`/icons/*`), cropped to the logo square |
 | `/insproject` | Infra vertical | `/infrastructure/` | Migrated |
 | `/realestate` | Evaraa: logo, renders, amenities, RERA no., brochure lead form, sales contacts; pipeline (Motibagh, Satna, Sector 31) | `/realty/` | Migrated; **lead form not connected** |
 | `/realestatemarina` | 31 Marina | `/realty/` pipeline | Consolidated |
@@ -53,7 +53,7 @@ Internal working document; it is not rendered on public pages. Audit date: 14 De
 | Vidhan Sabha status | "Ongoing" | Live site map | Live site not updated since inauguration? Confirm DVPL scope and handover |
 | Green ratings: CARO GRIHA 5, AIIA ASSOCHAM 5 GEM, IIM Sambalpur GRIHA 4, ESIC Indore GRIHA 3 | as stated | Live site | Verified official |
 | IGNCA: CPWD second best project 2021 | as stated | Live site | Verified official |
-| Clients | 17 names | Live site logos (12) + profile (5 more: RVNL, IRCON, MECON, MP PWD, MHADA, NRANVP) | Mixed; confirm the full list |
+| Clients | 19 | Live site logo wall (12: CPWD, NHAI, NBCC, AAI, NPCIL, NALCO, SECL, SECR, Bridge & Roof, MRIDC, CGMSC, MPIDC) + brief/profile names (7: RVNL, IRCON, NTPC, MECON, MP PWD, MHADA, NRANVP) | Logo wall verified-official; the 7 names need confirming |
 | People and groups | as live site Our Team | Live site | Verified; **titles shown only where the profile gives them** (presidents and VPs) |
 | Rishabh Agrawal "independent" | profile | Brief | Historical profile |
 | Brijesh Kumar Patel (additional director, Mar 2026) | not shown | Brief (registry) | Confirm before adding |
@@ -86,3 +86,14 @@ Not migrated: "Undisclosed" (Ernakulam, Kerala), which appears on the live map w
 All project photographs are DVPL's own, downloaded from `dvplindia.in`, and are about 600–1000 px wide. **High-resolution originals are needed** for full-bleed use. The Dee Vee House image is an illustration and is captioned as one. Leadership and employee portraits were deliberately not used.
 
 The Wikimedia Commons photograph (CC BY-SA 4.0) was used only as a modelling reference and is not published on the site.
+
+
+## Added in the second pass (14 Dec 2026)
+
+| Item | Source | Notes |
+|---|---|---|
+| 12 client logos (`public/media/dvpl/logos/`) | dvplindia.in `/icons/*`, as shown on its client wall | Cropped to remove the tile shadow; names from the live site's captions (B&R = Bridge & Roof Co. (India) Ltd; MRIDCL = Maharashtra Rail Infrastructure Development Corporation) |
+| Inauguration photographs (`events/`) | dvplindia.in Events page | Captioned there as the inauguration of the new Vidhan Sabha building |
+| Award photographs (`employees/`) | dvplindia.in Rewards page | Matched to names and awards as published there |
+| India outline and state lines (`content/indiaMap.ts`) | DataMeet India community, CC BY 4.0 | Outer boundary follows the Survey of India composite; the state layer predates the 2019 Jammu & Kashmir / Ladakh split |
+| Navigation groups and labels | dvplindia.in header menu (bundle) | Our Journey, Verticals, Projects, Media, Human resource; Testimonial omitted (no content) |

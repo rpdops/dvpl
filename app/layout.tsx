@@ -3,6 +3,7 @@ import "./globals.css";
 import { ConceptNotice } from "@/components/site/ConceptNotice";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { ScrollFx } from "@/components/site/ScrollFx";
 
 export const metadata: Metadata = {
   title: {
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <ScrollFx />
       </body>
     </html>
   );

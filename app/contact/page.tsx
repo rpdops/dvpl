@@ -16,14 +16,14 @@ export default function ContactPage() {
     <>
       <PageHead crumb="Contact" title="Contact" lead={`Offices are open ${CONTACT.hours.toLowerCase()}.`} />
       <section className="section wrap" aria-labelledby="ct-off">
-        <SectionIndex n="01" label="Offices" />
+        <SectionIndex label="Offices" />
         <h2 id="ct-off" className="sr-only">
           Offices
         </h2>
         <div className="grid" style={{ rowGap: 32 }}>
           {OFFICES.map((o, i) => (
             <div key={o.type} className={`${i === 0 ? "c-1-7" : "c-7-13"} rule-top`}>
-              <p className="mono muted">{o.type}</p>
+              <p className="muted">{o.type}</p>
               <h3 className="h3" style={{ margin: "16px 0 8px" }}>
                 {o.name}
               </h3>
@@ -40,7 +40,7 @@ export default function ContactPage() {
         </div>
       </section>
       <section className="section wrap concrete" aria-labelledby="ct-routes">
-        <SectionIndex n="02" label="Enquiries" />
+        <SectionIndex label="Enquiries" />
         <div className="grid" style={{ rowGap: 48 }}>
           <div className="c-1-5">
             <h2 id="ct-routes" className="h2">

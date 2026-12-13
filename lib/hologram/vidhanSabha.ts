@@ -116,26 +116,54 @@ export function buildVidhanSabha(density: number) {
   b.topY = 58;
 
   /* ── WING B: central block ───────────────────────────────────────── */
-  block(b, -55, 55, -50, 30, 0, STOREY * 5, { floors: 5, bay: 5.5 });
+  // The camera's last frame is a close, low view of this block, so it is
+  // sampled at higher density than the wings.
+  let domeTop = 0;
+  b.detail(1.7, () => {
+    block(b, -55, 55, -50, 30, 0, STOREY * 5, { floors: 5, bay: 5.5, skip: ["front"] });
+    // front face either side of the towers (the portico covers the middle)
+    for (const s of [-1, 1]) {
+      const x0 = s > 0 ? 29 : -55;
+      facade(b, [x0, 0, 30], [1, 0, 0], 26, STOREY * 5, 5, 5.2, true);
+    }
+    facade(b, [-17, 5, 30], [1, 0, 0], 34, STOREY * 5 - 5, 4, 5.6, true);
 
-  // raised entrance terrace (the forecourt ramps arrive here)
-  block(b, -36, 36, 30, 46, 0, 5, { floors: 1, bay: 6, windows: false, parapet: 1.1, skip: ["back"] });
-  // giant order: eight columns over two storeys
-  colonnade(b, -26, 26, 43.5, 5, 19, 8, 1.05);
-  // portico roof slab
-  b.loop([[-30, 19, 30], [30, 19, 30], [30, 19, 46], [-30, 19, 46]], 0.4, 1, KIND.EDGE);
-  b.loop([[-30, 21, 30], [30, 21, 30], [30, 21, 46], [-30, 21, 46]], 0.4, 1, KIND.EDGE);
-  b.quad([-30, 21, 30], [60, 0, 0], [0, 0, 16], 0.05, 0.35, KIND.SURFACE);
-  b.quad([-30, 19, 46], [60, 0, 0], [0, 2, 0], 0.35, 0.6, KIND.FACADE);
+    // raised entrance terrace: a long retaining wall across the front with a
+    // balustrade; the forecourt drive climbs to it (photos: PTI, Oneindia)
+    block(b, -62, 62, 30, 54, 0, 5, { floors: 1, bay: 4.5, windows: false, parapet: 0, skip: ["back"] });
+    b.line([-62, 6.1, 54], [62, 6.1, 54], 0.32, 0.9, KIND.EDGE);
+    for (let x = -62; x <= 62; x += 2.4) b.line([x, 5, 54], [x, 6.1, 54], 0.3, 0.45, KIND.FACADE);
 
-  // stepped crown + great dome over the Central Hall
-  const domeTop = domedTower(b, 0, -11, STOREY * 5, [[68, 50, 4.5], [48, 34, 3.5]], 12, 8, 12);
-  // lantern + flag mast
-  b.cylinder(0, domeTop, -11, 1.6, 2.4, { rings: 2, ribs: 8, spacing: 0.25, intensity: 1, kind: KIND.ORNAMENT });
-  b.line([0, domeTop + 2.4, -11], [0, domeTop + 9, -11], 0.18, 1, KIND.EDGE, 0.01);
+    // towers flanking the portico, G+5, flat parapet tops
+    for (const s of [-1, 1]) {
+      const [x0, x1] = s > 0 ? [17, 29] : [-29, -17];
+      block(b, x0, x1, 22, 40, 5, 28, { floors: 5, bay: 4, parapet: 1.2, roofFill: 0.05 });
+      block(b, x0 + 2, x1 - 2, 24, 38, 28, 31, { floors: 1, bay: 4, windows: false, parapet: 0.6 });
+    }
 
-  // corner towers of the central block
-  for (const s of [-1, 1]) domedTower(b, s * 44, 16, STOREY * 5, [[16, 16, 5], [11, 11, 3]], 4.2, 3.4, 4.2);
+    // giant order: six columns across the front plus two returns each side
+    colonnade(b, -14.5, 14.5, 49, 5, 23, 6, 1.15);
+    for (const s of [-1, 1]) {
+      colonnade(b, s * 14.5, s * 14.5, 42.5, 5, 23, 1, 1.15);
+      colonnade(b, s * 14.5, s * 14.5, 36, 5, 23, 1, 1.15);
+    }
+    // deep entablature + cornice over the portico
+    for (const y of [23, 24.4, 26.6]) b.loop([[-17.5, y, 31], [17.5, y, 31], [17.5, y, 51], [-17.5, y, 51]], 0.3, 1, KIND.EDGE);
+    b.quad([-17.5, 23, 51], [35, 0, 0], [0, 3.6, 0], 0.5, 0.6, KIND.FACADE);
+    b.quad([-17.5, 26.6, 31], [35, 0, 0], [0, 0, 20], 0.05, 0.35, KIND.SURFACE);
+    // the entrance doors behind the columns
+    for (let x = -10; x <= 10; x += 5) b.loop([[x - 1.4, 5, 30.2], [x + 1.4, 5, 30.2], [x + 1.4, 11, 30.2], [x - 1.4, 11, 30.2]], 0.35, 0.7, KIND.FACADE);
+
+    // stepped base, low drum and great dome over the Central Hall, set just
+    // behind the portico as in the front photographs
+    domeTop = domedTower(b, 0, -4, STOREY * 5, [[60, 46, 4], [42, 32, 3]], 13, 5, 13);
+    // lantern + flag mast
+    b.cylinder(0, domeTop, -4, 1.6, 2.4, { rings: 2, ribs: 8, spacing: 0.25, intensity: 1, kind: KIND.ORNAMENT });
+    b.line([0, domeTop + 2.4, -4], [0, domeTop + 10, -4], 0.16, 1, KIND.EDGE, 0.01);
+
+    // domed corner towers of the central block
+    for (const s of [-1, 1]) domedTower(b, s * 44, 16, STOREY * 5, [[16, 16, 5], [11, 11, 3]], 4.2, 3.4, 4.2);
+  });
 
   // main chamber volume behind the central hall (inferred), with the
   // elongated leaf-shaped skylight read from interior photographs
@@ -196,60 +224,83 @@ export function buildVidhanSabha(density: number) {
   }
 
   /* ── SITE ─────────────────────────────────────────────────────────── */
-  // survey grid
-  for (let x = -300; x <= 300; x += 20) b.line([x, 0, -180], [x, 0, 200], 2.2, x === 0 ? 0.32 : 0.16, KIND.SITE, 0.02);
-  for (let z = -180; z <= 200; z += 20) b.line([-300, 0, z], [300, 0, z], 2.2, 0.16, KIND.SITE, 0.02);
-  // ground scatter
-  b.quad([-320, 0, -200], [640, 0, 0], [0, 0, 410], 0.006, 0.16, KIND.SITE);
+  // Ground: no survey grid (it read as a tabletop). Instead a ground scatter
+  // that thins with distance out to the horizon, so the building sits in a
+  // landscape at true scale.
+  b.quad([-240, 0, -150], [480, 0, 0], [0, 0, 360], 0.006, 0.14, KIND.SITE);
+  {
+    const n = Math.round(9000 * b.density);
+    for (let i = 0; i < n; i++) {
+      const a = b.rand() * Math.PI * 2;
+      const r = 240 + Math.pow(b.rand(), 1.6) * 900;
+      b.point(Math.cos(a) * r * 1.2, 0, 20 + Math.sin(a) * r, 0.1 + b.rand() * 0.1, KIND.SITE);
+    }
+  }
 
-  // forecourt lawn and the curved ramps that climb to the entrance terrace
-  const LZ = 104;
-  const R = 58;
-  b.ring(0, 0.05, LZ, 50, 0.6, 0.4, KIND.SITE);
-  b.disc(0, 0.05, LZ, 50, 0.05, 0.22, KIND.SITE);
-  for (const s of [-1, 1]) {
-    const t0 = 0.34;
-    const t1 = Math.PI * 0.97;
-    const steps = Math.round(180 * density) + 20;
+  // forecourt: an elliptical lawn wrapped by the curved drive that climbs
+  // from the ground to the entrance terrace (Wikimedia Commons view)
+  const LZ = 54;
+  {
+    const steps = Math.round(260 * b.density) + 24;
     for (let i = 0; i < steps; i++) {
-      const t = t0 + ((i + b.rand()) / steps) * (t1 - t0);
-      const h = 5 * (1 - (t - t0) / (t1 - t0));
-      for (const rr of [R - 4, R + 4]) {
-        const x = s * Math.sin(t) * rr;
-        const z = LZ - Math.cos(t) * rr;
-        b.point(x, h, z, 0.9, KIND.SITE);
-        b.point(x, h + 1.1, z, 0.7, KIND.SITE);
-        if (rr > R && b.rand() < h / 5) b.point(x, b.rand() * h, z, 0.35, KIND.SITE);
+      const a = Math.PI * (i + b.rand()) / steps;
+      // lawn edge
+      b.point(Math.cos(a) * 112, 0.05, LZ + Math.sin(a) * 72, 0.45, KIND.SITE);
+    }
+    b.disc(0, 0.05, LZ + 36, 60, 0.03, 0.2, KIND.SITE);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < steps; i++) {
+        const t = (i + b.rand()) / steps; // 0 at the terrace, 1 at the ground
+        const a = (t * Math.PI) / 2;
+        const h = 5 * (1 - t);
+        for (const off of [-4.5, 4.5]) {
+          const x = s * (62 + off + 50 * Math.sin(a));
+          const z = LZ + (1 - Math.cos(a)) * 74 + off * 0.2;
+          b.point(x, h, z, 0.9, KIND.SITE);
+          b.point(x, h + 1.1, z, 0.7, KIND.SITE);
+          if (off > 0 && b.rand() < h / 5) b.point(x, b.rand() * h, z, 0.35, KIND.SITE);
+        }
       }
     }
   }
 
   // boundary wall with piers and central gate
-  b.line([-260, 1.8, 178], [260, 1.8, 178], 0.7, 0.4, KIND.SITE);
-  for (let x = -260; x <= 260; x += 13) b.line([x, 0, 178], [x, x === 0 ? 0 : 2.4, 178], 0.3, 0.5, KIND.SITE);
-  for (const x of [-9, 9]) b.line([x, 0, 178], [x, 6, 178], 0.2, 0.8, KIND.SITE);
+  b.line([-260, 1.8, 178], [260, 1.8, 178], 0.7, 0.45, KIND.SITE);
+  for (let x = -260; x <= 260; x += 13) b.line([x, 0, 178], [x, Math.abs(x) < 10 ? 0 : 2.4, 178], 0.3, 0.5, KIND.SITE);
+  for (const x of [-11, 11]) b.cylinder(x, 0, 178, 1.2, 6.5, { rings: 2, ribs: 6, spacing: 0.4, intensity: 0.7, kind: KIND.SITE });
 
-  // trees
-  for (let x = -240; x <= 240; x += 26) if (Math.abs(x) > 40) b.tree(x + (b.rand() - 0.5) * 8, 166 + (b.rand() - 0.5) * 6, 10, 4.2 + b.rand() * 1.6);
-  for (const s of [-1, 1]) for (let z = -100; z <= 120; z += 30) b.tree(s * (232 + b.rand() * 20), z, 11, 4.5 + b.rand() * 2);
+  // the arterial road in front of the site, with a planted median
+  for (const z of [196, 210, 214, 228]) b.line([-900, 0.02, z], [900, 0.02, z], z === 210 || z === 214 ? 1.6 : 1.1, 0.32, KIND.SITE, 0.1);
+  for (let x = -880; x <= 880; x += 18) b.line([x, 0.02, 203], [x + 7, 0.02, 203], 0.9, 0.28, KIND.SITE);
+  for (let x = -880; x <= 880; x += 18) b.line([x, 0.02, 221], [x + 7, 0.02, 221], 0.9, 0.28, KIND.SITE);
+  // street lights along the road
+  for (let x = -420; x <= 420; x += 42) b.line([x, 0, 212], [x, 11, 212], 0.4, 0.4, KIND.SITE, 0.02);
+
+  // trees: an avenue inside the wall, groves at the sides, a far tree line
+  for (let x = -240; x <= 240; x += 22) if (Math.abs(x) > 70) b.tree(x + (b.rand() - 0.5) * 8, 166 + (b.rand() - 0.5) * 6, 10, 4.2 + b.rand() * 1.6);
+  b.detail(0.6, () => {
+    for (const s of [-1, 1]) for (let z = -120; z <= 140; z += 24) b.tree(s * (228 + b.rand() * 26), z, 11, 4.5 + b.rand() * 2);
+  });
+  // far tree line: sparse, it only has to read as a horizon
+  b.detail(0.18, () => {
+    for (let i = 0; i < 80; i++) {
+      const a = Math.PI * (1.05 + b.rand() * 0.9);
+      const r = 420 + b.rand() * 260;
+      b.tree(Math.cos(a) * r * 1.3, 20 + Math.sin(a) * r, 12, 6 + b.rand() * 4);
+    }
+  });
 
   // atmospheric dust above the model
-  const dustN = Math.round(700 * density);
+  const dustN = Math.round(700 * b.density);
   for (let i = 0; i < dustN; i++) {
     b.point((b.rand() - 0.5) * 520, 4 + b.rand() * 80, -130 + b.rand() * 260, 0.1 + b.rand() * 0.15, KIND.DUST);
   }
 
   const anchors: ModelAnchors = {
     wingA: [-150, 46, 4],
-    wingB: [0, domeTop + 16, -11],
+    wingB: [0, domeTop + 16, -4],
     wingC: [150, 46, 4],
   };
 
   return { ...b.build(), anchors };
 }
-
-/** Overall extents, used by the camera to frame the model. */
-export const MODEL_BOUNDS = {
-  plan: { width: 420, depth: 300, centerZ: 10 },
-  elevation: { width: 420, height: 62 },
-};

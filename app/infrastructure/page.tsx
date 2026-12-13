@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/ui/PageHead";
 import { SectionIndex } from "@/components/ui/SectionIndex";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { Assembly, RHYTHM } from "@/components/ui/Assembly";
 import { PROJECTS, SECTOR_LABEL } from "@/content/projects";
 import { CAPABILITIES, EXECUTION } from "@/content/site";
 import type { Sector } from "@/content/types";
@@ -18,8 +18,8 @@ export default function InfraPage() {
         title="DVPL Infra"
         lead="The company’s established engineering, procurement and construction business, building for government departments, public-sector undertakings and private clients."
       />
-      <section className="section wrap" aria-labelledby="i-cap">
-        <SectionIndex n="01" label="Capabilities" />
+      <section id="we-build" className="section wrap" aria-labelledby="i-cap">
+        <SectionIndex label="We build" />
         <h2 id="i-cap" className="sr-only">
           Capabilities
         </h2>
@@ -45,20 +45,24 @@ export default function InfraPage() {
           ))}
         </ol>
       </section>
-      {sectors.map((sec, i) => {
+      {sectors.map((sec) => {
         const list = PROJECTS.filter((p) => p.vertical === "infra" && p.sector === sec && p.cover);
         if (!list.length) return null;
         return (
           <section key={sec} className="section wrap" aria-labelledby={`i-${sec}`}>
-            <SectionIndex n={String(i + 2).padStart(2, "0")} label={SECTOR_LABEL[sec]} aside={`${PROJECTS.filter((p) => p.sector === sec).length} on record`} />
-            <h2 id={`i-${sec}`} className="sr-only">
+            <h2 id={`i-${sec}`} className="h2 mb-8">
               {SECTOR_LABEL[sec]}
             </h2>
-            <div className="results">
-              {list.slice(0, 6).map((p) => (
-                <ProjectCard key={p.slug} project={p} />
-              ))}
-            </div>
+            <Assembly
+              items={list.slice(0, 5).map((p, k) => ({
+                ...RHYTHM[k],
+                src: p.cover!.src,
+                alt: p.cover!.alt,
+                caption: p.shortName ?? p.name,
+                note: p.city,
+                href: `/projects/${p.slug}/`,
+              }))}
+            />
             <p className="mt-6">
               <Link className="arrow" href={`/projects/?sector=${sec}`}>
                 All {SECTOR_LABEL[sec].toLowerCase()} projects

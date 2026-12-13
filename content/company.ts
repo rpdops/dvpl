@@ -104,23 +104,29 @@ export const ORG_STRUCTURE = [
   { name: "Procurement", units: ["Procurement", "Inventory management"] },
 ];
 
-/** Names only. Logos need authorisation before use. */
-export const CLIENTS = [
-  { abbr: "CPWD", name: "Central Public Works Department" },
-  { abbr: "NHAI", name: "National Highways Authority of India" },
-  { abbr: "AAI", name: "Airports Authority of India" },
-  { abbr: "NBCC", name: "NBCC (India) Limited" },
+/**
+ * Clients. The twelve with a logo are the logo wall on dvplindia.in
+ * (/ourclients), files taken from the live site; the rest are names from the
+ * brief / company profile with no logo on the live site.
+ */
+export const CLIENTS: { abbr: string; name: string; logo?: string }[] = [
+  { abbr: "CPWD", name: "Central Public Works Department", logo: "/media/dvpl/logos/cpwd.png" },
+  { abbr: "NHAI", name: "National Highways Authority of India", logo: "/media/dvpl/logos/nhai.png" },
+  { abbr: "NBCC", name: "NBCC (India) Limited", logo: "/media/dvpl/logos/nbcc.png" },
+  { abbr: "AAI", name: "Airports Authority of India", logo: "/media/dvpl/logos/aai.png" },
+  { abbr: "NPCIL", name: "Nuclear Power Corporation of India", logo: "/media/dvpl/logos/npcil.png" },
+  { abbr: "NALCO", name: "National Aluminium Company", logo: "/media/dvpl/logos/nalco.png" },
+  { abbr: "SECL", name: "South Eastern Coalfields Limited", logo: "/media/dvpl/logos/secl.png" },
+  { abbr: "SECR", name: "South East Central Railway", logo: "/media/dvpl/logos/secr.png" },
+  { abbr: "B&R", name: "Bridge & Roof Co. (India) Ltd", logo: "/media/dvpl/logos/bridge-roof.png" },
+  { abbr: "MRIDC", name: "Maharashtra Rail Infrastructure Development Corporation", logo: "/media/dvpl/logos/mridc.png" },
+  { abbr: "CGMSC", name: "Chhattisgarh Medical Services Corporation", logo: "/media/dvpl/logos/cgmsc.png" },
+  { abbr: "MPIDC", name: "MP Industrial Development Corporation", logo: "/media/dvpl/logos/mpidc.png" },
   { abbr: "RVNL", name: "Rail Vikas Nigam Limited" },
   { abbr: "IRCON", name: "IRCON International" },
   { abbr: "NTPC", name: "NTPC Limited" },
-  { abbr: "NPCIL", name: "Nuclear Power Corporation of India" },
-  { abbr: "NALCO", name: "National Aluminium Company" },
-  { abbr: "SECL", name: "South Eastern Coalfields Limited" },
-  { abbr: "SECR", name: "South East Central Railway" },
   { abbr: "MECON", name: "MECON Limited" },
-  { abbr: "CGMSC", name: "Chhattisgarh Medical Services Corporation" },
   { abbr: "MP PWD", name: "Madhya Pradesh Public Works Department" },
-  { abbr: "MPIDC", name: "MP Industrial Development Corporation" },
   { abbr: "MHADA", name: "Maharashtra Housing and Area Development Authority" },
   { abbr: "NRANVP", name: "Nava Raipur Atal Nagar Vikas Pradhikaran" },
 ];
@@ -158,8 +164,8 @@ export const POLICIES = {
 };
 
 export const RECOGNITION = [
-  { name: "Jay Prakash Sinha", award: "Best Performance of the Year 2024", location: "Head Office, Raipur" },
-  { name: "Babita Jaiswal", award: "Punctuality Award of the Year 2024", location: "Head Office, Raipur" },
-  { name: "Rameshwar Seth", award: "Best Employee, Food Services, 2024", location: "Head Office, Raipur" },
-  { name: "Nayan Jyoti Chowdhury", award: "Best Employee of the Year 2023", location: "Head Office, Raipur" },
+  { name: "Jay Prakash Sinha", award: "Best Performance of the Year 2024", location: "Head Office, Raipur", photo: "/media/dvpl/employees/IMG-20251014-WA0000.webp" },
+  { name: "Babita Jaiswal", award: "Punctuality Award of the Year 2024", location: "Head Office, Raipur", photo: "/media/dvpl/employees/IMG-20251014-WA0001.webp" },
+  { name: "Rameshwar Seth", award: "Best Employee, Food Services, 2024", location: "Head Office, Raipur", photo: "/media/dvpl/employees/IMG-20251014-WA0002.webp" },
+  { name: "Nayan Jyoti Chowdhury", award: "Best Employee of the Year 2023", location: "Head Office, Raipur", photo: "/media/dvpl/employees/1000015306.jpg" },
 ];
