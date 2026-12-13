@@ -1,0 +1,131 @@
+/** Navigation, verticals, capabilities, contact, media and downloads. */
+
+export const NAV = [
+  { label: "Company", href: "/company/" },
+  { label: "Infrastructure", href: "/infrastructure/" },
+  { label: "Realty", href: "/realty/" },
+  { label: "Mining", href: "/mining/" },
+  { label: "Projects", href: "/projects/" },
+  { label: "Quality & HSE", href: "/quality/" },
+  { label: "Media", href: "/media/" },
+  { label: "Careers", href: "/careers/" },
+  { label: "Contact", href: "/contact/" },
+];
+
+export const VERTICALS = [
+  {
+    id: "infra",
+    index: "01",
+    name: "Infrastructure",
+    href: "/infrastructure/",
+    line: "EPC for government buildings, campuses, hospitals, roads, railways, water and industry.",
+    image: "/media/dvpl/landmarkProjectspic/landmark05.webp",
+    imageAlt: "IIM Sambalpur permanent campus",
+  },
+  {
+    id: "realty",
+    index: "02",
+    name: "Realty",
+    href: "/realty/",
+    line: "Homes and commercial destinations in Naya Raipur, Raipur and Satna, led by Evaraa.",
+    image: "/media/dvpl/realestates/Evaraaimages_01.webp",
+    imageAlt: "Evaraa by Dee Vee, illustrative render",
+    imageNote: "Illustrative render (DVPL)",
+  },
+  {
+    id: "mining",
+    index: "03",
+    name: "Mining",
+    href: "/mining/",
+    line: "The Putulpani iron ore block near Keonjhar, Odisha: 100.137 hectares.",
+    image: "/media/dvpl/mining/m1img.jpg",
+    imageAlt: "Iron ore landscape, Keonjhar region",
+  },
+] as const;
+
+/** The nine areas the live site's "We Build" page describes. */
+export const CAPABILITIES = [
+  { id: "institutional", name: "Government & institutional buildings", text: "Legislative, administrative and office buildings for central and state agencies." },
+  { id: "education", name: "Educational institutions", text: "Campuses for schools, universities and national institutes, several with GRIHA ratings." },
+  { id: "healthcare", name: "Hospitals & medical colleges", text: "Teaching hospitals, medical colleges, hostels and staff quarters." },
+  { id: "commercial", name: "Commercial & industrial", text: "Business districts, IT parks, transport terminals and plant works." },
+  { id: "residential", name: "Residential construction", text: "Townships and housing, including PMAY and authority housing schemes." },
+  { id: "roads", name: "Roads & highways", text: "Rehabilitation and upgradation of national highways." },
+  { id: "railways", name: "Railways", text: "Track, bridges and associated civil works." },
+  { id: "water", name: "Water supply & irrigation", text: "Canal works, cross drainage and supply systems." },
+  { id: "electrification", name: "Electrification", text: "Power infrastructure for communities and industry." },
+  { id: "recreational", name: "Culture & recreation", text: "Public, cultural and recreational spaces." },
+];
+
+export const EXECUTION = [
+  { step: "01", name: "Tendering", text: "Business development and tendering teams qualify and price each opportunity." },
+  { step: "02", name: "Planning & PMO", text: "A project management office runs buildings and infrastructure through execution." },
+  { step: "03", name: "Procurement", text: "Central procurement and inventory management supply every site." },
+  { step: "04", name: "Execution", text: "Site teams and 500+ subcontractors build to specification and schedule." },
+  { step: "05", name: "Quality control", text: "An in-house civil laboratory and project QC under ISO 9001." },
+  { step: "06", name: "Handover", text: "Delivered under ISO 14001 and 45001 environmental and safety systems." },
+];
+
+export const REALTY = {
+  flagship: {
+    name: "Evaraa",
+    by: "Evaraa by Dee Vee",
+    location: "Naya Raipur, Chhattisgarh",
+    rera: "PCGRERA080725001945",
+    amenities: ["Swimming pool", "Zen garden", "Pets park", "Splash play area", "Sports bar cabana"],
+    images: ["/media/dvpl/realestates/Evaraaimages_01.webp", "/media/dvpl/realestates/Evaraaimages_02.webp", "/media/dvpl/realestates/Evaraaimages_04.webp"],
+    note: "Images are illustrative and do not represent actual project visuals (DVPL).",
+  },
+  pipeline: [
+    { name: "31 Marina", location: "Lakefront, Sector 31, Naya Raipur", text: "A residential development by the Sector 31 lakefront." },
+    { name: "Destination Center Motibagh", location: "Motibagh Chowk, Raipur", text: "A commercial enclave at Motibagh Chowk." },
+    { name: "Destination Center Satna", location: "Satna, Madhya Pradesh", text: "A 13-storey mixed-use tower." },
+  ],
+  contact: { phones: ["+91 84629 78888", "+91 72474 05555"], email: "inforealestate@dvplindia.in" },
+};
+
+export const MINING = {
+  name: "Putulpani Iron Ore Block",
+  location: "About 25 km from Keonjhar, Odisha",
+  area: "100.137 hectares",
+  text: [
+    "DVPL’s first mining venture is the Putulpani iron ore block in Keonjhar district, Odisha.",
+    "The company states its intent to balance progress with preservation, with benchmarks in efficiency, safety and sustainability.",
+  ],
+  images: ["/media/dvpl/mining/m1img.jpg", "/media/dvpl/mining/m2img.jpg"],
+};
+
+export const OFFICES = [
+  {
+    type: "Head office",
+    name: "Dee Vee House",
+    lines: ["Moulshree Vihar", "Opp. Hotel Babylon, VIP Road", "Raipur, Chhattisgarh"],
+    image: "/media/dvpl/dvhouse.webp",
+  },
+  {
+    type: "Registered office",
+    name: "Korba",
+    lines: ["Power House Road", "Korba, Chhattisgarh 495678"],
+  },
+];
+
+export const CONTACT = {
+  general: "info@dvplindia.in",
+  careers: "hr@dvplindia.com",
+  realty: "inforealestate@dvplindia.in",
+  hours: "Monday to Saturday, 9:00 am to 6:00 pm",
+};
+
+export const DOWNLOADS = [
+  { name: "Company profile", type: "PDF", href: "https://www.dvplindia.in/DB/profile.pdf", note: "Hosted on dvplindia.in" },
+  { name: "Evaraa brochure", type: "PDF", href: "https://www.dvplindia.in/Evarra_brochure.pdf", note: "Hosted on dvplindia.in. The live site asks for contact details first." },
+  { name: "ISO certificates", type: "PDF", note: "To be supplied by DVPL" },
+  { name: "Quality and HSE policies", type: "PDF", note: "To be supplied by DVPL" },
+];
+
+export const MEDIA = [
+  { date: "2025-11-01", kind: "Inauguration", title: "New Chhattisgarh Vidhan Sabha inaugurated at Nava Raipur", text: "The Prime Minister inaugurated the new assembly building on the state’s 25th foundation day.", source: "pmo", href: "/projects/chhattisgarh-vidhan-sabha/" },
+  { date: "2025", kind: "Milestone", title: "Turnover passes ₹1,000 crore", text: "DVPL’s timeline records turnover above ₹1,000 crore and more than 100 projects delivered.", source: "live" },
+  { date: "2024", kind: "Recognition", title: "Employee recognition, 2024", text: "Best Performance, Punctuality and Food Services awards at the Raipur head office.", source: "live", href: "/careers/#recognition" },
+  { date: "2021", kind: "Award", title: "CPWD: second best project of 2021", text: "Indira Gandhi National Centre for the Arts, Janpath, New Delhi.", source: "live", href: "/projects/ignca-janpath/" },
+];

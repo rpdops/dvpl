@@ -1,0 +1,27 @@
+{
+  "name": "dvpl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Speculative website reconstruction for Dee Vee Projects Limited, by VOINA. Concept, not the official site.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx serve out",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.2.5",
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.9.0"
+  }
+}

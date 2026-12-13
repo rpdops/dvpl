@@ -1,0 +1,320 @@
+[
+ {
+  "name": "Ambikapur, Chhattisgarh",
+  "lat": 23.116667,
+  "lng": 83.2,
+  "completed": [
+   "Medical College Building"
+  ],
+  "ongoing": [],
+  "image": "./gallery/g013.webp"
+ },
+ {
+  "name": "Bilaspur, Chhattisgarh",
+  "lat": 22.078056,
+  "lng": 82.139167,
+  "completed": [],
+  "ongoing": [
+   "Guru Ghasidas Vishwavidyalaya"
+  ],
+  "image": "./latestProjects/latestp08.png"
+ },
+ {
+  "name": "Nava Raipur , Chhattisgarh",
+  "lat": 21.233333,
+  "lng": 81.633333,
+  "completed": [
+   "Housing Project (HIG, MIG & External Development) Work at Sector-12",
+   "Sevagram",
+   "Housing Project (HIG, MIG & External Development) Work at Sector-29",
+   "CBD Complex Phase-2, Sector 21",
+   "Commercial Retail Phase-1, CBD Complex, Sector 21",
+   "Composite Housing Scheme at sector 29",
+   "Housing Project (HIG, MIG & External Development) Work at Sector-29 (Group-C)",
+   "H.Q. Building, Western Region-II, NTPC Ltd. at Sector-24",
+   "Construction of Paryawas Bhawan (Compm.Bid)"
+  ],
+  "ongoing": [
+   "New Vidhan Sabha Bhawan",
+   "CBD Complex, Sector 21"
+  ],
+  "image": "./gallery/nvs.webp"
+ },
+ {
+  "name": "Pathrapali, Chhattisgarh",
+  "lat": 22.07,
+  "lng": 82.1,
+  "completed": [
+   "Bilaspur to Pathrapali Road Project"
+  ],
+  "ongoing": [],
+  "image": "./gallery/g07.webp"
+ },
+ {
+  "name": "Sipat, Chhattisgarh",
+  "lat": 21.3,
+  "lng": 81.8,
+  "completed": [],
+  "ongoing": [
+   "Excavation & Loading of Ash / Ash Loading Silos"
+  ],
+  "image": "./gallery/sipat.png"
+ },
+ {
+  "name": "Delhi",
+  "lat": 28.613895,
+  "lng": 77.2090057,
+  "completed": [
+   "Hotel Janpath",
+   "Parliament Complex",
+   "India Press Building at Minto Road"
+  ],
+  "ongoing": [
+   "Delhi Transport Corporation (DTC), Vasant Vihar"
+  ],
+  "image": "./landmarkProjectspic/landmark6.png"
+ },
+ {
+  "name": "Goa, Goa",
+  "lat": 15.299326,
+  "lng": 74.123993,
+  "completed": [
+   "All India Institute of Ayurveda (AIIA)"
+  ],
+  "ongoing": [],
+  "image": "./landmarkProjectspic/landmark1.png"
+ },
+ {
+  "name": "Yamuna Nagar, Haryana",
+  "lat": 30.129474,
+  "lng": 77.273104,
+  "completed": [],
+  "ongoing": [
+   "Government Medical College"
+  ],
+  "image": "./latestProjects/latestp05.png"
+ },
+ {
+  "name": "Indore, Madhya Pradesh",
+  "lat": 22.717736,
+  "lng": 75.85859,
+  "completed": [
+   "ESIC Hospital",
+   "P.M.A.Y Phase 1 & 2"
+  ],
+  "ongoing": [
+   "IT Park-3 Complex Including A Five Star Hotel & Work Premises"
+  ],
+  "image": "./latestProjects/latestp04.png"
+ },
+ {
+  "name": "Jabalpur, Madhya Pradesh",
+  "lat": 23.181467,
+  "lng": 79.986407,
+  "completed": [],
+  "ongoing": [
+   "New State Judicial Academy"
+  ],
+  "image": "./gallery/jbp.webp"
+ },
+ {
+  "name": "Shahdol, Madhya Pradesh",
+  "lat": 23.3,
+  "lng": 80.15,
+  "completed": [
+   "Construction of New Medical College and upgradation of Hospital"
+  ],
+  "ongoing": [],
+  "image": "./gallery/g012.webp"
+ },
+ {
+  "name": "Singrauli, Madhya Pradesh",
+  "lat": 24.187,
+  "lng": 82.675,
+  "completed": [
+   "Government Medical College",
+   "P.M.A.Y. Singrauli Municipal Corporation"
+  ],
+  "ongoing": [
+   "Government Teaching Hospital Building"
+  ],
+  "image": "./494908565.jpg"
+ },
+ {
+  "name": "Bhandara, Maharashtra",
+  "lat": 21.18,
+  "lng": 79.58,
+  "completed": [
+   "Canal Work Including Cross Drainage"
+  ],
+  "ongoing": [
+   "Government Medical College"
+  ],
+  "image": "./latestProjects/latestp03.png"
+ },
+ {
+  "name": "Chhatrapati Sambhaji Nagar, Maharashtra",
+  "lat": 19.9975,
+  "lng": 73.7898,
+  "completed": [],
+  "ongoing": [
+   "Construction Of 1056 EWS Under PMAY"
+  ],
+  "image": "./gallery/csn.webp"
+ },
+ {
+  "name": "Deori, Maharashtra",
+  "lat": 20.72,
+  "lng": 79.05,
+  "completed": [
+   "Rehabilitation and up-gradation of NH-53"
+  ],
+  "ongoing": [],
+  "image": "./gallery/g06.webp"
+ },
+ {
+  "name": "Gondia, Maharashtra",
+  "lat": 21.4667,
+  "lng": 80.1333,
+  "completed": [],
+  "ongoing": [
+   "Government Medical College, Hostels, Staff Quarters"
+  ],
+  "image": "./latestProjects/latestp02.png"
+ },
+ {
+  "name": "Hingoli, Maharashtra",
+  "lat": 19.7167,
+  "lng": 77.15,
+  "completed": [],
+  "ongoing": [
+   "Government Medical College and Allied Buildings"
+  ],
+  "image": "./latestProjects/latestp02.png"
+ },
+ {
+  "name": "Nagpur, Maharashtra",
+  "lat": 21.146633,
+  "lng": 79.08886,
+  "completed": [
+   "Visveswaraya National Institute of Technology (VNIT)"
+  ],
+  "ongoing": [
+   "Railway Projects Between Itwari and Nagbhir Section"
+  ],
+  "image": "./gallery/g02.webp"
+ },
+ {
+  "name": "Pune, Maharashtra",
+  "lat": 18.52043,
+  "lng": 73.856743,
+  "completed": [],
+  "ongoing": [
+   "ESIC Hospital"
+  ],
+  "image": "./latestProjects/latestp06.png"
+ },
+ {
+  "name": "Damanjodi, OD",
+  "lat": 20.6495,
+  "lng": 84.8894,
+  "completed": [],
+  "ongoing": [
+   "Nalco 5th stream of alumina Plant"
+  ],
+  "image": "./icons/nalco.png"
+ },
+ {
+  "name": "Koraput, Odisha",
+  "lat": 18.8165,
+  "lng": 82.6359,
+  "completed": [],
+  "ongoing": [
+   "Central University of Odisha"
+  ],
+  "image": "./latestProjects/latestp01.png"
+ },
+ {
+  "name": "Sambalpur, Odisha",
+  "lat": 21.4671,
+  "lng": 83.9696,
+  "completed": [
+   "IIM Sambalpur"
+  ],
+  "ongoing": [],
+  "image": "./landmarkProjectspic/landmark5.png"
+ },
+ {
+  "name": "Talcher, Odisha",
+  "lat": 20.8193,
+  "lng": 85.0157,
+  "completed": [],
+  "ongoing": [
+   "Talcher Fertilizers Limited"
+  ],
+  "image": "./gallery/g017.webp"
+ },
+ {
+  "name": "Hyderabad, Telangana",
+  "lat": 17.385,
+  "lng": 78.4867,
+  "completed": [
+   "Civil Aviation Research Org. (CARO) "
+  ],
+  "ongoing": [],
+  "image": "./landmarkProjectspic/landmark2.png"
+ },
+ {
+  "name": "Noida, Uttar Pradesh",
+  "lat": 28.5355,
+  "lng": 77.391,
+  "completed": [
+   "ICAI's Building"
+  ],
+  "ongoing": [
+   "Dream Valley Phase-3",
+   "Botanical Garden "
+  ],
+  "image": "./latestProjects/latestp09.png"
+ },
+ {
+  "name": "Gandhi Nagar, Gujarat",
+  "lat": 23.218795158695265,
+  "lng": 72.6348999168693,
+  "completed": [],
+  "ongoing": [
+   "Niwas Complex in Sec-17"
+  ],
+  "image": "./dvpl1-rbg.png"
+ },
+ {
+  "name": "Chhatrapati Sambhaji Nagar (Aurangabad), Maharashtra",
+  "lat": 19.88557495905843,
+  "lng": 75.33609520944492,
+  "completed": [],
+  "ongoing": [
+   "Pradhan Mantri Awas Yogana(1056 EWS)"
+  ],
+  "image": "./gallery/csn.webp"
+ },
+ {
+  "name": "Sindri, Jharkhand",
+  "lat": 23.7487190480587,
+  "lng": 86.70601247167247,
+  "completed": [
+   "Demolition, Land Development & Boundry Wall Repair Work"
+  ],
+  "ongoing": [],
+  "image": "./icons/jhpdil.png"
+ },
+ {
+  "name": "Ernakulam, Kerala",
+  "lat": 9.991798051083792,
+  "lng": 76.2869852537926,
+  "completed": [],
+  "ongoing": [
+   "Undisclosed"
+  ],
+  "image": "./dvpl1-rbg.png"
+ }
+]

@@ -1,0 +1,88 @@
+# Content inventory and verification record
+
+Internal working document; it is not rendered on public pages. Audit date: 14 Dec 2026.
+
+## How the live site was audited
+
+`dvplindia.in` is a client-rendered React SPA (Vite build, Apache host). The `/home` HTML is an empty shell, so the audit read the production JS bundle (`/assets/index-DA-1WO_2.js`), which holds every route, label, text string and data array. Extracts are saved in `docs/reference/`:
+
+- `live-site-copy.txt`: every visible text string longer than 25 characters
+- `live-site-presence-map.json`: the "Our Presence" dataset (29 locations with completed and ongoing projects and coordinates)
+
+`robots.txt` and `sitemap.xml` returned nothing over HTTPS (the site timed out on 443). Plain HTTP worked. No authentication was bypassed; only public assets were read.
+
+**Not inspected:** the 64-page company profile PDF (`/DB/profile.pdf`). Profile-derived facts come from the VOINA brief's summary and are marked `historical-profile`. The CRISIL report was not inspected either.
+
+## Live routes → new pages
+
+| Live route | Component(s) | New location | Status |
+|---|---|---|---|
+| `/` `/home` | Loader, hero carousel, about text, counters (35+, 13, 100+, 500+, 3000+, 240+), green-rated carousel, latest projects carousel, client logo marquee | `/` sections 01–12 | Migrated |
+| `/about` | Timeline (1989, 2012, 2025), mission, vision, values | `/company/` 02–03 | Migrated |
+| `/dirdesk` | Leadership message (Dinesh Kumar Patel, on behalf of promoters and WTDs) | `/company/#leadership`, home 10 | Migrated (trimmed) |
+| `/whatbuild` `/services` | Ten service areas with descriptions | `/infrastructure/`, home 06 | Migrated (rewritten tighter) |
+| `/ourteam` | Promoters, WTDs, directors, president, VPs, key personnel with photos | `/company/#leadership` | Names migrated; **photos withheld pending approval** |
+| `/ourmaps` | Leaflet map, 29 cities | Home 07 SVG survey map, `/projects/?state=` | Migrated; 4 coordinates corrected (below) |
+| `/ourclients` | 12 client logos | Home 08, `/company/` | Names only; logos need authorisation |
+| `/insproject` | Infra vertical | `/infrastructure/` | Migrated |
+| `/realestate` | Evaraa: logo, renders, amenities, RERA no., brochure lead form, sales contacts; pipeline (Motibagh, Satna, Sector 31) | `/realty/` | Migrated; **lead form not connected** |
+| `/realestatemarina` | 31 Marina | `/realty/` pipeline | Consolidated |
+| `/mining` | Putulpani block, 100.137 ha, 25 km from Keonjhar | `/mining/` | Migrated |
+| `/completedproject` `/ongoingproject` `/project` | Filterable galleries with search by name, client, state, city | `/projects/` | Migrated + sector/state/status filters + detail pages |
+| `/gallery` | Category gallery | `/media/` gallery | Migrated |
+| `/certification` `/achievment` | ISO certificates, green-rated certificates, appreciation letters | `/quality/` | ISO list migrated; certificate scans pending |
+| `/policy` | Quality, HSE, CSR policy text | `/quality/` | Migrated |
+| `/events` | 2 event photos (no captions or dates) | `/media/` | **Not migrated**: no dates or captions to publish |
+| `/jointeam` | Life at DVPL, quote, culture text | `/careers/` | Migrated |
+| `/rewardplicy` | Four employee awards with photos | `/careers/#recognition` | Names and awards migrated; photos withheld |
+| `/explorecarrier` | Opportunities, job portal links (Naukri, Indeed, Glassdoor, AmbitionBox icons) | `/careers/` | Email route migrated; portal URLs not found in bundle |
+| `/testimonial` | Testimonial | n/a | **Not migrated**: no attributable testimonials |
+| `/contact` | Offices, hours, contact form | `/contact/` | Migrated; form not connected |
+| Footer | Terms of use, privacy policy | `/legal/` | Migrated |
+
+## Facts and their status
+
+| Fact | Value used | Source | Status |
+|---|---|---|---|
+| Founding year | 1989 | Live site timeline + profile | **Conflict**: CRISIL says 1980. Confirm. |
+| Incorporation | 4 June 2012, CIN U45209CT2012PLC000382 | Brief (MCA) + live site | Verified (CIN matches live site, which drops the last digit) |
+| Metrics 35+ / 13 / 100+ / 500+ / 3000+ / 240+ lakh sq ft | as stated | Live site counters | Verified official; date them before launch |
+| ₹1,000 crore turnover in 2025 | as stated | Live site timeline | Verified official |
+| CRISIL A/Positive, A1, ₹1,688 cr, ₹6,853 cr order book | stored, hidden | Brief | **Client approval required** (`FEATURES.credentials`) |
+| Vidhan Sabha inaugurated 1 Nov 2025 | as stated | PMO | Verified official (government) |
+| Vidhan Sabha status | "Ongoing" | Live site map | Live site not updated since inauguration? Confirm DVPL scope and handover |
+| Green ratings: CARO GRIHA 5, AIIA ASSOCHAM 5 GEM, IIM Sambalpur GRIHA 4, ESIC Indore GRIHA 3 | as stated | Live site | Verified official |
+| IGNCA: CPWD second best project 2021 | as stated | Live site | Verified official |
+| Clients | 17 names | Live site logos (12) + profile (5 more: RVNL, IRCON, MECON, MP PWD, MHADA, NRANVP) | Mixed; confirm the full list |
+| People and groups | as live site Our Team | Live site | Verified; **titles shown only where the profile gives them** (presidents and VPs) |
+| Rishabh Agrawal "independent" | profile | Brief | Historical profile |
+| Brijesh Kumar Patel (additional director, Mar 2026) | not shown | Brief (registry) | Confirm before adding |
+| Evaraa RERA PCGRERA080725001945 | as stated | Live site | Verified official |
+| Realty renders | Evaraa images | Live site (marked illustrative there) | Shown with an "illustrative render" note |
+| Mining: Putulpani, 100.137 ha | as stated | Live site | Verified; **operational status not stated** (auction award vs operating mine unconfirmed) |
+
+## Projects
+
+51 records (`content/projects.ts`): 46 `verified-official` from the live site, 4 `historical-profile` (HUDCO plus three profile-only), 1 `client-approval`.
+
+Profile-only, status `unconfirmed` (never shown as ongoing): GMC Manendragarh, GMC Janjgir-Champa, Gevra associated infrastructure, RAPS spent-fuel storage (**sensitive**: publish only approved information).
+
+Possible duplicates to confirm: "Hotel Janpath" (map, Delhi completed) and "IGNCA, Janpath" (gallery). Treated as one record. The two "Chhatrapati Sambhaji Nagar" map entries are the same PMAY project.
+
+Not migrated: "Undisclosed" (Ernakulam, Kerala), which appears on the live map with no name.
+
+### Coordinate corrections (live map → this site)
+| City | Live map | Used | Why |
+|---|---|---|---|
+| Chhatrapati Sambhaji Nagar (1st entry) | 19.9975, 73.7898 | 19.886, 75.336 | Live value is near Nashik |
+| Damanjodi | 20.65, 84.89 | 18.76, 82.92 | Live value is in Angul district |
+| Sipat | 21.3, 81.8 | 22.13, 82.29 | Live value is near Raipur |
+| Shahdol | 23.3, 80.15 | 23.3, 81.36 | Longitude off by about 1.2° |
+| Deori | 20.72, 79.05 | 21.07, 80.37 | Deori, Gondia district |
+| Goa | 15.30, 74.12 | 15.65, 73.83 | Dhargal (North Goa), not the state centroid |
+
+## Images
+
+All project photographs are DVPL's own, downloaded from `dvplindia.in`, and are about 600–1000 px wide. **High-resolution originals are needed** for full-bleed use. The Dee Vee House image is an illustration and is captioned as one. Leadership and employee portraits were deliberately not used.
+
+The Wikimedia Commons photograph (CC BY-SA 4.0) was used only as a modelling reference and is not published on the site.
