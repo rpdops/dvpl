@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -15,6 +15,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 const url = process.argv[2] ?? "http://localhost:3456/";
 const mobile = process.argv.includes("--mobile");
 const heroOnly = process.argv.includes("--hero");
+const cursorOnly = process.argv.includes("--cursor");
+const navOnly = process.argv.includes("--nav");
 const out = new URL("../test-shots/", import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
@@ -85,6 +87,63 @@ await sleep(3500);
 
 const prefix = mobile ? "m-" : "d-";
 const hero = await evalJs(`(() => { const h = document.querySelector('.hero'); return h ? h.offsetHeight - innerHeight : 0 })()`);
+if (navOnly) {
+  // page transition: click a link, shoot the curtain rising, covered, lifting, settled
+  const click = (sel) => evalJs(`document.querySelector(${JSON.stringify(sel)})?.click()`);
+  const state = () => evalJs(`JSON.stringify({ path: location.pathname, hash: location.hash, y: Math.round(scrollY), cls: document.documentElement.className, curtain: document.querySelector('.curtain')?.dataset.state })`);
+  await evalJs(`window.scrollTo({ top: 1800, behavior: "instant" })`);
+  await sleep(600);
+  await click('footer a[href="/company/"], a[href="/company/"]');
+  for (const [ms, name] of [[150, "rising"], [350, "covered"], [400, "lifting"], [900, "settled"]]) {
+    await sleep(ms);
+    await shot(`${prefix}nav-${name}`);
+    console.log(name, await state());
+  }
+  await evalJs("history.back()");
+  await sleep(200);
+  await shot(`${prefix}nav-back`);
+  console.log("back", await state());
+  await sleep(1200);
+  // cross-page hash link
+  await click('a[href="/company/#leadership"]');
+  await sleep(2200);
+  await shot(`${prefix}nav-hash`);
+  console.log("hash", await state());
+  // same-page hash link: smooth scroll, no curtain
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(300);
+  await click('a[href="/company/#clients"]');
+  await sleep(120);
+  console.log("same-page", await state());
+  await sleep(1500);
+  console.log("same-page settled", await state());
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (cursorOnly) {
+  // the cursor stroke: a fast sweep, then a fast scroll under a still cursor
+  await evalJs(`window.scrollTo(0, ${Math.round(hero * 0.45)})`);
+  await sleep(1500);
+  for (let i = 0; i <= 10; i++) {
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 420 + i * 70, y: 330 + Math.sin(i / 2) * 60 });
+    await sleep(16);
+  }
+  await shot(`${prefix}cursor-sweep`);
+  await sleep(1600);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 820, y: 330 });
+  await sleep(400);
+  for (let i = 0; i < 14; i++) {
+    await evalJs(`window.scrollBy(0, 90)`);
+    await sleep(16);
+  }
+  await shot(`${prefix}cursor-scroll`);
+  await sleep(1800);
+  await shot(`${prefix}cursor-settled`);
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
 for (const p of heroOnly ? [0, 0.25, 0.5, 0.65, 0.8, 0.9, 1] : [0, 0.5, 1]) {
   await evalJs(`window.scrollTo(0, ${Math.round(hero * p)})`);
   await sleep(1400);

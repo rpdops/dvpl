@@ -3,14 +3,20 @@
  *
  * Cursor dispersion runs entirely on the GPU in screen space:
  *  1. each rest position is projected to clip space,
- *  2. its NDC is compared to a short trail of pointer samples (uniforms),
- *  3. a radial push with smooth falloff is added back in clip space.
- * Rest positions are never modified, so the building cannot lose its form.
- * The trail strengths follow a damped-cosine envelope computed on the CPU
- * (engine.ts), which is what gives the elastic return.
+ *  2. its NDC is compared to the cursor's stroke: a polyline from the live
+ *     (spring-smoothed) cursor back through its recent path (uniforms),
+ *     measured as distance to each segment, so the stroke is one continuous
+ *     capsule rather than a chain of separate rings,
+ *  3. points part away from the stroke and are dragged a little along it,
+ *     like a hand drawn through water, and the push is added back in clip
+ *     space.
+ * The path is anchored in world space on the CPU (engine.ts), so when the
+ * camera flies on scroll the wake travels with the building instead of
+ * staying on the glass. Strengths only ever fade (no elastic overshoot), so
+ * points glide back without ringing. Rest positions are never modified.
  */
 
-export const TRAIL = 10;
+export const TRAIL = 16;
 
 export const vertexShader = /* glsl */ `
   #define TRAIL ${TRAIL}
@@ -25,7 +31,7 @@ export const vertexShader = /* glsl */ `
   uniform float uFadeNear;
   uniform float uFadeFar;
   uniform float uMotion;
-  uniform vec4 uTrail[TRAIL]; // xy = pointer NDC, z = strength, w = radius
+  uniform vec4 uTrail[TRAIL]; // [0] live cursor, then its path, newest first: xy = NDC, z = strength, w = radius
 
   attribute vec4 aData; // seed, intensity, kind, height01
 
@@ -42,23 +48,41 @@ export const vertexShader = /* glsl */ `
     vec4 clip = projectionMatrix * mv;
     vec2 ndc = clip.xy / clip.w;
 
-    // ── screen-space dispersion ──────────────────────────────
-    vec2 disp = vec2(0.0);
-    float energy = 0.0;
-    for (int i = 0; i < TRAIL; i++) {
-      vec4 t = uTrail[i];
-      vec2 d = ndc - t.xy;
-      d.x *= uAspect;
-      float dist = length(d);
-      float f = 1.0 - smoothstep(0.0, t.w, dist);
-      f *= f;
-      float s = t.z * f * (0.55 + 0.9 * seed);
-      disp += (d / max(dist, 1e-4)) * s;
-      energy += abs(s);
+    // ── screen-space dispersion: distance to the cursor's stroke ──
+    // Strongest segment wins (max, not sum), so joints between segments do
+    // not double up into beads.
+    vec2 p = vec2(ndc.x * uAspect, ndc.y);
+    float best = 0.0;
+    vec2 away = vec2(0.0);
+    vec2 along = vec2(0.0);
+    for (int i = 0; i < TRAIL - 1; i++) {
+      vec4 A = uTrail[i];
+      vec4 B = uTrail[i + 1];
+      if (A.z + B.z < 0.001) continue;
+      vec2 a = vec2(A.x * uAspect, A.y);
+      vec2 b = vec2(B.x * uAspect, B.y);
+      vec2 ab = b - a;
+      float l2 = dot(ab, ab);
+      float h = l2 > 1e-8 ? clamp(dot(p - a, ab) / l2, 0.0, 1.0) : 0.0;
+      vec2 q = p - (a + ab * h);
+      float d = length(q);
+      float r = mix(A.w, B.w, h);
+      float st = mix(A.z, B.z, h);
+      float f = 1.0 - smoothstep(0.0, r, d);
+      float w = st * f * f;
+      if (w > best) {
+        best = w;
+        away = d > 1e-5 ? q / d : vec2(cos(seed * 40.0), sin(seed * 40.0));
+        // newer end is a: the stroke moves from b towards a
+        along = l2 > 1e-8 ? -ab / sqrt(l2) : vec2(0.0);
+      }
     }
-    // per-particle scatter so the field breaks up rather than sliding as a sheet
+    float energy = best;
+    // part away from the stroke, drift with it, and a little per-particle
+    // spread so the field breaks up like spray rather than sliding as a sheet
+    vec2 disp = (away * (0.75 + 0.5 * seed) + along * 0.45) * best;
     float a = seed * 6.2831853 * 7.0;
-    disp += vec2(cos(a), sin(a)) * energy * 0.45;
+    disp += vec2(cos(a), sin(a)) * best * 0.18;
     disp.x /= uAspect;
     clip.xy += disp * uPush * clip.w;
 

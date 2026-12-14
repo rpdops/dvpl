@@ -60,11 +60,16 @@ scripts/build-india-map.py  regenerates content/indiaMap.ts from DataMeet GeoJSO
 The result is two `Float32Array`s in a single `BufferGeometry`, drawn as one `THREE.Points` with one `ShaderMaterial`: **one draw call**. The array is shuffled, so any prefix is a uniform subsample, which is how quality is reduced at runtime (`setDrawRange`).
 
 ### How cursor displacement works
-All on the GPU (`shaders.ts`). Each vertex is projected to clip space and compared, in aspect-corrected screen space, with a short trail of pointer samples passed as `uniform vec4 uTrail[10]` (`xy` position, `z` strength, `w` radius). Points inside the radius are pushed outward with a smooth quadratic falloff, plus a per-particle scatter so the field breaks up rather than sliding as a sheet. Displacement is added in clip space, so it stays accurate at every camera angle.
+All on the GPU (`shaders.ts`), driven by a cursor *stroke* rather than separate ripples:
 
-Rest positions are never modified. Recovery comes from the strength envelope, computed on the CPU per trail sample: `exp(-4.4t)·cos(5.4t)`. That pushes out, overshoots slightly inward (the elastic feel) and settles in about 0.9 s. On touch devices only a tap disturbs the field; vertical scrolling is never blocked (`touch-action: pan-y`).
+- **Head.** The live cursor is followed by a smoothed head (a short exponential follow, a frame or two behind), so fast moves stay fluid and never lag.
+- **Path in world space.** Behind the head, its path is laid down as up to 15 marks, each placed in the world on the plane through the camera's target. Each frame the marks are re-projected with the current camera. When the camera flies on scroll, the wake travels with the building instead of staying stuck to the screen. A still cursor over a moving scene lays new marks as the content slides under it, so scrolling leaves a wake that streams off the cursor.
+- **One continuous capsule.** The shader measures each point's distance to the stroke's segments and takes the strongest, not the sum. The stroke is one capsule with no beads or rings.
+- **Motion.** Points part away from the stroke and drift a little along it, with a small per-point spread like spray.
+- **Fade.** Marks only fade (no elastic overshoot), widen as they age like a spreading wake and taper towards the tail, so the field glides back without ringing.
+- **Touch.** The finger parts the field while it is down, until the browser takes the gesture as a scroll. A tap leaves one splash.
 
-Tuning lives in `engine.ts`: `RADIUS`, `uPush`, and the envelope constants.
+Tuning lives in `engine.ts`: `RADIUS`, `SPACING`, the mark gains and fade rate in `updateTrail`, and `uPush`. `node scripts/shoot.mjs "http://localhost:3456/?tier=high" --cursor` shoots a fast sweep, a fast scroll under a still cursor and the settled state.
 
 ### How the scroll camera works
 The hero is a `440vh` section (`280vh` on phones) with a sticky `100svh` stage. Scroll progress, `-rect.top / (height − viewport)`, is the single source of truth. The engine eases towards it and flies the camera along one centripetal Catmull-Rom spline through four keys (`KEYS` and `KEY_T` in `engine.ts`), with the look-at target on its own spline:
@@ -77,6 +82,22 @@ The hero is a `440vh` section (`280vh` on phones) with a sticky `100svh` stage. 
 | 1 | at the main gate: the lens narrows and pushes in between the gate piers, the statue garden on the axis, the building beyond | 32° |
 
 Portrait screens have their own keys (head-on, wider lens). Real lenses give true perspective convergence; an earlier long lens (12–30°) flattened the building into a tabletop model. Point size is world-scaled and interpolates with height so the plan does not go dim; on the last stretch it shrinks and its pixel cap drops (`uMaxPx`) so the statue stays crisp, and cursor parallax and drift calm down so the gate stays framed. An atmospheric fade dims everything far beyond the building. When the camera reaches the gate, the caption on the right changes from the building to the statue. Scrolling up reverses it exactly. For testing, `?p=0.5` pins progress.
+
+### Page transitions
+`components/site/PageTransition.tsx` catches clicks on internal links to another page in the capture phase, before Next's Link handler.
+
+1. A DVPL-blue curtain rises over the page in 450 ms. The old content fades and lifts, and the destination's name appears on the curtain.
+2. The route changes underneath, and the page jumps to its top (or the linked section) out of sight.
+3. The curtain lifts off the top in 600 ms and the new page fades up.
+4. The `dvpl:revealed` event fires, and only then does ScrollFx start the new page's headline and list reveals, so they play in view.
+
+What is left out:
+- **Same-page links:** hash links glide with smooth scroll (`data-scroll-behavior="smooth"` on `<html>`, so Next turns it off during route changes), and `?status=` filters stay instant.
+- **Ordinary browser actions:** new-tab and modified clicks, downloads, files and other origins.
+- **Back/forward:** a short fade instead of the curtain.
+- **Reduced motion:** nothing is intercepted.
+
+`node scripts/shoot.mjs "http://localhost:3456/" --nav` shoots the curtain mid-flight and checks back, cross-page and same-page hash links.
 
 ### Performance tiers
 `perf.ts` picks a tier from pointer type, viewport, CPU cores and device memory. `?tier=high|standard|mobile|low` overrides it.

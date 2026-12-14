@@ -4,6 +4,7 @@ import { ConceptNotice } from "@/components/site/ConceptNotice";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ScrollFx } from "@/components/site/ScrollFx";
+import { PageTransition } from "@/components/site/PageTransition";
 
 export const metadata: Metadata = {
   title: {
@@ -30,15 +31,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" data-scroll-behavior="smooth">
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
         <ConceptNotice />
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <SiteFooter />
+        <PageTransition />
         <ScrollFx />
       </body>
     </html>

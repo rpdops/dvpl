@@ -21,6 +21,30 @@ export function ScrollFx() {
     const root = document.documentElement;
     root.classList.add("fx");
 
+    // a page transition is still running: start once the curtain has lifted,
+    // so reveals play in view instead of under the curtain
+    let stop: (() => void) | undefined;
+    const start = () => {
+      stop = run(root);
+    };
+    if (root.classList.contains("is-leaving") || root.classList.contains("is-entering")) {
+      window.addEventListener("dvpl:revealed", start, { once: true });
+      return () => {
+        window.removeEventListener("dvpl:revealed", start);
+        stop?.();
+      };
+    }
+    start();
+    return () => stop?.();
+  }, [pathname]);
+
+  return null;
+}
+
+/** Tag, observe and animate the current page; returns a cleanup. */
+function run(root: HTMLElement) {
+  {
+
     /* reveal. Masked elements are clipped to nothing, and Chrome's
        IntersectionObserver counts clip-path, so they are watched through
        their parent. */
@@ -95,9 +119,7 @@ export function ScrollFx() {
       window.removeEventListener("resize", tick);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [pathname]);
-
-  return null;
+  }
 }
 
 function countUp(el: HTMLElement) {

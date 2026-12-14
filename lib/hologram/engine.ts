@@ -4,7 +4,7 @@
  * Owned here (never by React):
  *  - render loop, paused when the hero is off-screen or the tab is hidden
  *  - scroll-driven camera (progress 0 = plan, 1 = elevation)
- *  - pointer trail for GPU dispersion
+ *  - cursor stroke for GPU dispersion (world-anchored, follows the camera)
  *  - adaptive quality (drawRange + DPR)
  *
  * React talks to it through setProgress() and the onFrame callback, which
@@ -107,7 +107,7 @@ export function createHologram(opts: HologramOptions): Hologram {
   let drawn = Math.round(model.count * cfg.drawFraction);
   geometry.setDrawRange(0, drawn);
 
-  const trail = Array.from({ length: TRAIL }, () => new THREE.Vector4(9, 9, 0, 0.12));
+  const trail = Array.from({ length: TRAIL }, () => new THREE.Vector4(9, 9, 0, 0.13));
   const uniforms = {
     uTime: { value: 0 },
     uReveal: { value: reducedMotion ? 2 : 0 },
@@ -207,75 +207,134 @@ export function createHologram(opts: HologramOptions): Hologram {
     uniforms.uFadeFar.value = dist * 3.2;
   };
 
-  /* ── pointer trail ────────────────────────────────────────── */
-  const RADIUS = 0.14;
-  const samples: { x: number; y: number; born: number; gain: number }[] = [];
-  const head = { x: 9, y: 9, inside: false, presence: 0, last: 0, vx: 0 };
-  let lastSample = 0;
-  const now = () => performance.now() / 1000;
+  /* ── cursor stroke ─────────────────────────────────────────
+   * The live cursor is followed by a smoothed head; behind it, its path is
+   * laid down as marks in WORLD space (on the plane through the camera's
+   * target), so the wake rides with the building when the camera flies on
+   * scroll. A new mark is laid whenever the head has moved away from the
+   * newest one on screen: by moving the mouse, or because the scene slid
+   * under a still cursor. Marks only fade (no elastic overshoot), widen a
+   * little as they age like a spreading wake, and taper towards the tail.
+   */
+  const RADIUS = 0.12;
+  const PATH = TRAIL - 1;
+  const SPACING = 0.018; // NDC, aspect-corrected
+  type Mark = { p: THREE.Vector3; born: number; gain: number };
+  const path: Mark[] = []; // newest first
+  const pointer = { cx: 0, cy: 0, has: false, over: false, touch: false, burst: false };
+  const head = { x: 0, y: 0, presence: 0, speed: 0 };
+  const ray = new THREE.Vector3();
+  const fwd = new THREE.Vector3();
+  const tmpW = new THREE.Vector3();
 
-  const toNdc = (e: PointerEvent) => {
+  const ndcOf = () => {
     const r = canvas.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1), r };
+    const x = ((pointer.cx - r.left) / r.width) * 2 - 1;
+    const y = -(((pointer.cy - r.top) / r.height) * 2 - 1);
+    return { x, y, inside: Math.abs(x) <= 1 && Math.abs(y) <= 1 };
+  };
+  const toWorld = (x: number, y: number) => {
+    ray.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    camera.getWorldDirection(fwd);
+    const depth = tmpW.copy(tmpTarget).sub(camera.position).dot(fwd);
+    return new THREE.Vector3().copy(camera.position).addScaledVector(ray, depth / Math.max(ray.dot(fwd), 1e-3));
   };
 
   const onMove = (e: PointerEvent) => {
     if (!cfg.interactive || reducedMotion) return;
-    if (e.pointerType === "touch") return; // touch handled on pointerdown only
-    const p = toNdc(e);
-    const inside = Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
-    const t = now();
-    if (inside && head.inside) {
-      const speed = Math.hypot(p.x - head.x, p.y - head.y) / Math.max(t - head.last, 1 / 120);
-      head.vx = lerp(head.vx, Math.min(speed, 6), 0.3);
-    }
-    head.x = p.x;
-    head.y = p.y;
-    head.inside = inside;
-    head.last = t;
-    parallax.tx = inside ? p.x : 0;
-    parallax.ty = inside ? p.y : 0;
-    if (inside && t - lastSample > 0.04) {
-      samples.push({ x: p.x, y: p.y, born: t, gain: 0.6 + Math.min(head.vx, 4) * 0.12 });
-      if (samples.length > TRAIL - 1) samples.shift();
-      lastSample = t;
-    }
+    if (e.pointerType === "touch" && !pointer.touch) return;
+    pointer.cx = e.clientX;
+    pointer.cy = e.clientY;
+    pointer.has = pointer.over = true;
+    const p = ndcOf();
+    parallax.tx = p.inside && e.pointerType !== "touch" ? p.x : 0;
+    parallax.ty = p.inside && e.pointerType !== "touch" ? p.y : 0;
     wake();
   };
   const onLeave = () => {
-    head.inside = false;
+    pointer.over = false;
     parallax.tx = parallax.ty = 0;
   };
-  // touch: a tap disturbs the field once; never blocks scrolling
+  // touch: the finger parts the field while it is down (until the browser
+  // takes the gesture for scrolling); a tap leaves one splash. Never blocks
+  // scrolling.
   const onDown = (e: PointerEvent) => {
     if (!cfg.interactive || reducedMotion || e.pointerType !== "touch") return;
-    const p = toNdc(e);
-    samples.push({ x: p.x, y: p.y, born: now(), gain: 1.3 });
-    if (samples.length > TRAIL - 1) samples.shift();
+    pointer.cx = e.clientX;
+    pointer.cy = e.clientY;
+    pointer.has = pointer.over = pointer.touch = pointer.burst = true;
+    head.presence = 0; // snap the head to the finger instead of sweeping over
     wake();
+  };
+  const onUp = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    pointer.touch = pointer.over = false;
   };
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
+  window.addEventListener("pointerup", onUp, { passive: true });
+  window.addEventListener("pointercancel", onUp, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
 
-  /** damped cosine: push out, slight elastic pull back, settle (~0.9 s) */
-  const envelope = (age: number) => (age < 0 ? 0 : Math.exp(-4.4 * age) * Math.cos(5.4 * age));
-
+  /** call after placeCamera(): marks are projected with this frame's camera */
   const updateTrail = (t: number, dt: number) => {
-    head.presence = lerp(head.presence, head.inside ? 1 : 0, 1 - Math.exp(-dt * 10));
-    head.vx *= Math.exp(-dt * 6);
-    // slot 0: live cursor, a gentle constant clearing around the pointer
-    trail[0].set(head.x, head.y, head.presence * (0.4 + head.vx * 0.1), RADIUS * 0.8);
-    for (let i = 1; i < TRAIL; i++) {
-      const s = samples[i - 1];
-      if (!s) {
-        trail[i].set(9, 9, 0, RADIUS);
-        continue;
-      }
-      trail[i].set(s.x, s.y, envelope(t - s.born) * s.gain * 0.8, RADIUS);
+    const p = pointer.has ? ndcOf() : { x: 0, y: 0, inside: false };
+    const active = pointer.over && p.inside;
+
+    // head: a short exponential follow, fluid but never more than a frame or
+    // two behind; snaps on (re)entry so it never sweeps across the screen
+    if (head.presence < 0.02 && active) {
+      head.x = p.x;
+      head.y = p.y;
     }
-    while (samples.length && t - samples[0].born > 1.4) samples.shift();
-    return head.presence > 0.01 || samples.length > 0;
+    const k = 1 - Math.exp(-dt * 24);
+    const px = head.x;
+    const py = head.y;
+    if (active) {
+      head.x += (p.x - head.x) * k;
+      head.y += (p.y - head.y) * k;
+    }
+    const v = Math.hypot((head.x - px) * camera.aspect, head.y - py) / Math.max(dt, 1 / 240);
+    head.speed += (Math.min(v, 6) - head.speed) * (1 - Math.exp(-dt * 12));
+    head.presence += ((active ? 1 : 0) - head.presence) * (1 - Math.exp(-dt * 8));
+
+    // lay a new mark when the head has left the newest one behind on screen
+    if (head.presence > 0.05 && active) {
+      let far = true;
+      if (path.length) {
+        const n = tmpW.copy(path[0].p).project(camera);
+        far = n.z > 1 || Math.hypot((n.x - head.x) * camera.aspect, n.y - head.y) > SPACING;
+      }
+      if (far || pointer.burst) {
+        path.unshift({ p: toWorld(head.x, head.y), born: t, gain: pointer.burst ? 0.9 : 0.3 + Math.min(head.speed, 5) * 0.07 });
+        pointer.burst = false;
+        if (path.length > PATH) path.pop();
+      }
+    }
+    while (path.length && t - path[path.length - 1].born > 1.6) path.pop();
+
+    // slot 0: the live head, a gentle clearing that swells with speed
+    const s = Math.min(head.speed, 5);
+    trail[0].set(head.x, head.y, head.presence * (0.24 + s * 0.06), RADIUS * (0.85 + s * 0.08));
+    let lx = head.x;
+    let ly = head.y;
+    for (let i = 1; i < TRAIL; i++) {
+      const m = path[i - 1];
+      if (m) {
+        const n = tmpW.copy(m.p).project(camera);
+        if (n.z <= 1) {
+          const age = t - m.born;
+          const taper = 1 - Math.pow((i - 1) / PATH, 2);
+          trail[i].set(n.x, n.y, m.gain * Math.exp(-age * 2.6) * taper, RADIUS * (1 + Math.min(head.speed, 5) * 0.06 + age * 0.9));
+          lx = n.x;
+          ly = n.y;
+          continue;
+        }
+      }
+      // unused or behind the camera: collapse onto the last point, no strength
+      trail[i].set(lx, ly, 0, RADIUS);
+    }
+    return head.presence > 0.01 || path.length > 0;
   };
 
   /* ── labels ───────────────────────────────────────────────── */
@@ -335,11 +394,11 @@ export function createHologram(opts: HologramOptions): Hologram {
       parallax.x += (parallax.tx - parallax.x) * (1 - Math.exp(-dt * 2.5));
       parallax.y += (parallax.ty - parallax.y) * (1 - Math.exp(-dt * 2.5));
       if (Math.abs(parallax.tx - parallax.x) + Math.abs(parallax.ty - parallax.y) > 0.002) animating = true;
-      if (updateTrail(t, dt)) animating = true;
       animating = true; // ambient scan/twinkle keeps a low-cost loop while visible
     }
 
     placeCamera();
+    if (!reducedMotion) updateTrail(t, dt);
     renderer.render(scene, camera);
     needsRender = false;
     adapt(dtMs);
@@ -400,6 +459,8 @@ export function createHologram(opts: HologramOptions): Hologram {
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVis);
       geometry.dispose();
