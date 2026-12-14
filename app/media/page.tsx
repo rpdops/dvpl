@@ -21,8 +21,8 @@ export default function MediaPage() {
         <Assembly
           ratio={4 / 3}
           items={[
-            { src: "/media/dvpl/events/1000014731.webp", alt: "The Prime Minister arriving at the inauguration of the new Chhattisgarh Vidhan Sabha building", caption: "Inauguration, 1 November 2025", note: "Photo: DVPL" },
-            { src: "/media/dvpl/events/1000014733.webp", alt: "Members gathered in the new assembly chamber under its leaf-pattern ceiling", caption: "The new assembly chamber", note: "Photo: DVPL" },
+            { src: "/media/dvpl/events/1000014731.webp", alt: "The Prime Minister arriving at the inauguration of the new Chhattisgarh Vidhan Sabha building", caption: "Inauguration, 1 November 2025" },
+            { src: "/media/dvpl/events/1000014733.webp", alt: "Members gathered in the new assembly chamber under its leaf-pattern ceiling", caption: "The new assembly chamber" },
           ]}
         />
         <div className="mt-9">

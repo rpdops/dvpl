@@ -87,7 +87,7 @@ function run(root: HTMLElement) {
     };
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)"));
     for (const el of els) {
-      if (el.dataset.reveal === "stagger") Array.from(el.children).forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(Math.min(i, 18))));
+      // stagger order comes from CSS (nth-child): writing styles here would race React's hydration
       if (el.dataset.reveal === "asm") el.querySelectorAll<HTMLElement>(".asm__item").forEach((c, i) => c.style.setProperty("--d", String(Math.min(i, 3) * 90)));
       const t = el.dataset.reveal === "mask" && el.parentElement ? el.parentElement : el;
       targets.set(t, [...(targets.get(t) ?? []), el]);

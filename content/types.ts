@@ -56,6 +56,8 @@ export interface ProjectImage {
   credit: string;
   /** e.g. "illustrative render" when the source marks it so */
   note?: string;
+  /** a photograph that is not DVPL's own: its page, for the credits on /concept */
+  sourceUrl?: string;
 }
 
 export interface Project {

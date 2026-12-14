@@ -17,6 +17,17 @@ const IMG = "/media/dvpl";
 const credit = "DVPL (dvplindia.in)";
 
 const img = (path: string, alt: string, note?: string): ProjectImage => ({ src: `${IMG}/${path}`, alt, credit, note });
+/**
+ * Where DVPL has no photograph of a site, a freely licensed photograph of the
+ * facility the project belongs to (never a different building that merely
+ * shares the town). Credits are listed on /concept and in docs/verification.md.
+ */
+const web = (slug: string, alt: string, by: string, license: string, page: string): ProjectImage => ({
+  src: `/media/web/${slug}.webp`,
+  alt,
+  credit: `${by}, ${license}, via Wikimedia Commons`,
+  sourceUrl: page,
+});
 
 type Loc = { city: string; state: string; stateCode: string; coords: [number, number] };
 const L: Record<string, Loc> = {
@@ -204,7 +215,7 @@ export const PROJECTS: Project[] = [
     name: "Central Business District, Sector 21",
     shortName: "CBD Complex",
     slug: "cbd-complex-sector-21",
-    summary: "Live site lists Commercial Retail Phase 1 and CBD Complex Phase 2 as completed; further CBD work as ongoing.",
+    summary: "Commercial Retail Phase 1 and CBD Complex Phase 2 are complete; further CBD work is under way.",
     sector: "commercial",
     loc: "navaRaipur",
     status: "ongoing",
@@ -229,9 +240,9 @@ export const PROJECTS: Project[] = [
   p({ name: "Government Teaching Hospital Building", sector: "healthcare", loc: "singrauli", status: "ongoing", cover: img("gallery/g020.webp", "Government teaching hospital, Singrauli") }),
   p({ name: "Construction of 1,056 EWS houses under PMAY", shortName: "PMAY 1,056 EWS", slug: "pmay-ews-sambhaji-nagar", sector: "residential", loc: "sambhajinagar", status: "ongoing", cover: img("gallery/csn.webp", "PMAY housing, Chhatrapati Sambhaji Nagar") }),
   p({ name: "Railway works, Itwari–Nagbhir section", slug: "itwari-nagbhir-railway", sector: "railways", loc: "nagpur", status: "ongoing", cover: img("gallery/g019.webp", "Civil works and structures, Itwari–Nagbhir") }),
-  p({ name: "NALCO 5th stream of alumina refinery", shortName: "NALCO 5th Stream", slug: "nalco-damanjodi", sector: "industrial", client: "NALCO", loc: "damanjodi", status: "ongoing" }),
+  p({ name: "NALCO 5th stream of alumina refinery", shortName: "NALCO 5th Stream", slug: "nalco-damanjodi", sector: "industrial", client: "NALCO", loc: "damanjodi", status: "ongoing", cover: web("nalco-damanjodi", "NALCO's alumina refinery at Damanjodi, Odisha, at sunset", "DRajkhowa", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:NALCO_Alumina_Refinery.jpg") }),
   p({ name: "Talcher Fertilizers", slug: "talcher-fertilizers", sector: "industrial", loc: "talcher", status: "ongoing", cover: img("insfrastructure/infra01.webp", "Talcher Fertilizers works") }),
-  p({ name: "Excavation and loading of ash / ash loading silos", shortName: "Ash handling", slug: "sipat-ash-handling", sector: "industrial", loc: "sipat", status: "ongoing" }),
+  p({ name: "Excavation and loading of ash / ash loading silos", shortName: "Ash handling", slug: "sipat-ash-handling", sector: "industrial", loc: "sipat", status: "ongoing", cover: web("sipat-ash-handling", "Two 500 MW units of the NTPC power station at Sipat, Chhattisgarh", "Saket swagat sahoo", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:NTPC_(2_x_500)_units.jpg") }),
   p({ name: "Niwas Complex, Sector 17", slug: "niwas-complex-gandhinagar", sector: "residential", loc: "gandhinagar", status: "ongoing" }),
 
   /* ── completed (live presence map + gallery) ─────────────────────── */
@@ -253,13 +264,13 @@ export const PROJECTS: Project[] = [
   p({ name: "Government Medical College", slug: "gmc-singrauli", sector: "healthcare", loc: "singrauli", status: "completed", cover: img("gallery/sgmc.webp", "Government Medical College, Singrauli") }),
   p({ name: "Pradhan Mantri Awas Yojana, Phases 1 and 2", shortName: "PMAY Indore", slug: "pmay-indore", sector: "residential", loc: "indore", status: "completed" }),
   p({ name: "ICAI Building", sector: "commercial", loc: "noida", status: "completed" }),
-  p({ name: "Demolition, land development and boundary wall repair", shortName: "Sindri land development", slug: "sindri-land-development", sector: "industrial", loc: "sindri", status: "completed" }),
+  p({ name: "Demolition, land development and boundary wall repair", shortName: "Sindri land development", slug: "sindri-land-development", sector: "industrial", loc: "sindri", status: "completed", cover: web("sindri-land-development", "Aerial view of the fertiliser plant at Sindri, Jharkhand", "Xyzabc1817", "CC0", "https://commons.wikimedia.org/wiki/File:Sindrifertilizer2.jpg") }),
 
   /* ── profile only (status unconfirmed on the live site) ───────────── */
   p({ name: "Spent-fuel storage facility, Rajasthan Atomic Power Station", shortName: "RAPS spent-fuel facility", slug: "raps-rawatbhata", sector: "industrial", client: "NPCIL", loc: "rawatbhata", status: "unconfirmed", sources: ["profile"], verification: "client-approval", notes: "Sensitive facility. Publish only DVPL-approved public information; status unconfirmed." }),
   p({ name: "Government Medical College and Hospital", slug: "gmc-manendragarh", sector: "healthcare", loc: "manendragarh", status: "unconfirmed", sources: ["profile"], verification: "historical-profile", notes: "Profile only; status unconfirmed." }),
   p({ name: "Government Medical College and Hospital", slug: "gmc-janjgir-champa", sector: "healthcare", loc: "janjgir", status: "unconfirmed", sources: ["profile"], verification: "historical-profile", notes: "Profile only; status unconfirmed." }),
-  p({ name: "Associated infrastructure, Gevra", slug: "gevra-infrastructure", sector: "industrial", loc: "gevra", status: "unconfirmed", sources: ["profile"], verification: "historical-profile", notes: "Profile only; status unconfirmed." }),
+  p({ name: "Associated infrastructure, Gevra", slug: "gevra-infrastructure", sector: "industrial", loc: "gevra", status: "unconfirmed", cover: web("gevra-infrastructure", "Mining dumpers lined up at the Gevra opencast coal mine, Korba", "Meemoprasad", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:GEVRA_DUMPERS.jpg"), sources: ["profile"], verification: "historical-profile", notes: "Profile only; status unconfirmed." }),
 ];
 
 export const SECTOR_LABEL: Record<Sector, string> = {

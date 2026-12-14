@@ -23,7 +23,7 @@ const PRIVACY = [
 export default function LegalPage() {
   return (
     <>
-      <PageHead crumb="Legal" title="Terms of use and privacy policy" lead="Carried over unchanged in substance from the current DVPL website. This concept site itself collects no data." />
+      <PageHead crumb="Legal" title="Terms of use and privacy policy" lead="The terms that govern use of this website, and how DVPL handles the information you share with it." />
       {(
         [
           ["terms", "01", "Terms of use", TERMS],

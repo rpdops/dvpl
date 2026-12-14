@@ -36,6 +36,7 @@ const PARITY: [string, string, string][] = [
 
 export default function ConceptPage() {
   const byStatus = PROJECTS.reduce<Record<string, number>>((a, p) => ((a[p.verification] = (a[p.verification] ?? 0) + 1), a), {});
+  const credited = PROJECTS.filter((p) => p.cover?.sourceUrl);
   return (
     <>
       <PageHead
@@ -104,7 +105,11 @@ export default function ConceptPage() {
             <li className="rule-top">The Vidhan Sabha is inaugurated (1 Nov 2025) but still listed as ongoing on dvplindia.in; DVPL’s exact scope is to be stated.</li>
             <li className="rule-top">Board titles: profile and registry classifications differ; no titles are shown beyond those published.</li>
             <li className="rule-top">CRISIL financials are built into the content layer but switched off until approved.</li>
-            <li className="rule-top">Project photographs are DVPL’s own, at the low resolution of the current site; originals are needed.</li>
+            <li className="rule-top">
+              Project photographs are DVPL’s own, at the low resolution of the current site; originals are needed. {credited.length} sites with no DVPL
+              photograph show a freely licensed photograph of the facility (credits below); {PROJECTS.filter((p) => !p.cover).length} still have none.
+            </li>
+            <li className="rule-top">Photo credits are listed here only, not under each picture; statuses not yet confirmed are left blank on the site.</li>
             <li className="rule-top">
               Project records: {byStatus["verified-official"] ?? 0} from the live site, {byStatus["historical-profile"] ?? 0} from the company profile only,{" "}
               {byStatus["client-approval"] ?? 0} awaiting approval.
@@ -129,6 +134,17 @@ export default function ConceptPage() {
                 s.label
               )}
               <span className="mono muted"> · accessed {s.accessed}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="small mt-7">Photo credits:</p>
+        <ul className="stack-2 mt-5">
+          {credited.map((p) => (
+            <li key={p.slug} className="small">
+              {p.shortName ?? p.name}:{" "}
+              <a className="link" href={p.cover!.sourceUrl} rel="noopener">
+                {p.cover!.credit}
+              </a>
             </li>
           ))}
         </ul>

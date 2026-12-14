@@ -44,7 +44,7 @@ export default function CompanyPage() {
           cols={4}
           ratio={4 / 3}
           items={[
-            { src: "/media/dvpl/hse.webp", alt: "DVPL site safety briefing with workers in hard hats", caption: "Site safety briefing", note: "Photo: DVPL" },
+            { src: "/media/dvpl/hse.webp", alt: "DVPL site safety briefing with workers in hard hats", caption: "Site safety briefing" },
             { ...ph("parliament-complex-external-areas") },
             { ...ph("hudco-integrated-office-noida") },
             { ...ph("esic-hospital-indore") },
@@ -79,7 +79,6 @@ export default function CompanyPage() {
                 {t.photo && (
                   <figure className="timeline__img">
                     <img src={t.photo.src} alt={t.photo.alt} loading="lazy" decoding="async" />
-                    <figcaption>{t.photo.credit}</figcaption>
                   </figure>
                 )}
               </li>
@@ -118,7 +117,7 @@ export default function CompanyPage() {
           className="mb-8"
           cols={1}
           ratio={1280 / 430}
-          items={[{ src: "/media/dvpl/director-desk.webp", alt: "The Director’s desk at DVPL", caption: "Director’s Desk", note: "Photo: dvplindia.in" }]}
+          items={[{ src: "/media/dvpl/director-desk.webp", alt: "The Director’s desk at DVPL" }]}
         />
         <div className="grid">
           <blockquote className="quote c-1-10">

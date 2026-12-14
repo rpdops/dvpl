@@ -26,9 +26,9 @@ export default function RealtyPage() {
         <Assembly
           className="mt-8"
           items={[
-            { src: f.images[0], alt: "Evaraa by Dee Vee, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL" },
-            { src: f.images[1], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL" },
-            { src: f.images[2], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL" },
+            { src: f.images[0], alt: "Evaraa by Dee Vee, illustrative render", caption: "Evaraa", note: "Illustrative render" },
+            { src: f.images[1], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render" },
+            { src: f.images[2], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render" },
           ]}
         />
         <div className="grid mt-9">

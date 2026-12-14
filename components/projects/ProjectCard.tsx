@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { Project } from "@/content/types";
 import { SECTOR_LABEL } from "@/content/projects";
 
-export const statusLabel = (s: Project["status"]) => (s === "completed" ? "Completed" : s === "ongoing" ? "Ongoing" : "Status to confirm");
+export const statusLabel = (s: Project["status"]) => (s === "completed" ? "Completed" : s === "ongoing" ? "Ongoing" : "");
 
 export function Status({ status }: { status: Project["status"] }) {
+  if (status === "unconfirmed") return null;
   return <span className={`status status--${status}`}>{statusLabel(status)}</span>;
 }
 
@@ -15,7 +16,10 @@ export function ProjectCard({ project, lead, priority }: { project: Project; lea
         {project.cover ? (
           <img src={project.cover.src} alt={project.cover.alt} loading={priority ? "eager" : "lazy"} decoding="async" />
         ) : (
-          <div className="pcard__noimg mono">Photograph to be supplied</div>
+          <div className="pcard__noimg" aria-hidden>
+            <span>{SECTOR_LABEL[project.sector]}</span>
+            <strong>{project.city}</strong>
+          </div>
         )}
       </div>
       <div className="pcard__body">

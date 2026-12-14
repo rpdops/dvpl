@@ -57,7 +57,7 @@ export const TIMELINE: { year: string; title: string; text: string; photo?: { sr
   {
     year: "2025",
     title: "₹1,000 crore and 100 projects",
-    text: "The live site records turnover passing ₹1,000 crore and more than 100 projects delivered.",
+    text: "Turnover passes ₹1,000 crore, with more than 100 projects delivered.",
     photo: { src: "/media/dvpl/timeline/2025.webp", alt: "Illustration of a building under construction, a finished campus and mining machinery", credit: "Illustration: dvplindia.in" },
   },
   {

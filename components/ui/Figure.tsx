@@ -17,10 +17,10 @@ export function Figure({
   return (
     <figure className={`figure ratio-${ratio} ${className}`}>
       <img src={image.src} alt={image.alt} loading={priority ? "eager" : "lazy"} decoding="async" />
-      {(caption || image.credit) && (
+      {(caption || image.note) && (
         <figcaption>
           <span>{caption ?? image.alt}</span>
-          <span>{image.note ?? (image.credit ? `Photo: ${image.credit}` : "")}</span>
+          <span>{image.note}</span>
         </figcaption>
       )}
     </figure>

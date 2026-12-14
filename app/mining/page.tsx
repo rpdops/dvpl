@@ -33,8 +33,8 @@ export default function MiningPage() {
               className="asm--nested"
               cols={1}
               items={[
-                { src: MINING.images[0], alt: "Iron ore terrain, Keonjhar district", caption: "Keonjhar district, Odisha", note: "Photo: DVPL" },
-                ...(MINING.images[1] ? [{ src: MINING.images[1], alt: "Iron ore, Keonjhar region", caption: "Iron ore", note: "Photo: DVPL" as const }] : []),
+                { src: MINING.images[0], alt: "Iron ore terrain, Keonjhar district", caption: "Keonjhar district, Odisha" },
+                ...(MINING.images[1] ? [{ src: MINING.images[1], alt: "Iron ore, Keonjhar region", caption: "Iron ore" }] : []),
               ]}
             />
           </div>

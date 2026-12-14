@@ -849,16 +849,29 @@ main {
 .pcard:hover .pcard__img img {
   transform: scale(1.025);
 }
+/* no photograph yet: the place and the kind of work, set in type */
 .pcard__noimg {
   aspect-ratio: 3 / 2;
-  display: grid;
-  place-items: end start;
-  padding: var(--s4);
-  background:
-    repeating-linear-gradient(0deg, transparent 0 23px, var(--rule) 23px 24px),
-    repeating-linear-gradient(90deg, transparent 0 23px, var(--rule) 23px 24px),
-    var(--paper-2);
-  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s5);
+  background: var(--dvpl-blue);
+  color: #fff;
+}
+.pcard__noimg span {
+  font-size: var(--t-small);
+  opacity: 0.8;
+}
+.pcard__noimg strong {
+  font-size: clamp(1.6rem, 2.4vw, 2.4rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.pcard--lead .pcard__noimg {
+  aspect-ratio: 16 / 9;
 }
 .pcard__body {
   display: grid;
@@ -1869,8 +1882,16 @@ main {
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(min(var(--i, 0), 8) * 40ms);
+  transition-delay: calc(var(--i, 0) * 40ms);
 }
+.fx [data-reveal="stagger"] > :nth-child(2) { --i: 1; }
+.fx [data-reveal="stagger"] > :nth-child(3) { --i: 2; }
+.fx [data-reveal="stagger"] > :nth-child(4) { --i: 3; }
+.fx [data-reveal="stagger"] > :nth-child(5) { --i: 4; }
+.fx [data-reveal="stagger"] > :nth-child(6) { --i: 5; }
+.fx [data-reveal="stagger"] > :nth-child(7) { --i: 6; }
+.fx [data-reveal="stagger"] > :nth-child(8) { --i: 7; }
+.fx [data-reveal="stagger"] > :nth-child(n + 9) { --i: 8; }
 .fx [data-reveal].is-in,
 .fx [data-reveal="stagger"].is-in > * {
   opacity: 1;

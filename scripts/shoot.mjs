@@ -84,6 +84,12 @@ const shot = async (name) => {
 
 await send("Page.enable");
 await send("Runtime.enable");
+// page errors and console errors, printed as they happen
+ws.addEventListener("message", (m) => {
+  const d = JSON.parse(m.data);
+  if (d.method === "Runtime.exceptionThrown") console.log("PAGE ERROR", d.params.exceptionDetails?.exception?.description?.split("\n")[0]);
+  if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") console.log("CONSOLE ERROR", d.params.args.map((a) => a.value ?? a.description).join(" ").slice(-900));
+});
 if (mobile) await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: true });
 await send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
 await send("Page.navigate", { url });

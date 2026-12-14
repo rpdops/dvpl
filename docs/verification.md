@@ -109,3 +109,22 @@ The Wikimedia Commons photograph (CC BY-SA 4.0) was used only as a modelling ref
 | Timeline, Nov 2025 milestone photo (`events/1000014731.webp`) | DVPL inauguration photograph, already on the Vidhan Sabha project page | Same image and credit ("Photo: DVPL") as on that page |
 | Timeline spans ("23 years", "13 years") | Computed from the milestone years (1989, 2012, 2025) | No new fact; arithmetic only |
 | Footer map (Dee Vee House) | The Google Maps embed in dvplindia.in's own footer (same `pb` URL, place "DEE VEE HOUSE") | Darkened by CSS filter only; "Directions" opens a Google Maps search for Dee Vee House, VIP Road, Raipur |
+
+## Added in the fourth pass (15 Dec 2026)
+
+Photo credits and concept labels were removed from the pages; only the notice bar, `/concept`, the link preview text and `noindex` remain. Unconfirmed project statuses show blank instead of "Status to confirm".
+
+Freely licensed photographs added where DVPL had none, each of the facility the project belongs to:
+
+| Project | File (Wikimedia Commons) | Author, licence | Why it fits |
+|---|---|---|---|
+| NALCO 5th stream, Damanjodi | [NALCO_Alumina_Refinery.jpg](https://commons.wikimedia.org/wiki/File:NALCO_Alumina_Refinery.jpg) | DRajkhowa, CC BY-SA 4.0 | NALCO's alumina refinery (its only one is at Damanjodi) |
+| Ash handling, Sipat | [NTPC_(2_x_500)_units.jpg](https://commons.wikimedia.org/wiki/File:NTPC_(2_x_500)_units.jpg) | Saket swagat sahoo, CC BY-SA 3.0 | Described as "NTPC, Sipat (C.G)" |
+| Sindri land development | [Sindrifertilizer2.jpg](https://commons.wikimedia.org/wiki/File:Sindrifertilizer2.jpg) | Xyzabc1817, CC0 | The fertiliser plant at Sindri |
+| Associated infrastructure, Gevra | [GEVRA_DUMPERS.jpg](https://commons.wikimedia.org/wiki/File:GEVRA_DUMPERS.jpg) | Meemoprasad, CC BY-SA 3.0 | Dumpers at the Gevra mine, Korba |
+
+Left without a photograph:
+- GMC Gondia, GMC Manendragarh, GMC Janjgir-Champa, Botanical Garden Noida, Niwas Complex Gandhinagar, Housing Nava Raipur, PMAY Indore, ICAI Noida: Commons only has other buildings in these towns.
+- RAPS spent-fuel facility: a plant photo exists, but the brief marks the facility sensitive (DVPL-approved information only).
+
+Rejected: dvplindia.in's `gallery/sipat.png` is a stock photograph of a nuclear plant with cooling towers, not NTPC Sipat.

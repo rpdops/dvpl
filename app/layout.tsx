@@ -8,12 +8,13 @@ import { PageTransition } from "@/components/site/PageTransition";
 
 export const metadata: Metadata = {
   title: {
-    default: "Dee Vee Projects Limited: concept website by VOINA",
-    template: "%s · DVPL concept",
+    default: "Dee Vee Projects Limited",
+    template: "%s · Dee Vee Projects Limited",
   },
   description:
     "Speculative redesign of the Dee Vee Projects Limited website, prepared by VOINA as an unsolicited proposal. Not the official DVPL website.",
-  // Concept only: must not be indexed or mistaken for the official site.
+  // Concept only: on the page the notice bar says so; here the description and
+  // link preview say so wherever the link travels, and it is never indexed.
   robots: { index: false, follow: false, nocache: true },
   icons: { icon: "/media/dvpl/dvpl1-rbg.png" },
   openGraph: {

@@ -42,7 +42,7 @@ export default function Home() {
         <WindowGrid
           className="mt-9"
           items={[
-            { src: "/media/dvpl/dvhouse.webp", alt: "Illustration of Dee Vee House, DVPL head office in Raipur", title: "Dee Vee House, Raipur", note: "Illustration: DVPL" },
+            { src: "/media/dvpl/dvhouse.webp", alt: "Illustration of Dee Vee House, DVPL head office in Raipur", title: "Dee Vee House, Raipur", note: "Head office" },
             card("iim-sambalpur"),
             card("central-university-of-odisha-koraput-sunabeda"),
           ]}

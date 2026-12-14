@@ -5,9 +5,9 @@ import { useState } from "react";
 const TOPICS = ["General enquiry", "Business development", "Vendors and subcontractors", "Realty", "Careers"];
 
 /**
- * Accessible enquiry form. NOT CONNECTED: there is no backend in this
- * concept. It validates, then says plainly that nothing was sent and gives
- * the email route. Integration requirement is documented in README.
+ * Accessible enquiry form. NOT CONNECTED: there is no backend yet. It
+ * validates, then says plainly that nothing was sent and gives the email
+ * route. Integration requirement is documented in README.
  */
 export function ContactForm() {
   const [done, setDone] = useState(false);
@@ -38,7 +38,7 @@ export function ContactForm() {
     return (
       <div className="form__note" role="status">
         <p>
-          <strong>Nothing was sent.</strong> This is a design concept and the form is not connected to DVPL. Please write to{" "}
+          <strong>Your message was not sent:</strong> online enquiries are not connected yet. Please write to{" "}
           <a className="link" href="mailto:info@dvplindia.in">
             info@dvplindia.in
           </a>
@@ -86,7 +86,6 @@ export function ContactForm() {
         <button className="btn btn--solid" type="submit">
           Send enquiry
         </button>
-        <span className="small muted">Concept: this form is not connected and sends nothing.</span>
       </div>
     </form>
   );

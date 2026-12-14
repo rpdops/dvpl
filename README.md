@@ -2,7 +2,9 @@
 
 A speculative redesign of [dvplindia.in](https://www.dvplindia.in/) for **Dee Vee Projects Limited**, prepared by VOINA as an unsolicited proposal.
 
-> This is **not** the official DVPL website. Every page carries a concept notice, search indexing is disabled (`noindex, nofollow`), and the forms send nothing.
+> This is **not** the official DVPL website. Every page carries the concept notice bar at the top (`ConceptNotice`, linking to `/concept`), search indexing is disabled (`noindex, nofollow`), link previews describe it as a concept, and the forms send nothing.
+>
+> To show DVPL the site as it would be, nothing else on the pages says "concept" or names a source. Photo captions say only what and where. Sources, photo credits and open questions live on `/concept` and in `docs/verification.md`. The notice bar, the noindex and the preview text are the safeguards: keep them.
 
 ## Run it
 
@@ -187,7 +189,8 @@ All content is in `content/*.ts`. Components never hard-code facts.
 
 - **Metrics**: edit `METRICS` in `content/company.ts` (value, suffix, unit, label, source, verification).
 - **Add a project**: add a `p({...})` entry to `content/projects.ts`. Required: `name`, `sector`, `loc` (a key in the `L` table; add the city if it's new), `status`. Optional: `client`, `scope`, `summary`, `certifications`, `awards`, `cover`, `gallery`, `milestones`, `featured`, `landmark`. Leave unknown fields out; the UI drops empty rows. Pages and the presence map update automatically.
-- **Replace images**: put the file under `public/media/…` and point `cover.src` or `gallery` at it. Keep `alt`, `credit` and, for renders, `note: "Illustrative render"`.
+- **Replace images**: put the file under `public/media/…` and point `cover.src` or `gallery` at it. Keep `alt`, `credit` and, for renders, `note: "Illustrative render"`. `credit` is not shown under pictures. Photos that are not DVPL's own use `web()` in `content/projects.ts`, with `sourceUrl`, and are credited on `/concept`.
+- **No photograph**: project cards show a blue tile with the city and sector, and the project page leaves out the banner. Only use an outside photo when it shows the facility the project belongs to, never another building in the same town.
 - **Financial credentials**: `CREDENTIALS` exists but stays hidden until `FEATURES.credentials = true`, which needs DVPL's approval.
 
 The content layer is plain typed data, so a headless CMS can replace it field for field.

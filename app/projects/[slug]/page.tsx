@@ -6,7 +6,6 @@ import { Assembly } from "@/components/ui/Assembly";
 import { Spec } from "@/components/ui/Spec";
 import { ProjectCard, Status } from "@/components/projects/ProjectCard";
 import { getProject, PROJECTS, relatedProjects, SECTOR_LABEL } from "@/content/projects";
-import { SOURCES } from "@/content/sources";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -25,7 +24,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const p = getProject((await params).slug);
   if (!p) notFound();
   const related = relatedProjects(p);
-  const official = p.sources.filter((s) => s !== "live" && s !== "profile").map((s) => SOURCES[s]).filter((s) => s?.url);
 
   return (
     <article>
@@ -49,15 +47,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
       </header>
 
-      <div className="wrap">
-        {p.cover ? (
-          <Assembly cols={1} ratio={21 / 9} items={[{ src: p.cover.src, alt: p.cover.alt, caption: p.cover.note ?? `Photo: ${p.cover.credit}` }]} />
-        ) : (
-          <div className="pcard__noimg mono" style={{ aspectRatio: "21/9" }}>
-            Photograph to be supplied by DVPL
-          </div>
-        )}
-      </div>
+      {p.cover && (
+        <div className="wrap">
+          <Assembly cols={1} ratio={21 / 9} items={[{ src: p.cover.src, alt: p.cover.alt, caption: p.cover.note }]} />
+        </div>
+      )}
 
       <section className="section wrap" aria-labelledby="p-spec">
         <SectionIndex label="Project record" />
@@ -84,24 +78,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 ["Client", p.client],
                 ["Location", `${p.city}, ${p.state}, India`],
                 ["Scope", p.scope],
-                ["Status", <Status key="s" status={p.status} />],
+                ["Status", p.status === "unconfirmed" ? undefined : <Status key="s" status={p.status} />],
                 ["Certification", p.certifications?.join(", ")],
                 ["Recognition", p.awards?.join(", ")],
               ]}
             />
-            {official.length > 0 && (
-              <p className="mt-5">
-                Public record:{" "}
-                {official.map((s, i) => (
-                  <span key={s!.id}>
-                    {i > 0 && " · "}
-                    <a className="link" href={s!.url} rel="noopener">
-                      {s!.label.split(":")[0]}
-                    </a>
-                  </span>
-                ))}
-              </p>
-            )}
           </div>
         </div>
       </section>
@@ -117,7 +98,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               src: g.src,
               alt: g.alt,
               caption: g.alt,
-              note: g.note ?? `Photo: ${g.credit}`,
+              note: g.note,
             }))}
           />
         </section>
