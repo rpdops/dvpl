@@ -83,6 +83,18 @@ The hero is a `440vh` section (`280vh` on phones) with a sticky `100svh` stage. 
 
 Portrait screens have their own keys (head-on, wider lens). Real lenses give true perspective convergence; an earlier long lens (12–30°) flattened the building into a tabletop model. Point size is world-scaled and interpolates with height so the plan does not go dim; on the last stretch it shrinks and its pixel cap drops (`uMaxPx`) so the statue stays crisp, and cursor parallax and drift calm down so the gate stays framed. An atmospheric fade dims everything far beyond the building. When the camera reaches the gate, the caption on the right changes from the building to the statue. Scrolling up reverses it exactly. For testing, `?p=0.5` pins progress.
 
+### Where DVPL builds (Company page)
+`components/sections/CityScroll.tsx` is a pinned dark section (`340vh`) that lists every confirmed project city once, in large type, in project-list order.
+
+- **Moving light:** as you scroll, the light travels through the list. About three names are white and the rest are dark grey.
+- **Line-by-line glide:** the block glides up a line at a time to keep the lit names in place.
+- **Map:** each lit city's dot glows on a small India map.
+- **Statement:** near the end, a line comes in. It reads "DVPL builds for clients in 13 states…", using the states figure from `METRICS`.
+- **Smoothing:** scroll sets a target, and a short rAF follow eases towards it, running only while the section is on screen.
+- **Reduced motion:** a plain static list with everything lit.
+
+The list comes from `PROJECTS` (`projectCities()` in `app/company/page.tsx`), so it updates itself as projects are added. `node scripts/shoot.mjs "http://localhost:3456/company/" --cities` shoots it at four scroll points.
+
 ### Page transitions
 `components/site/PageTransition.tsx` catches clicks on internal links to another page in the capture phase, before Next's Link handler.
 

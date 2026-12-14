@@ -2289,3 +2289,140 @@ main:focus {
     scroll-behavior: smooth;
   }
 }
+
+/* ── where DVPL builds (CityScroll, Company) ──────────────────────────── */
+.cities {
+  position: relative;
+  height: 340vh;
+}
+.cities__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  padding: calc(var(--header-h) + var(--notice-h) + var(--s5)) var(--margin) var(--s7);
+}
+.cities__label {
+  position: relative;
+  z-index: 2;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: #b4bcc8;
+}
+.cities__window {
+  position: absolute;
+  inset: 0;
+  padding-inline: var(--margin);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 15%, #000 27%, #000 50%, transparent 66%);
+  mask-image: linear-gradient(to bottom, transparent 15%, #000 27%, #000 50%, transparent 66%);
+}
+.cities__list {
+  margin: 0;
+  max-width: 15em;
+  font-size: clamp(2.4rem, 6.4vw, 6.6rem);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  will-change: transform;
+}
+.cities__w {
+  color: color-mix(in oklab, #fff calc(var(--l, 0) * 100%), #30333a);
+}
+.cities__foot {
+  position: absolute;
+  inset: auto var(--margin) var(--s7);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: end;
+}
+.cities__statement {
+  grid-column: 1 / span 6;
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.6rem);
+  font-weight: 450;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+  opacity: var(--s, 0);
+  translate: 0 calc((1 - var(--s, 0)) * 32px);
+}
+.cities__map {
+  grid-column: 10 / -1;
+  justify-self: end;
+  margin: 0;
+  width: min(100%, 15rem);
+}
+.cities__map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 32svh;
+}
+.cities__outline {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cities__dot {
+  fill: #fff;
+  opacity: calc(0.16 + var(--l, 0) * 0.84);
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: calc(0.7 + var(--l, 0) * 1.6);
+}
+.cities__map figcaption {
+  margin-top: var(--s2);
+  font-size: var(--t-small);
+  color: #b4bcc8;
+  text-align: right;
+}
+@media (max-width: 1023px) {
+  .cities__statement {
+    grid-column: 1 / span 8;
+  }
+  .cities__map {
+    grid-column: 9 / -1;
+  }
+}
+@media (max-width: 639px) {
+  .cities {
+    height: 300vh;
+  }
+  .cities__foot {
+    grid-template-columns: 1fr 7rem;
+  }
+  .cities__statement,
+  .cities__map {
+    grid-column: auto;
+  }
+  .cities__statement {
+    font-size: 1.3rem;
+  }
+}
+/* reduced motion: a plain list, all lit */
+.cities--static {
+  height: auto;
+}
+.cities--static .cities__stage {
+  position: relative;
+  height: auto;
+  padding-top: var(--s9);
+}
+.cities--static .cities__window {
+  position: relative;
+  inset: auto;
+  padding: var(--s5) 0 var(--s8);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.cities--static .cities__w,
+.cities--static .cities__dot {
+  --l: 1;
+}
+.cities--static .cities__foot {
+  position: relative;
+  inset: auto;
+  --s: 1;
+}

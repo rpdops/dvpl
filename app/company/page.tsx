@@ -5,12 +5,24 @@ import { SectionIndex } from "@/components/ui/SectionIndex";
 import { Spec } from "@/components/ui/Spec";
 import { Assembly } from "@/components/ui/Assembly";
 import { ClientGrid, LeadershipDirectory } from "@/components/sections/Directory";
-import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, MISSION, ORG_STRUCTURE, TIMELINE } from "@/content/company";
+import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, METRICS, MISSION, ORG_STRUCTURE, TIMELINE } from "@/content/company";
 import { MetricGrid } from "@/components/ui/MetricGrid";
 import { Signature } from "@/components/sections/Signature";
-import { getProject } from "@/content/projects";
+import { getProject, PROJECTS } from "@/content/projects";
+import { CityScroll, type City } from "@/components/sections/CityScroll";
+import { projectLatLng } from "@/content/indiaMap";
 
 export const metadata: Metadata = { title: "Company", description: "History, leadership and organisation of Dee Vee Projects Limited." };
+
+/** Every confirmed project city, once, in project-list order (landmarks first). */
+function projectCities(): City[] {
+  const seen = new Map<string, City>();
+  for (const p of PROJECTS) {
+    if (p.status === "unconfirmed" || !p.coords || seen.has(p.city)) continue;
+    seen.set(p.city, { name: p.city, state: p.state, ...projectLatLng(p.coords[0], p.coords[1]) });
+  }
+  return [...seen.values()];
+}
 
 export default function CompanyPage() {
   const ph = (slug: string) => {
@@ -36,6 +48,11 @@ export default function CompanyPage() {
           ]}
         />
       </section>
+
+      <CityScroll
+        cities={projectCities()}
+        statement={`DVPL builds for clients in ${METRICS.find((m) => m.id === "states")?.value ?? 13} states, and takes care of every stage of the work, from tender to handover.`}
+      />
 
       <section id="history" className="section wrap concrete" aria-labelledby="c-history">
         <SectionIndex label="Our journey through time" />
