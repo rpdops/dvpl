@@ -18,9 +18,9 @@ export function renderStaticCloud(canvas: HTMLCanvasElement) {
 
   const { positions, data, count } = buildVidhanSabha(0.3);
 
-  // the engine's final view (engine.ts KEYS): eye level on the forecourt
+  // the engine's eye-level view (engine.ts KEYS, third key): from the road
   const portrait = w / h < 0.9;
-  const cam = portrait ? [0, 9, 200] : [34, 12, 215];
+  const cam = portrait ? [0, 10, 224] : [40, 13, 236];
   const target = portrait ? [0, 22, 0] : [-4, 16, 0];
   const fov = portrait ? 52 : 42;
   // basis

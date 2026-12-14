@@ -2,9 +2,10 @@ import Link from "next/link";
 import { VidhanSabhaHero } from "@/components/hero/VidhanSabhaHero";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { MetricGrid } from "@/components/ui/MetricGrid";
-import { Assembly } from "@/components/ui/Assembly";
+import { WindowGrid } from "@/components/ui/WindowGrid";
 import { PresenceMap } from "@/components/sections/PresenceMap";
 import { ClientGrid } from "@/components/sections/Directory";
+import { Signature } from "@/components/sections/Signature";
 import { CERTIFICATIONS, LEADERSHIP_MESSAGE, METRICS } from "@/content/company";
 import { getProject, PROJECTS } from "@/content/projects";
 import { CONTACT, EXECUTION, VERTICALS } from "@/content/site";
@@ -12,7 +13,7 @@ import { CONTACT, EXECUTION, VERTICALS } from "@/content/site";
 export default function Home() {
   const card = (slug: string) => {
     const p = getProject(slug)!;
-    return { src: p.cover!.src, alt: p.cover!.alt, caption: p.shortName ?? p.name, note: p.city, href: `/projects/${p.slug}/` };
+    return { src: p.cover!.src, alt: p.cover!.alt, title: p.shortName ?? p.name, note: p.city, href: `/projects/${p.slug}/` };
   };
 
   return (
@@ -38,12 +39,12 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <Assembly
+        <WindowGrid
           className="mt-9"
           items={[
-            { src: "/media/dvpl/dvhouse.webp", alt: "Illustration of Dee Vee House, DVPL head office in Raipur", caption: "Dee Vee House, Raipur", note: "Illustration: DVPL", col: "1 / span 4", ratio: 4 / 5, from: "left" },
-            { ...card("iim-sambalpur"), col: "5 / span 5", ratio: 4 / 3, offset: 9, from: "bottom" },
-            { ...card("central-university-of-odisha-koraput-sunabeda"), col: "10 / span 3", ratio: 3 / 4, offset: 3, from: "right" },
+            { src: "/media/dvpl/dvhouse.webp", alt: "Illustration of Dee Vee House, DVPL head office in Raipur", title: "Dee Vee House, Raipur", note: "Illustration: DVPL" },
+            card("iim-sambalpur"),
+            card("central-university-of-odisha-koraput-sunabeda"),
           ]}
         />
       </section>
@@ -78,14 +79,15 @@ export default function Home() {
             Buildings the public uses every day.
           </h2>
         </div>
-        <Assembly
+        <WindowGrid
           className="mt-8"
           items={[
-            { ...card("chhattisgarh-vidhan-sabha"), caption: "Chhattisgarh Vidhan Sabha", col: "1 / span 8", ratio: 16 / 9, from: "left" },
-            { ...card("iim-sambalpur"), src: "/media/dvpl/greenratedProjects/greenrated3.webp", alt: "IIM Sambalpur academic block", col: "9 / span 4", ratio: 4 / 5, offset: 8, from: "top" },
-            { ...card("civil-aviation-research-organisation"), col: "2 / span 5", ratio: 4 / 3, from: "left" },
-            { ...card("all-india-institute-of-ayurveda"), col: "8 / span 5", ratio: 3 / 2, offset: 6, from: "right" },
-            { ...card("ignca-janpath"), col: "4 / span 4", ratio: 1, from: "bottom" },
+            { ...card("chhattisgarh-vidhan-sabha"), title: "Chhattisgarh Vidhan Sabha" },
+            { ...card("iim-sambalpur"), src: "/media/dvpl/greenratedProjects/greenrated3.webp", alt: "IIM Sambalpur academic block" },
+            card("civil-aviation-research-organisation"),
+            card("all-india-institute-of-ayurveda"),
+            card("ignca-janpath"),
+            card("parliament-complex-external-areas"),
           ]}
         />
         <p className="mt-8" data-reveal="up">
@@ -147,12 +149,11 @@ export default function Home() {
           <blockquote className="quote c-1-10" data-reveal="mask">
             <p>{LEADERSHIP_MESSAGE.paragraphs[0]}</p>
           </blockquote>
-          <p className="c-1-10 mt-6" data-reveal="up">
-            {LEADERSHIP_MESSAGE.author} · {LEADERSHIP_MESSAGE.onBehalfOf} ·{" "}
-            <Link className="arrow" href="/company/#leadership">
-              Leadership
+          <Signature className="c-1-10 mt-7">
+            <Link className="arrow" href="/company/#directors-desk">
+              Read the full message
             </Link>
-          </p>
+          </Signature>
         </div>
       </section>
 

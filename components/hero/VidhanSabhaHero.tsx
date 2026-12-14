@@ -15,6 +15,8 @@ export function VidhanSabhaHero() {
   const fallback = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"webgl" | "static" | "pending">("pending");
   const [reduced, setReduced] = useState(false);
+  // the last stretch of the flight arrives at the gate and the statue
+  const [atGate, setAtGate] = useState(false);
 
   useEffect(() => {
     const el = section.current;
@@ -51,7 +53,9 @@ export function VidhanSabhaHero() {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        engine?.setProgress(progressFromScroll());
+        const p = progressFromScroll();
+        engine?.setProgress(p);
+        setAtGate(p > 0.86);
       });
     };
 
@@ -73,7 +77,10 @@ export function VidhanSabhaHero() {
           engine = createHologram({ canvas: cv, observe: el, config: detectTier(), reducedMotion, forcedTier });
           // debug hook for visual tests: ?p=0.5 pins progress
           const pinned = new URLSearchParams(location.search).get("p");
-          if (pinned !== null) engine.setProgress(Number(pinned), true);
+          if (pinned !== null) {
+            engine.setProgress(Number(pinned), true);
+            setAtGate(Number(pinned) > 0.86);
+          }
           else {
             engine.setProgress(progressFromScroll());
             window.addEventListener("scroll", onScroll, { passive: true });
@@ -123,11 +130,20 @@ export function VidhanSabhaHero() {
           </div>
 
           <div className="hero__id">
-            <p className="hero__id-name">Chhattisgarh Vidhan Sabha</p>
-            <p className="hero__id-meta">Nava Raipur · Inaugurated 1 November 2025</p>
-            <Link className="arrow" href="/projects/chhattisgarh-vidhan-sabha/">
-              Project record
-            </Link>
+            <div className="hero__card" aria-hidden={atGate}>
+              <p className="hero__id-name">Chhattisgarh Vidhan Sabha</p>
+              <p className="hero__id-meta">Nava Raipur · Inaugurated 1 November 2025</p>
+              <Link className="arrow" href="/projects/chhattisgarh-vidhan-sabha/" tabIndex={atGate ? -1 : undefined}>
+                Project record
+              </Link>
+            </div>
+            <div className="hero__card" aria-hidden={!atGate}>
+              <p className="hero__id-name">Statue of Atal Bihari Vajpayee</p>
+              <p className="hero__id-meta">Unveiled at the inauguration, 1 November 2025</p>
+              <Link className="arrow" href="/projects/chhattisgarh-vidhan-sabha/" tabIndex={atGate ? undefined : -1}>
+                Project record
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -52,9 +52,10 @@ export default function ConceptPage() {
           </h2>
           <div className="c-7-13 body">
             <p>
-              The opening point cloud is generated in code from up to about 100,000 points sampled on mathematical surfaces: no 3D file is downloaded. It
-              begins as a plan seen from high above, then the camera flies down to eye level on the forecourt as you scroll, the way a drawing becomes a
-              building.
+              The opening point cloud is generated in code from up to about 120,000 points sampled on mathematical surfaces: no 3D file is downloaded. It
+              begins as a plan seen from high above, then the camera flies down to eye level and on to the main gate as you scroll, the way a drawing
+              becomes a building, ending on the statue of Atal Bihari Vajpayee unveiled at the inauguration. The gate and the statue&rsquo;s position are
+              inferred.
             </p>
             <p>
               It is an architectural approximation. The front elevation, dome positions, portico column counts and storey heights were read from photographs.

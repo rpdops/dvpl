@@ -111,6 +111,196 @@ export interface ModelAnchors {
   [key: string]: V3;
 }
 
+/* ── main gate ─────────────────────────────────────────────────────────
+ * INFERRED: no photograph of the gate was found. A pair of tall piers with
+ * caps, iron gate leaves standing open, and lower piers for the side gates:
+ * enough to frame the last shot of the flight. */
+const GATE_Z = 178;
+
+function box(b: CloudBuilder, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, fill: number, intensity: number, kind: number) {
+  const bottom: V3[] = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]];
+  const top: V3[] = bottom.map(([x, , z]) => [x, y1, z] as V3);
+  b.loop(bottom, 0.16, intensity, kind);
+  b.loop(top, 0.16, intensity, kind);
+  for (let i = 0; i < 4; i++) b.line(bottom[i], top[i], 0.16, intensity, kind);
+  if (fill > 0) {
+    const h = y1 - y0;
+    b.quad([x0, y0, z1], [x1 - x0, 0, 0], [0, h, 0], fill, intensity * 0.5, KIND.SURFACE);
+    b.quad([x0, y0, z0], [0, 0, z1 - z0], [0, h, 0], fill, intensity * 0.5, KIND.SURFACE);
+    b.quad([x1, y0, z0], [0, 0, z1 - z0], [0, h, 0], fill, intensity * 0.5, KIND.SURFACE);
+    b.quad([x0, y1, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], fill, intensity * 0.5, KIND.SURFACE);
+  }
+}
+
+function gate(b: CloudBuilder) {
+  const Z = GATE_Z;
+  for (const s of [-1, 1]) {
+    // main pier, cap and finial
+    box(b, s * 7.2, s * 8.8, 0, 7, Z - 0.8, Z + 0.8, 26, 0.7, KIND.EDGE);
+    // stone courses
+    for (let y = 0.7; y < 7; y += 0.7) b.loop([[s * 7.2, y, Z + 0.8], [s * 8.8, y, Z + 0.8], [s * 8.8, y, Z - 0.8], [s * 7.2, y, Z - 0.8]], 0.18, 0.4, KIND.FACADE);
+    box(b, s * 6.9, s * 9.1, 7, 7.5, Z - 1.1, Z + 1.1, 24, 0.75, KIND.EDGE);
+    b.cylinder(s * 8, 7.5, Z, 0.35, 1.1, { rings: 3, ribs: 6, spacing: 0.1, intensity: 0.9, kind: KIND.ORNAMENT });
+    b.dome(s * 8, 8.6, Z, 0.35, { ribs: 6, rings: 3, spacing: 0.08, intensity: 0.9, fill: 40, rise: 0.5 });
+    // side pier and the short wall to the pedestrian gate
+    box(b, s * 12.4, s * 13.6, 0, 4.6, Z - 0.6, Z + 0.6, 16, 0.65, KIND.EDGE);
+    box(b, s * 12.2, s * 13.8, 4.6, 5, Z - 0.8, Z + 0.8, 10, 0.7, KIND.EDGE);
+    // gate leaf, hinged at the pier, swung 70° open into the site
+    const hinge: V3 = [s * 7.2, 0, Z];
+    const a = (70 * Math.PI) / 180;
+    const L = 7.2;
+    const dir: V3 = [-s * Math.cos(a), 0, -Math.sin(a)];
+    const at = (t: number, y: number): V3 => [hinge[0] + dir[0] * L * t, y, hinge[2] + dir[2] * L * t];
+    for (const y of [0.3, 1.2, 3.2]) b.line(at(0, y), at(1, y), 0.12, 0.65, KIND.FACADE);
+    const bars = 22;
+    for (let i = 0; i <= bars; i++) {
+      const t = i / bars;
+      const top = 3.2 + 0.5 * Math.sin(Math.PI * t); // gentle arch along the leaf
+      b.line(at(t, 0.3), at(t, top), 0.22, i === 0 || i === bars ? 0.7 : 0.45, KIND.FACADE);
+    }
+  }
+  // paving through the gate to the statue garden
+  for (const x of [-3.2, 3.2]) b.line([x, 0.04, 158], [x, 0.04, Z + 4], 0.5, 0.45, KIND.SITE);
+}
+
+/* ── statue garden ─────────────────────────────────────────────────────
+ * A bronze statue of Atal Bihari Vajpayee, unveiled at the inauguration on
+ * 1 November 2025, stands in landscaped gardens at the complex (press
+ * reports; DVPL reference photo). Its exact position on the site is not
+ * published: placing it on the main axis inside the gate is INFERRED. The
+ * figure is a simplified standing form in kurta, jacket and dhoti, with the
+ * marigold garland as the brightest line, on a stone pedestal ringed with
+ * flowers. No likeness is attempted. */
+const STATUE_Z = 148;
+
+// standing figure, 1.8 m tall reference: [height fraction, half-width, half-depth]
+const FIGURE: [number, number, number][] = [
+  [0.0, 0.22, 0.17],
+  [0.1, 0.21, 0.16],
+  [0.3, 0.2, 0.15],
+  [0.44, 0.22, 0.17],
+  [0.5, 0.23, 0.19],
+  [0.6, 0.24, 0.21],
+  [0.7, 0.23, 0.17],
+  [0.77, 0.23, 0.14],
+  [0.8, 0.14, 0.11],
+  [0.82, 0.055, 0.055],
+  [0.85, 0.07, 0.08],
+  [0.91, 0.08, 0.095],
+  [0.96, 0.075, 0.085],
+  [0.99, 0.045, 0.05],
+  [1.0, 0.0, 0.0],
+];
+
+const profile = (h: number) => {
+  for (let i = 1; i < FIGURE.length; i++) {
+    const [h1, x1, z1] = FIGURE[i];
+    if (h <= h1) {
+      const [h0, x0, z0] = FIGURE[i - 1];
+      const t = (h - h0) / (h1 - h0 || 1);
+      return [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t];
+    }
+  }
+  return [0, 0];
+};
+
+function tube(b: CloudBuilder, a: V3, c: V3, r: number, perM: number, intensity: number, kind: number) {
+  const d: V3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const len = Math.hypot(d[0], d[1], d[2]);
+  const n = Math.max(3, Math.round(len * perM * b.density));
+  for (let i = 0; i < n; i++) {
+    const t = b.rand();
+    const ang = b.rand() * Math.PI * 2;
+    // offset in the plane roughly perpendicular to a mostly vertical axis
+    b.point(a[0] + d[0] * t + Math.cos(ang) * r, a[1] + d[1] * t, a[2] + d[2] * t + Math.sin(ang) * r, intensity * (0.8 + b.rand() * 0.4), kind);
+  }
+}
+
+function statueGarden(b: CloudBuilder) {
+  const cz = STATUE_Z;
+  // plaza and flower bed
+  b.ring(0, 0.05, cz, 10, 0.35, 0.55, KIND.SITE);
+  b.ring(0, 0.05, cz, 9.4, 0.5, 0.35, KIND.SITE);
+  b.disc(0, 0.04, cz, 9.4, 0.5, 0.18, KIND.SITE);
+  b.ring(0, 0.25, cz, 2.9, 0.12, 0.55, KIND.TREE);
+  b.disc(0, 0.3, cz, 2.9, 9, 0.35, KIND.TREE);
+  // palms around the back and sides of the plaza; the front stays open to the gate
+  for (const deg of [10, 170, -20, -160, -60, -120]) {
+    const a = (deg * Math.PI) / 180;
+    b.tree(Math.cos(a) * 7.5, cz + Math.sin(a) * 7.5, 4.5, 1.4);
+  }
+
+  // plinth, pedestal (inscribed panels on the front), cap
+  box(b, -1.7, 1.7, 0, 0.35, cz - 1.7, cz + 1.7, 12, 0.85, KIND.EDGE);
+  box(b, -1.2, 1.2, 0.35, 2.05, cz - 1.0, cz + 1.0, 28, 0.9, KIND.EDGE);
+  for (const x of [-0.8, 0, 0.8]) b.loop([[x - 0.34, 0.6, cz + 1.01], [x + 0.34, 0.6, cz + 1.01], [x + 0.34, 1.8, cz + 1.01], [x - 0.34, 1.8, cz + 1.01]], 0.06, 0.55, KIND.FACADE);
+  box(b, -1.35, 1.35, 2.05, 2.2, cz - 1.15, cz + 1.15, 16, 1, KIND.EDGE);
+  // flowers heaped along the top of the pedestal
+  for (let i = 0, n = Math.round(600 * b.density); i < n; i++) {
+    const x = (b.rand() - 0.5) * 2.5;
+    const z = cz + 0.75 + b.rand() * 0.4;
+    b.point(x, 2.22 + b.rand() * b.rand() * 0.35, z, 0.5 + b.rand() * 0.5, KIND.TREE);
+  }
+
+  // figure: 2.7 m (larger than life), facing the gate (+z)
+  const Y = 2.2;
+  const H = 2.7;
+  const k = H / 1.8;
+  const zc = (h: number) => cz + (h > 0.45 && h < 0.7 ? 0.035 * Math.sin(((h - 0.45) / 0.25) * Math.PI) : 0) * k;
+  // surface: area-weighted by girth
+  for (let i = 0, n = Math.round(3000 * b.density); i < n; i++) {
+    let h = b.rand();
+    let [rx, rz] = profile(h);
+    if (b.rand() > (rx + rz) / 0.45) {
+      h = b.rand();
+      [rx, rz] = profile(h);
+    }
+    const a = b.rand() * Math.PI * 2;
+    const front = Math.sin(a) > 0 ? 1 : 0.8; // the lit face reads a touch brighter
+    b.point(Math.cos(a) * rx * k, Y + h * H, zc(h) + Math.sin(a) * rz * k, (0.3 + b.rand() * 0.25) * front, KIND.SURFACE);
+  }
+  // contour rings: dhoti hem, kurta hem, jacket hem, shoulders, neck, head
+  for (const h of [0.004, 0.44, 0.5, 0.77, 0.82, 0.91]) {
+    const [rx, rz] = profile(h);
+    const n = Math.round(((rx + rz) * Math.PI * k * 220) * b.density) + 8;
+    for (let i = 0; i < n; i++) {
+      const a = ((i + b.rand()) / n) * Math.PI * 2;
+      b.point(Math.cos(a) * rx * k, Y + h * H, zc(h) + Math.sin(a) * rz * k, 0.95, KIND.EDGE);
+    }
+  }
+  // side silhouettes and the jacket's button line
+  for (let i = 0, n = Math.round(600 * b.density); i < n; i++) {
+    const h = b.rand() * 0.8;
+    const [rx, rz] = profile(h);
+    if (i % 3 === 2) {
+      if (h > 0.5 && h < 0.77) b.point(0, Y + h * H, zc(h) + rz * k + 0.01, 0.9, KIND.EDGE);
+    } else b.point((i % 3 ? 1 : -1) * rx * k, Y + h * H, zc(h), 0.9, KIND.EDGE);
+  }
+  // arms hanging at the sides: shoulder → elbow → hand
+  for (const s of [-1, 1]) {
+    const sh: V3 = [s * 0.25 * k, Y + 0.76 * H, cz];
+    const el: V3 = [s * 0.285 * k, Y + 0.58 * H, cz + 0.03 * k];
+    const ha: V3 = [s * 0.28 * k, Y + 0.45 * H, cz + 0.07 * k];
+    tube(b, sh, el, 0.055 * k, 300, 0.6, KIND.ORNAMENT);
+    tube(b, el, ha, 0.045 * k, 300, 0.6, KIND.ORNAMENT);
+    b.disc(ha[0], ha[1] - 0.04, ha[2], 0.05 * k, 9000, 0.8, KIND.ORNAMENT);
+  }
+  // the garland: two strands from the neck down to the waist, joined in a loop
+  const strand = (s: number) => (t: number): V3 => {
+    const h = 0.8 - 0.34 * t;
+    const [, rz] = profile(h);
+    return [s * (0.1 - 0.05 * t) * k, Y + h * H, zc(h) + rz * k + 0.05];
+  };
+  for (const s of [-1, 1]) {
+    const f = strand(s);
+    for (let i = 0, n = Math.round(1000 * b.density); i < n; i++) {
+      const [x, y, z] = f(b.rand());
+      const a = b.rand() * Math.PI * 2;
+      b.point(x + Math.cos(a) * 0.05, y + Math.sin(a) * 0.05, z + Math.abs(Math.sin(a)) * 0.04, 1, KIND.ORNAMENT);
+    }
+  }
+}
+
 export function buildVidhanSabha(density: number) {
   const b = new CloudBuilder(density);
   b.topY = 58;
@@ -264,10 +454,15 @@ export function buildVidhanSabha(density: number) {
     }
   }
 
-  // boundary wall with piers and central gate
-  b.line([-260, 1.8, 178], [260, 1.8, 178], 0.7, 0.45, KIND.SITE);
-  for (let x = -260; x <= 260; x += 13) b.line([x, 0, 178], [x, Math.abs(x) < 10 ? 0 : 2.4, 178], 0.3, 0.5, KIND.SITE);
-  for (const x of [-11, 11]) b.cylinder(x, 0, 178, 1.2, 6.5, { rings: 2, ribs: 6, spacing: 0.4, intensity: 0.7, kind: KIND.SITE });
+  // boundary wall with piers, broken by the main gate (where the flight ends)
+  for (const s of [-1, 1]) {
+    b.line([s * 13.6, 1.8, GATE_Z], [s * 260, 1.8, GATE_Z], 0.7, 0.45, KIND.SITE);
+    for (let x = 26; x <= 260; x += 13) b.line([s * x, 0, GATE_Z], [s * x, 2.4, GATE_Z], 0.3, 0.5, KIND.SITE);
+  }
+  b.detail(3, () => gate(b));
+
+  // the statue garden on the axis between the gate and the forecourt lawn
+  b.detail(1.4, () => statueGarden(b));
 
   // the arterial road in front of the site, with a planted median
   for (const z of [196, 210, 214, 228]) b.line([-900, 0.02, z], [900, 0.02, z], z === 210 || z === 214 ? 1.6 : 1.1, 0.32, KIND.SITE, 0.1);
@@ -300,6 +495,7 @@ export function buildVidhanSabha(density: number) {
     wingA: [-150, 46, 4],
     wingB: [0, domeTop + 16, -4],
     wingC: [150, 46, 4],
+    statue: [0, 5.6, STATUE_Z],
   };
 
   return { ...b.build(), anchors };

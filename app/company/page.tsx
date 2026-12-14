@@ -7,6 +7,7 @@ import { Assembly } from "@/components/ui/Assembly";
 import { ClientGrid, LeadershipDirectory } from "@/components/sections/Directory";
 import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, MISSION, ORG_STRUCTURE, TIMELINE } from "@/content/company";
 import { MetricGrid } from "@/components/ui/MetricGrid";
+import { Signature } from "@/components/sections/Signature";
 import { getProject } from "@/content/projects";
 
 export const metadata: Metadata = { title: "Company", description: "History, leadership and organisation of Dee Vee Projects Limited." };
@@ -36,14 +37,22 @@ export default function CompanyPage() {
         />
       </section>
 
-      <section className="section wrap concrete" aria-labelledby="c-history">
-        <SectionIndex label="History" />
+      <section id="history" className="section wrap concrete" aria-labelledby="c-history">
+        <SectionIndex label="Our journey through time" />
         <h2 id="c-history" className="h2 mb-8">
           From Patel Enterprises to Dee Vee Projects.
         </h2>
-        <ol className="steps steps--4">
+        <ol className="journey" data-reveal="stagger">
           {TIMELINE.map((t) => (
-            <li className="step" key={t.title}>
+            <li className={`journey__step${t.photo ? "" : " journey__step--text"}`} key={t.title}>
+              {t.photo && (
+                <figure className="journey__img">
+                  <div className="journey__frame" data-parallax>
+                    <img src={t.photo.src} alt={t.photo.alt} loading="lazy" decoding="async" />
+                  </div>
+                  <figcaption>{t.photo.credit}</figcaption>
+                </figure>
+              )}
               <span className="step__year">{t.year}</span>
               <h3 className="step__name">{t.title}</h3>
               <p className="step__text">{t.text}</p>
@@ -78,15 +87,17 @@ export default function CompanyPage() {
         <h2 id="c-desk" className="sr-only">
           From the Director’s desk
         </h2>
+        <Assembly
+          className="mb-8"
+          items={[{ src: "/media/dvpl/director-desk.webp", alt: "The Director’s desk at DVPL", caption: "Director’s Desk", note: "Photo: dvplindia.in", col: "1 / -1", ratio: 1280 / 430, from: "left" }]}
+        />
         <div className="grid">
           <blockquote className="quote c-1-10">
             {LEADERSHIP_MESSAGE.paragraphs.map((p) => (
               <p key={p.slice(0, 20)}>{p}</p>
             ))}
           </blockquote>
-          <p className="c-1-10 mt-6">
-            {LEADERSHIP_MESSAGE.author} · {LEADERSHIP_MESSAGE.onBehalfOf}
-          </p>
+          <Signature className="c-1-10 mt-7" />
         </div>
       </section>
 

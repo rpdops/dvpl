@@ -43,36 +43,48 @@ const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * Camera path. Three keys, joined by one quadratic Bézier through the middle
- * key, so the move is a single continuous flight:
- *   0   plan: high above the site, looking straight down (slight tilt keeps
- *       the domes rising towards the lens)
- *   0.5 aerial: a three-quarter drone view from the front right
- *   1   eye level on the forecourt lawn, looking up at the portico and dome
- * A real lens (34–44°) gives true convergence; the old long lens flattened
+ * Camera path. Four keys joined by one centripetal Catmull-Rom spline, so the
+ * move is a single continuous flight:
+ *   0     plan: high above the site, looking straight down
+ *   0.28  aerial: a three-quarter drone view from the front right
+ *   0.6   eye level from the road, looking up at the portico and dome
+ *   1     at the main gate: the lens narrows and pushes in between the gate
+ *         piers, the statue garden on the axis, the building beyond
+ * A real lens (32–44°) gives true convergence; the old long lens flattened
  * the building into a model.
  */
 type Key = { pos: THREE.Vector3; target: THREE.Vector3; fov: number };
-const KEYS: Record<"landscape" | "portrait", [Key, Key, Key]> = {
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const KEY_T = [0, 0.28, 0.6, 1];
+const KEYS: Record<"landscape" | "portrait", Key[]> = {
   landscape: [
-    { pos: new THREE.Vector3(0, 640, 30), target: new THREE.Vector3(0, 0, 8), fov: 36 },
-    { pos: new THREE.Vector3(150, 190, 300), target: new THREE.Vector3(-6, 6, 10), fov: 38 },
-    { pos: new THREE.Vector3(34, 12, 215), target: new THREE.Vector3(-4, 16, 0), fov: 42 },
+    { pos: V(0, 640, 30), target: V(0, 0, 8), fov: 36 },
+    { pos: V(150, 190, 300), target: V(-6, 6, 10), fov: 38 },
+    { pos: V(40, 13, 236), target: V(-4, 16, 0), fov: 42 },
+    { pos: V(5, 3.4, 207), target: V(0, 9, 60), fov: 32 },
   ],
   portrait: [
-    { pos: new THREE.Vector3(0, 760, 40), target: new THREE.Vector3(0, 0, 10), fov: 46 },
-    { pos: new THREE.Vector3(90, 230, 360), target: new THREE.Vector3(0, 10, 10), fov: 50 },
-    { pos: new THREE.Vector3(0, 9, 200), target: new THREE.Vector3(0, 22, 0), fov: 52 },
+    { pos: V(0, 760, 40), target: V(0, 0, 10), fov: 46 },
+    { pos: V(90, 230, 360), target: V(0, 10, 10), fov: 50 },
+    { pos: V(0, 10, 224), target: V(0, 22, 0), fov: 52 },
+    { pos: V(2, 3, 214), target: V(0, 10, 60), fov: 44 },
   ],
 };
+const PATHS = Object.fromEntries(
+  Object.entries(KEYS).map(([k, keys]) => [
+    k,
+    {
+      pos: new THREE.CatmullRomCurve3(keys.map((x) => x.pos), false, "centripetal"),
+      target: new THREE.CatmullRomCurve3(keys.map((x) => x.target), false, "centripetal"),
+    },
+  ]),
+) as Record<keyof typeof KEYS, { pos: THREE.CatmullRomCurve3; target: THREE.CatmullRomCurve3 }>;
 
-const bezier = (out: THREE.Vector3, a: THREE.Vector3, m: THREE.Vector3, c: THREE.Vector3, t: number) => {
-  // control point chosen so the curve passes through m at t = 0.5
-  const cx = 2 * m.x - (a.x + c.x) / 2;
-  const cy = 2 * m.y - (a.y + c.y) / 2;
-  const cz = 2 * m.z - (a.z + c.z) / 2;
-  const u = 1 - t;
-  return out.set(u * u * a.x + 2 * u * t * cx + t * t * c.x, u * u * a.y + 2 * u * t * cy + t * t * c.y, u * u * a.z + 2 * u * t * cz + t * t * c.z);
+/** Which segment of the flight e falls in, and how far along it (0..1). */
+const segment = (e: number) => {
+  let i = 0;
+  while (i < KEY_T.length - 2 && e > KEY_T[i + 1]) i++;
+  return { i, t: Math.min(1, Math.max(0, (e - KEY_T[i]) / (KEY_T[i + 1] - KEY_T[i]))) };
 };
 
 export function createHologram(opts: HologramOptions): Hologram {
@@ -100,6 +112,7 @@ export function createHologram(opts: HologramOptions): Hologram {
     uTime: { value: 0 },
     uReveal: { value: reducedMotion ? 2 : 0 },
     uSize: { value: 0.32 },
+    uMaxPx: { value: 4.4 },
     uScale: { value: 1 },
     uDpr: { value: 1 },
     uAspect: { value: 1 },
@@ -147,7 +160,7 @@ export function createHologram(opts: HologramOptions): Hologram {
   };
 
   /* ── camera from progress ─────────────────────────────────── */
-  let targetProgress = reducedMotion ? 0.82 : 0;
+  let targetProgress = reducedMotion ? Math.acos(1 - 2 * KEY_T[2]) / Math.PI : 0; // reduced motion: the eye-level view
   let progress = targetProgress;
   const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
   const tmpTarget = new THREE.Vector3();
@@ -157,29 +170,38 @@ export function createHologram(opts: HologramOptions): Hologram {
 
   const placeCamera = () => {
     const e = ease(progress);
-    const [k0, k1, k2] = KEYS[camera.aspect < 0.9 ? "portrait" : "landscape"];
-    bezier(tmpPos, k0.pos, k1.pos, k2.pos, e);
-    bezier(tmpTarget, k0.target, k1.target, k2.target, e);
-    const fov = e < 0.5 ? lerp(k0.fov, k1.fov, e * 2) : lerp(k1.fov, k2.fov, e * 2 - 1);
+    const orient = camera.aspect < 0.9 ? "portrait" : "landscape";
+    const keys = KEYS[orient];
+    const { i, t } = segment(e);
+    const u = (i + t) / (keys.length - 1);
+    PATHS[orient].pos.getPoint(u, tmpPos);
+    PATHS[orient].target.getPoint(u, tmpTarget);
+    const fov = lerp(keys[i].fov, keys[i + 1].fov, t * t * (3 - 2 * t));
+    // 0 until the last stretch, then 1 at the gate: parallax and drift calm
+    // down so the gate piers stay framed
+    const gate = i === keys.length - 2 ? t : 0;
+    const calm = 1 - 0.75 * gate;
 
     // cursor parallax + a slow drift so the final view never sits dead still
-    const drift = reducedMotion ? 0 : Math.sin(clock * 0.11) * 5 * e;
-    tmpPos.x += parallax.x * (6 + 10 * e) + drift;
-    tmpPos.y += parallax.y * 3 * e;
+    const drift = reducedMotion ? 0 : Math.sin(clock * 0.11) * 5 * e * calm;
+    tmpPos.x += (parallax.x * (6 + 10 * e) + drift) * calm;
+    tmpPos.y += parallax.y * 3 * e * calm;
 
     camera.position.copy(tmpPos);
     camera.fov = fov;
     const dist = tmpPos.distanceTo(tmpTarget);
-    camera.near = 2;
+    camera.near = 1;
     camera.far = 2600;
     // keep the bottom band clear for the headline: lift the frame
-    camera.setViewOffset(width, height, 0, height * lerp(0.02, camera.aspect < 0.9 ? 0.04 : 0.1, e), width, height);
+    camera.setViewOffset(width, height, 0, height * lerp(0.02, camera.aspect < 0.9 ? 0.04 : 0.1, Math.min(1, e / KEY_T[2])), width, height);
     camera.updateProjectionMatrix();
     camera.lookAt(tmpTarget);
 
     uniforms.uScale.value = height / (2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2));
-    // world-size points: larger from high up so the plan does not go dim
-    uniforms.uSize.value = lerp(0.78, 0.32, e);
+    // world-size points: larger from high up so the plan does not go dim;
+    // at the gate smaller and capped lower, so the statue stays crisp
+    uniforms.uSize.value = lerp(lerp(0.78, 0.32, Math.min(1, e / KEY_T[2])), 0.2, gate);
+    uniforms.uMaxPx.value = lerp(4.4, 2.6, gate);
     // atmospheric depth: things beyond the building fade into the night
     uniforms.uFadeNear.value = dist * 1.1;
     uniforms.uFadeFar.value = dist * 3.2;

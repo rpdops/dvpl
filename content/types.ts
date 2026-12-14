@@ -94,5 +94,7 @@ export interface Person {
   role?: string;
   group: "promoter" | "whole-time-director" | "director" | "president" | "vice-president" | "key-personnel";
   independent?: boolean;
+  /** portrait from the live site's Our Team page */
+  photo?: string;
   verification: Verification;
 }

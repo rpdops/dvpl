@@ -17,6 +17,7 @@ export const vertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uReveal;
   uniform float uSize;
+  uniform float uMaxPx;
   uniform float uScale;
   uniform float uDpr;
   uniform float uAspect;
@@ -65,7 +66,7 @@ export const vertexShader = /* glsl */ `
 
     // ── point size: constant world size, clamped in pixels ───
     float px = uSize * uScale / max(-mv.z, 1.0);
-    gl_PointSize = clamp(px, 1.0, 4.4) * uDpr * (0.75 + intensity * 0.5);
+    gl_PointSize = clamp(px, 1.0, uMaxPx) * uDpr * (0.75 + intensity * 0.5);
 
     // ── intensity ────────────────────────────────────────────
     float xn = clamp((position.x + 260.0) / 520.0, 0.0, 1.0);

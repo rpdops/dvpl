@@ -85,7 +85,7 @@ await sleep(3500);
 
 const prefix = mobile ? "m-" : "d-";
 const hero = await evalJs(`(() => { const h = document.querySelector('.hero'); return h ? h.offsetHeight - innerHeight : 0 })()`);
-for (const p of heroOnly ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]) {
+for (const p of heroOnly ? [0, 0.25, 0.5, 0.65, 0.8, 0.9, 1] : [0, 0.5, 1]) {
   await evalJs(`window.scrollTo(0, ${Math.round(hero * p)})`);
   await sleep(1400);
   await shot(`${prefix}scroll-${p}`);

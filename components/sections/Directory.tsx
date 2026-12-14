@@ -3,20 +3,32 @@ import { getProject } from "@/content/projects";
 import { MEDIA } from "@/content/site";
 import Link from "next/link";
 
-/** Logo wall: the twelve logos DVPL publishes, then the other clients by name. */
+/**
+ * Client marquee: the twelve logos DVPL publishes, in their own colours,
+ * drifting slowly across the page (paused on hover; a still row under
+ * reduced motion). The list is drawn twice so the loop has no seam; the
+ * copy is hidden from screen readers. The other clients follow by name.
+ */
 export function ClientGrid() {
   const logos = CLIENTS.filter((c) => c.logo);
   const names = CLIENTS.filter((c) => !c.logo);
+  const row = (copy: boolean) => (
+    <ul className="marquee__row" aria-hidden={copy || undefined}>
+      {logos.map((c) => (
+        <li className="marquee__logo" key={c.abbr} title={c.name}>
+          <img src={c.logo} alt={copy ? "" : c.name} loading="lazy" width={148} height={148} />
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <>
-      <ul className="clients" data-reveal="stagger">
-        {logos.map((c) => (
-          <li className="client" key={c.abbr} title={c.name}>
-            <img src={c.logo} alt={c.name} loading="lazy" width={148} height={148} />
-            <span className="client__name">{c.name}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="marquee" data-reveal="up">
+        <div className="marquee__track">
+          {row(false)}
+          {row(true)}
+        </div>
+      </div>
       {names.length > 0 && (
         <p className="clients__more" data-reveal="up">
           Also: {names.map((c) => c.name).join(" · ")}
@@ -89,7 +101,12 @@ export function LeadershipDirectory({ groups }: { groups?: string[] }) {
           <h3 className="people__title">{g.label}</h3>
           <ul>
             {PEOPLE.filter((p) => p.group === g.id).map((p) => (
-              <li key={p.name}>
+              <li key={p.name} className="person">
+                {p.photo && (
+                  <div className="person__img">
+                    <img src={p.photo} alt={`Portrait of ${p.name}`} loading="lazy" decoding="async" />
+                  </div>
+                )}
                 <strong>{p.name}</strong>
                 {(p.role || p.independent) && <span className="small muted">{p.role ?? "Independent director"}</span>}
               </li>

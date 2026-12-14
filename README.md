@@ -48,7 +48,7 @@ scripts/build-india-map.py  regenerates content/indiaMap.ts from DataMeet GeoJSO
 ## The hero
 
 ### How the building is generated
-`lib/hologram/vidhanSabha.ts` describes the Vidhan Sabha as about 40 architectural calls: `block()` (a parapeted volume with floor lines, piers and window openings), `colonnade()`, `domedTower()` (stepped tiers, drum, dome, finial), plus the forecourt drive, lawn, terrace wall, boundary wall, road and street lights, trees, a far tree line and a ground scatter that thins towards the horizon. The central block is sampled at 1.7× density because the camera ends close to it. Dimensions are in metres. Sources and limits are in [docs/vidhan-sabha-model.md](docs/vidhan-sabha-model.md).
+`lib/hologram/vidhanSabha.ts` describes the Vidhan Sabha as about 40 architectural calls: `block()` (a parapeted volume with floor lines, piers and window openings), `colonnade()`, `domedTower()` (stepped tiers, drum, dome, finial), plus the forecourt drive, lawn, terrace wall, boundary wall, road and street lights, trees, a far tree line and a ground scatter that thins towards the horizon. The central block is sampled at 1.7× density, the main gate at 3× and the statue garden at 1.4×, because the camera passes close to them. The statue is a simplified standing figure (lathe profile, arms, garland) on a pedestal; no likeness is attempted. Dimensions are in metres. Sources and limits are in [docs/vidhan-sabha-model.md](docs/vidhan-sabha-model.md).
 
 ### How particle sampling works
 `lib/hologram/sampler.ts` writes points straight from surface maths, with no intermediate meshes:
@@ -67,29 +67,30 @@ Rest positions are never modified. Recovery comes from the strength envelope, co
 Tuning lives in `engine.ts`: `RADIUS`, `uPush`, and the envelope constants.
 
 ### How the scroll camera works
-The hero is a `280vh` section (`170vh` on phones) with a sticky `100svh` stage. Scroll progress, `-rect.top / (height − viewport)`, is the single source of truth. The engine eases towards it and flies the camera along one quadratic Bézier through three keys (`KEYS` in `engine.ts`), with the look-at target on its own Bézier:
+The hero is a `440vh` section (`280vh` on phones) with a sticky `100svh` stage. Scroll progress, `-rect.top / (height − viewport)`, is the single source of truth. The engine eases towards it and flies the camera along one centripetal Catmull-Rom spline through four keys (`KEYS` and `KEY_T` in `engine.ts`), with the look-at target on its own spline:
 
-| progress | view | lens |
+| eased progress | view | lens |
 |---|---|---|
 | 0 | high above the site, looking down at the plan | 36° |
-| 0.5 | three-quarter drone view from the front right | 38° |
-| 1 | eye level on the forecourt lawn, looking up at the portico and dome | 42° |
+| 0.28 | three-quarter drone view from the front right | 38° |
+| 0.6 | eye level from the road, looking up at the portico and dome | 42° |
+| 1 | at the main gate: the lens narrows and pushes in between the gate piers, the statue garden on the axis, the building beyond | 32° |
 
-Portrait screens have their own keys (head-on, wider lens). Real lenses give true perspective convergence; an earlier long lens (12–30°) flattened the building into a tabletop model. Point size is world-scaled and interpolates with height so the plan does not go dim, and an atmospheric fade dims everything far beyond the building. At the final view the camera drifts slowly sideways so it never sits dead still. Scrolling up reverses it exactly. For testing, `?p=0.5` pins progress.
+Portrait screens have their own keys (head-on, wider lens). Real lenses give true perspective convergence; an earlier long lens (12–30°) flattened the building into a tabletop model. Point size is world-scaled and interpolates with height so the plan does not go dim; on the last stretch it shrinks and its pixel cap drops (`uMaxPx`) so the statue stays crisp, and cursor parallax and drift calm down so the gate stays framed. An atmospheric fade dims everything far beyond the building. When the camera reaches the gate, the caption on the right changes from the building to the statue. Scrolling up reverses it exactly. For testing, `?p=0.5` pins progress.
 
 ### Performance tiers
 `perf.ts` picks a tier from pointer type, viewport, CPU cores and device memory. `?tier=high|standard|mobile|low` overrides it.
 
 | tier | sampler density | points drawn | DPR cap |
 |---|---|---|---|
-| high | 0.55 | ~103k | 1.75 |
-| standard | 0.40 | ~70k | 1.5 |
-| mobile | 0.26 | ~40k | 1.5 |
-| low | 0.18 | ~21k, no dispersion | 1 |
+| high | 0.55 | ~122k | 1.75 |
+| standard | 0.40 | ~82k | 1.5 |
+| mobile | 0.26 | ~50k | 1.5 |
+| low | 0.18 | ~24k, no dispersion | 1 |
 
 After a 2.5 s warm-up the engine averages frame times every 90 frames. Above 26 ms it draws 30% fewer points and lowers the DPR, up to four times; it never steps back up. Rendering pauses when the hero is off-screen (`IntersectionObserver`) or the tab is hidden, and all GPU resources are disposed on unmount. Software rasterisers (SwiftShader, llvmpipe) drop to `low`.
 
-Measured: **51 fps with 103k points on SwiftShader** (a CPU renderer, so the worst case) at 1600×763. Real GPUs are expected to hold 60 fps; verify on target devices.
+Measured: **51 fps with 103k points on SwiftShader** (a CPU renderer, so the worst case) at 1600×763, before the gate and statue added about 18k points at the high tier. Real GPUs are expected to hold 60 fps; verify on target devices.
 
 three.js loads as a separate lazy chunk (~123 KB gzip) after the page is interactive. Every hero word is server-rendered HTML.
 
@@ -115,6 +116,10 @@ three.js loads as a separate lazy chunk (~123 KB gzip) after the page is interac
 Common patterns (section headings, leads, card grids, tables) are tagged automatically, so pages need little markup. Nothing is hidden until the script has run (`html.fx`), and nothing runs under reduced motion.
 
 `components/ui/Assembly.tsx` lays photographs out on the 12-column grid at different spans, ratios and vertical offsets instead of equal blocks. Each frame is crossed by a brand-blue block along a grid edge, in sequence, leaving the photograph behind; then the image settles and drifts slightly with scroll. `RHYTHM` is a five-step layout used for long lists (the media gallery, sectors).
+
+`components/ui/WindowGrid.tsx` is used for the home page's photographs: square pictures three across (two on tablets, one on phones) in two alternating kinds of row. Each opens like a window from the bottom corner facing the middle of its row: the clipping frame scales up from that corner while the picture inside is counter-scaled, so it holds still and only settles from 112% to 100%. It plays whenever a picture comes properly into view, up or down, and shuts once it is fully off screen. It is a port of a GSAP/Tailwind component to plain CSS and one small rAF tween, so it adds no dependency.
+
+The client logos run as a slow marquee in their own colours (70 s per loop, paused on hover, a still row under reduced motion).
 
 ## Navigation
 
@@ -156,7 +161,7 @@ See [docs/verification.md](docs/verification.md). In short: founding year (1989 
 npm run dev -- -p 3456
 node scripts/shoot.mjs "http://localhost:3456/?tier=high"            # desktop: scroll, dispersion, fps, full page
 node scripts/shoot.mjs "http://localhost:3456/?tier=mobile" --mobile # phone
-node scripts/shoot.mjs "http://localhost:3456/?tier=high" --hero     # hero flight only, five positions
+node scripts/shoot.mjs "http://localhost:3456/?tier=high" --hero     # hero flight only, seven positions
 ```
 
 Screenshots go to `test-shots/`, which git ignores.

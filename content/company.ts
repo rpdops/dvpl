@@ -41,10 +41,25 @@ export const FEATURES = {
   credentials: false,
 };
 
-export const TIMELINE = [
-  { year: "1989", title: "M/S Patel Enterprises", text: "Founded by Shri Nanji Bhai Patel." },
-  { year: "2012", title: "Dee Vee Projects Limited", text: "Incorporated on 4 June 2012, with its registered office in Korba." },
-  { year: "2025", title: "₹1,000 crore and 100 projects", text: "The live site records turnover passing ₹1,000 crore and more than 100 projects delivered." },
+export const TIMELINE: { year: string; title: string; text: string; photo?: { src: string; alt: string; credit: string } }[] = [
+  {
+    year: "1989",
+    title: "M/S Patel Enterprises",
+    text: "Founded by Shri Nanji Bhai Patel.",
+    photo: { src: "/media/dvpl/timeline/1989.webp", alt: "Watercolour portrait of Shri Nanji Bhai Patel", credit: "Portrait: dvplindia.in" },
+  },
+  {
+    year: "2012",
+    title: "Dee Vee Projects Limited",
+    text: "Incorporated on 4 June 2012, with its registered office in Korba.",
+    photo: { src: "/media/dvpl/dvhouse.webp", alt: "Illustration of Dee Vee House, DVPL's head office in Raipur", credit: "Illustration: DVPL" },
+  },
+  {
+    year: "2025",
+    title: "₹1,000 crore and 100 projects",
+    text: "The live site records turnover passing ₹1,000 crore and more than 100 projects delivered.",
+    photo: { src: "/media/dvpl/timeline/2025.webp", alt: "Illustration of a building under construction, a finished campus and mining machinery", credit: "Illustration: dvplindia.in" },
+  },
   { year: "2025", title: "New Vidhan Sabha inaugurated", text: "The new Chhattisgarh Vidhan Sabha at Nava Raipur was inaugurated on 1 November 2025." },
 ];
 
@@ -71,7 +86,7 @@ export const LEADERSHIP_MESSAGE = {
  * Individual titles are shown only where the live site states them.
  * Registry classifications differ (brief §13); confirm before launch.
  */
-export const PEOPLE: Person[] = [
+const TEAM: Person[] = [
   ...["Dinesh Kumar Patel", "Vikas Ranjan Mahto", "Navin Kumar Patel", "Vivek Ranjan Mahto"].map((name) => ({ name, group: "promoter" as const, verification: "verified-official" as const })),
   ...["Ashok Patel", "Deepak Patel", "Deep Patel", "Ritesh Bhawnani", "Hitesh Luna"].map((name) => ({ name, group: "whole-time-director" as const, verification: "verified-official" as const })),
   ...["Avinash Bansal", "Sumit R. Das", "Dheeraj Dubey", "Swati Das"].map((name) => ({ name, group: "director" as const, verification: "verified-official" as const })),
@@ -87,6 +102,10 @@ export const PEOPLE: Person[] = [
   { name: "Sandip V. Pajai", role: "Vice President, Infrastructure", group: "vice-president", verification: "historical-profile" },
   ...["P. N. Patel", "Satish K. Sarawgi", "Manish Biwalkar", "Anil K. Hota", "Yogesh Patel", "Rajesh Singh", "Rajesh Patel", "Rejy Jacob", "Raman Kumar Jha"].map((name) => ({ name, group: "key-personnel" as const, verification: "verified-official" as const })),
 ];
+
+/** Portraits: taken from the live site's Our Team page, one per name. */
+const portrait = (name: string) => `/media/dvpl/people/${name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}.webp`;
+export const PEOPLE: Person[] = TEAM.map((p) => ({ ...p, photo: portrait(p.name) }));
 
 export const PEOPLE_GROUPS: { id: Person["group"]; label: string }[] = [
   { id: "promoter", label: "Promoters" },

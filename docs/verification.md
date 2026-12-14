@@ -83,7 +83,7 @@ Not migrated: "Undisclosed" (Ernakulam, Kerala), which appears on the live map w
 
 ## Images
 
-All project photographs are DVPL's own, downloaded from `dvplindia.in`, and are about 600–1000 px wide. **High-resolution originals are needed** for full-bleed use. The Dee Vee House image is an illustration and is captioned as one. Leadership and employee portraits were deliberately not used.
+All project photographs are DVPL's own, downloaded from `dvplindia.in`, and are about 600–1000 px wide. **High-resolution originals are needed** for full-bleed use. The Dee Vee House image is an illustration and is captioned as one. Leadership portraits were added in the third pass (below), at the studio's request.
 
 The Wikimedia Commons photograph (CC BY-SA 4.0) was used only as a modelling reference and is not published on the site.
 
@@ -97,3 +97,12 @@ The Wikimedia Commons photograph (CC BY-SA 4.0) was used only as a modelling ref
 | Award photographs (`employees/`) | dvplindia.in Rewards page | Matched to names and awards as published there |
 | India outline and state lines (`content/indiaMap.ts`) | DataMeet India community, CC BY 4.0 | Outer boundary follows the Survey of India composite; the state layer predates the 2019 Jammu & Kashmir / Ladakh split |
 | Navigation groups and labels | dvplindia.in header menu (bundle) | Our Journey, Verticals, Projects, Media, Human resource; Testimonial omitted (no content) |
+
+## Added in the third pass (14 Dec 2026)
+
+| Item | Source | Notes |
+|---|---|---|
+| 32 leadership portraits (`public/media/dvpl/people/`) | dvplindia.in Our Team page (bundle `/assets/*`, `/contacts/*`) | Matched by the name each photo is assigned to on the live page; re-encoded to WebP, 520 px max. Shown in greyscale, colour on hover |
+| Director's Desk banner (`director-desk.webp`) | dvplindia.in Director's Desk page header | Captioned "Director's Desk · Photo: dvplindia.in"; the person in it is not named in the caption because the live page does not name them |
+| Timeline images (`timeline/1989.webp`, `timeline/2025.webp`; 2012 reuses `dvhouse.webp`) | dvplindia.in "Our Journey Through Time" | The 1989 image is a watercolour portrait of Shri Nanji Bhai Patel and the 2025 image is a painted collage; both are captioned as a portrait / illustration, not as photographs |
+| Statue of Atal Bihari Vajpayee (hero caption, model) | IANS, Lokmat Times and PMIndia reports, 1 Nov 2025; reference photo from the studio | Unveiled at the inauguration, bronze, in landscaped gardens. Its position on the site is inferred (see docs/vidhan-sabha-model.md) |
