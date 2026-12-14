@@ -132,13 +132,6 @@ export default function ConceptPage() {
             </li>
           ))}
         </ul>
-        <p className="small mt-7">
-          Client logo parallax adapted from{" "}
-          <a className="link" href="https://skiper-ui.com/v1/skiper30" rel="noopener">
-            Skiper UI (skiper30)
-          </a>
-          .
-        </p>
         <p className="mt-7">
           <Link className="btn" href="/">
             Back to the concept
