@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/ui/PageHead";
 import { SectionIndex } from "@/components/ui/SectionIndex";
-import { Assembly, RHYTHM } from "@/components/ui/Assembly";
+import { Assembly } from "@/components/ui/Assembly";
 import { PROJECTS, SECTOR_LABEL } from "@/content/projects";
 import { CAPABILITIES, EXECUTION } from "@/content/site";
 import type { Sector } from "@/content/types";
@@ -54,8 +54,7 @@ export default function InfraPage() {
               {SECTOR_LABEL[sec]}
             </h2>
             <Assembly
-              items={list.slice(0, 5).map((p, k) => ({
-                ...RHYTHM[k],
+              items={list.slice(0, list.length >= 6 ? 6 : list.length >= 3 ? 3 : list.length).map((p) => ({
                 src: p.cover!.src,
                 alt: p.cover!.alt,
                 caption: p.shortName ?? p.name,

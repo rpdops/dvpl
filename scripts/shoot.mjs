@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -18,6 +18,7 @@ const heroOnly = process.argv.includes("--hero");
 const cursorOnly = process.argv.includes("--cursor");
 const navOnly = process.argv.includes("--nav");
 const citiesOnly = process.argv.includes("--cities");
+const flingOnly = process.argv.includes("--fling");
 // --at=<selector>: shoot that section at four points of its scroll (like --cities)
 const atSel = process.argv.find((a) => a.startsWith("--at="))?.slice(5);
 const out = new URL("../test-shots/", import.meta.url).pathname;
@@ -90,12 +91,36 @@ await sleep(3500);
 
 const prefix = mobile ? "m-" : "d-";
 const hero = await evalJs(`(() => { const h = document.querySelector('.hero'); return h ? h.offsetHeight - innerHeight : 0 })()`);
+if (flingOnly) {
+  // hard flings: to the footer in a few big jumps, then straight back up.
+  // Nothing scrolled past may be left hidden, and what is on screen shows at once.
+  const total = await evalJs("document.documentElement.scrollHeight");
+  for (let y = hero; y < total; y += H * 3) {
+    await evalJs(`window.scrollTo(0, ${y})`);
+    await sleep(16);
+  }
+  await sleep(200);
+  const mid = Math.round(hero + (total - hero) * 0.45);
+  for (let y = total; y > mid; y -= H * 3) {
+    await evalJs(`window.scrollTo(0, ${y})`);
+    await sleep(16);
+  }
+  await evalJs(`window.scrollTo(0, ${mid})`);
+  await sleep(150);
+  const hidden = await evalJs(`[...document.querySelectorAll("[data-reveal]:not(.is-in)")].filter(el => el.getBoundingClientRect().top < innerHeight).length`);
+  const shut = await evalJs(`[...document.querySelectorAll(".wgrid__pane")].filter(el => el.getBoundingClientRect().bottom < innerHeight && !/scale\\(1\\)/.test(el.style.transform)).length`);
+  console.log("hidden above the fold after flings:", hidden, "· windows left shut:", shut);
+  await shot(`${prefix}fling`);
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
 if (citiesOnly || atSel) {
   // a section (the pinned city list by default) at four points of its scroll
   const box = await evalJs(`(() => { const s = document.querySelector(${JSON.stringify(atSel ?? ".cities")}); return s ? { top: s.getBoundingClientRect().top + scrollY, range: s.offsetHeight - innerHeight } : null })()`);
   for (const p of [0, 0.3, 0.6, 0.95]) {
     await evalJs(`window.scrollTo({ top: ${Math.round(box.top + box.range * p)}, behavior: "instant" })`);
-    await sleep(1200);
+    await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
   ws.close();

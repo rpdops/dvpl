@@ -142,15 +142,34 @@ three.js loads as a separate lazy chunk (~123 KB gzip) after the page is interac
 | `data-reveal="rule"` | section rule draws left to right |
 | `data-reveal="stagger"` | children arrive in sequence |
 | `data-reveal="map"` | India outline draws itself, then the points pop in |
-| `data-reveal="asm"` | photo assembly (below) |
+| `data-reveal="asm"` | photo set (below) |
+| `data-reveal="timeline"` | Company timeline: the axis draws, milestones arrive in turn |
 | `data-count` | number counts up once |
 | `data-parallax` | image drifts inside its frame |
 
 Common patterns (section headings, leads, card grids, tables) are tagged automatically, so pages need little markup. Nothing is hidden until the script has run (`html.fx`), and nothing runs under reduced motion.
 
-`components/ui/Assembly.tsx` lays photographs out on the 12-column grid at different spans, ratios and vertical offsets instead of equal blocks. Each frame is crossed by a brand-blue block along a grid edge, in sequence, leaving the photograph behind; then the image settles and drifts slightly with scroll. `RHYTHM` is a five-step layout used for long lists (the media gallery, sectors).
+The site is built for people reading, not watching, so the animation never holds content back:
 
-`components/ui/WindowGrid.tsx` is used for the home page's photographs: square pictures three across (two on tablets, one on phones) in two alternating kinds of row. Each opens like a window from the bottom corner facing the middle of its row: the clipping frame scales up from that corner while the picture inside is counter-scaled, so it holds still and only settles from 112% to 100%. It plays whenever a picture comes properly into view, up or down, and shuts once it is fully off screen. It is a port of a GSAP/Tailwind component to plain CSS and one small rAF tween, so it adds no dependency.
+- Reveals are short (0.45 to 0.7 s) and start just before content reaches the screen, not after it is already in view.
+- `lib/scrollSpeed.ts` tracks scroll speed. On a hard scroll (over about two screens a second) content is shown at once (`is-instant`), with no entrance.
+- Anything a fling carries past the screen unseen is shown too, so scrolling back never finds blank space. `node scripts/shoot.mjs <url> --fling` checks this: it flings to the footer and back and counts what is still hidden (it should be 0).
+
+`components/ui/Assembly.tsx` sets photographs on an even grid: every frame in a set the same shape (`ratio`), rows top-aligned, `cols` across (two on tablets, one on phones). Visitors scan them like a contact sheet. Each frame is crossed once by a quick brand-blue block, left to right, leaving the photograph behind; the image then drifts slightly with scroll.
+
+`components/ui/WindowGrid.tsx` is used for the home page's photographs: 4:3 pictures in even rows, three across (two on tablets, one on phones). Each opens like a window from its bottom-left corner: the clipping frame scales up from that corner while the picture inside is counter-scaled, so it holds still and only settles from 112% to 100%. A window starts opening just before it reaches the screen, takes 0.9 s, opens once and stays open. On a hard scroll it is simply open. It is a port of a GSAP/Tailwind component to plain CSS and one small rAF tween, so it adds no dependency.
+
+**Layout rules (Swiss, for people looking for facts):**
+
+- One hairline per section, the section label's.
+- No grey bands: grey reads as footer.
+- Section gaps come from `--section`. A heading sits 32 px above its content, and a label 24 px above its heading.
+- The first section starts right under the page header.
+- Data tables and spec rows keep their row lines; decorative dividers are gone.
+
+The Company page's journey is a real timeline (`.timeline`): one axis with a dot per milestone, the year first and largest, and the span between milestones written on the axis. It runs horizontal on desktops and vertical below 1024 px, and its photos share one baseline.
+
+The footer carries the head office map. It is the same Google Maps embed of Dee Vee House that the live site's footer uses, darkened with a CSS filter to sit in the footer. The office details are on the left at the map's height, and the legal links are in the base bar.
 
 The client logos run as a slow marquee in their own colours (70 s per loop, paused on hover, a still row under reduced motion).
 

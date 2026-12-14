@@ -26,9 +26,9 @@ export default function RealtyPage() {
         <Assembly
           className="mt-8"
           items={[
-            { src: f.images[0], alt: "Evaraa by Dee Vee, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL", col: "1 / span 8", ratio: 16 / 9, from: "left" },
-            { src: f.images[1], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL", col: "9 / span 4", ratio: 3 / 4, offset: 10, from: "top" },
-            { src: f.images[2], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL", col: "4 / span 5", ratio: 3 / 2, from: "bottom" },
+            { src: f.images[0], alt: "Evaraa by Dee Vee, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL" },
+            { src: f.images[1], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL" },
+            { src: f.images[2], alt: "Evaraa, illustrative render", caption: "Evaraa", note: "Illustrative render, DVPL" },
           ]}
         />
         <div className="grid mt-9">
@@ -47,14 +47,14 @@ export default function RealtyPage() {
           </p>
         </div>
       </section>
-      <section className="section wrap concrete" aria-labelledby="r-next">
+      <section className="section wrap" aria-labelledby="r-next">
         <SectionIndex label="Pipeline" />
         <h2 id="r-next" className="h2 mb-8">
           Next developments
         </h2>
         <div className="grid" style={{ rowGap: 32 }}>
           {REALTY.pipeline.map((p) => (
-            <div key={p.name} id={p.name === "31 Marina" ? "marina" : undefined} className="rule-top sp-4">
+            <div key={p.name} id={p.name === "31 Marina" ? "marina" : undefined} className="sp-4">
               <h3 className="h3" style={{ margin: "16px 0 8px" }}>
                 {p.name}
               </h3>

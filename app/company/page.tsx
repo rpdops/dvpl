@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { PageHead } from "@/components/ui/PageHead";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { Spec } from "@/components/ui/Spec";
@@ -40,11 +41,13 @@ export default function CompanyPage() {
 
       <section id="about" className="section wrap" aria-label="About DVPL">
         <Assembly
+          cols={4}
+          ratio={4 / 3}
           items={[
-            { src: "/media/dvpl/hse.webp", alt: "DVPL site safety briefing with workers in hard hats", caption: "Site safety briefing", note: "Photo: DVPL", col: "1 / span 7", ratio: 16 / 9, from: "left" },
-            { ...ph("parliament-complex-external-areas"), col: "9 / span 4", ratio: 4 / 5, offset: 6, from: "top" },
-            { ...ph("hudco-integrated-office-noida"), col: "3 / span 4", ratio: 4 / 3, from: "bottom" },
-            { ...ph("esic-hospital-indore"), col: "8 / span 5", ratio: 3 / 2, offset: 4, from: "right" },
+            { src: "/media/dvpl/hse.webp", alt: "DVPL site safety briefing with workers in hard hats", caption: "Site safety briefing", note: "Photo: DVPL" },
+            { ...ph("parliament-complex-external-areas") },
+            { ...ph("hudco-integrated-office-noida") },
+            { ...ph("esic-hospital-indore") },
           ]}
         />
       </section>
@@ -54,27 +57,34 @@ export default function CompanyPage() {
         statement={`DVPL builds for clients in ${METRICS.find((m) => m.id === "states")?.value ?? 13} states, and takes care of every stage of the work, from tender to handover.`}
       />
 
-      <section id="history" className="section wrap concrete" aria-labelledby="c-history">
+      <section id="history" className="section wrap" aria-labelledby="c-history">
         <SectionIndex label="Our journey through time" />
         <h2 id="c-history" className="h2 mb-8">
           From Patel Enterprises to Dee Vee Projects.
         </h2>
-        <ol className="journey" data-reveal="stagger">
-          {TIMELINE.map((t) => (
-            <li className={`journey__step${t.photo ? "" : " journey__step--text"}`} key={t.title}>
-              {t.photo && (
-                <figure className="journey__img">
-                  <div className="journey__frame" data-parallax>
+        <ol className="timeline" data-reveal="timeline">
+          {TIMELINE.map((t, i) => {
+            const next = TIMELINE[i + 1];
+            const gap = next ? Number(next.year.slice(-4)) - Number(t.year.slice(-4)) : 0;
+            return (
+              <li className="timeline__step" key={t.title} style={{ "--i": i } as CSSProperties}>
+                {gap > 0 && (
+                  <span className="timeline__gap" aria-hidden>
+                    {gap} years
+                  </span>
+                )}
+                <span className="timeline__year">{t.year}</span>
+                <h3 className="timeline__name">{t.title}</h3>
+                <p className="timeline__text">{t.text}</p>
+                {t.photo && (
+                  <figure className="timeline__img">
                     <img src={t.photo.src} alt={t.photo.alt} loading="lazy" decoding="async" />
-                  </div>
-                  <figcaption>{t.photo.credit}</figcaption>
-                </figure>
-              )}
-              <span className="step__year">{t.year}</span>
-              <h3 className="step__name">{t.title}</h3>
-              <p className="step__text">{t.text}</p>
-            </li>
-          ))}
+                    <figcaption>{t.photo.credit}</figcaption>
+                  </figure>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </section>
 
@@ -91,7 +101,7 @@ export default function CompanyPage() {
               ["Values", MISSION.values],
             ] as const
           ).map(([k, v]) => (
-            <div key={k} className="rule-top sp-4">
+            <div key={k} className="sp-4">
               <h3 className="h3">{k}</h3>
               <p style={{ marginTop: 12 }}>{v}</p>
             </div>
@@ -106,7 +116,9 @@ export default function CompanyPage() {
         </h2>
         <Assembly
           className="mb-8"
-          items={[{ src: "/media/dvpl/director-desk.webp", alt: "The Director’s desk at DVPL", caption: "Director’s Desk", note: "Photo: dvplindia.in", col: "1 / -1", ratio: 1280 / 430, from: "left" }]}
+          cols={1}
+          ratio={1280 / 430}
+          items={[{ src: "/media/dvpl/director-desk.webp", alt: "The Director’s desk at DVPL", caption: "Director’s Desk", note: "Photo: dvplindia.in" }]}
         />
         <div className="grid">
           <blockquote className="quote c-1-10">
@@ -126,15 +138,15 @@ export default function CompanyPage() {
         <LeadershipDirectory />
       </section>
 
-      <section className="section wrap concrete" aria-labelledby="c-org">
+      <section className="section wrap" aria-labelledby="c-org">
         <SectionIndex label="Organisation" />
         <h2 id="c-org" className="h2 mb-8">
           Four operating divisions.
         </h2>
         <div className="grid" style={{ rowGap: 32 }} data-reveal="stagger">
           {ORG_STRUCTURE.map((d) => (
-            <div key={d.name} className="rule-top sp-3">
-              <h3 className="h3" style={{ margin: "16px 0 12px" }}>
+            <div key={d.name} className="sp-3">
+              <h3 className="h3" style={{ marginBottom: 12 }}>
                 {d.name}
               </h3>
               <ul>
@@ -156,12 +168,12 @@ export default function CompanyPage() {
       </section>
 
       {FEATURES.credentials && (
-        <section className="section wrap concrete" aria-label="Corporate credentials">
+        <section className="section wrap" aria-label="Corporate credentials">
           <MetricGrid metrics={CREDENTIALS} />
         </section>
       )}
 
-      <section className="section wrap concrete" aria-labelledby="c-facts">
+      <section className="section wrap" aria-labelledby="c-facts">
         <SectionIndex label="Company record" />
         <div className="grid">
           <h2 id="c-facts" className="sr-only">

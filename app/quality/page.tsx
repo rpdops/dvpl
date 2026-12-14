@@ -51,9 +51,9 @@ export default function QualityPage() {
       <section className="wrap" aria-label="Green-rated buildings">
         <Assembly
           items={[
-            { src: "/media/dvpl/greenratedProjects/greenrated2.webp", alt: "Civil Aviation Research Organisation, Hyderabad", caption: "CARO, Hyderabad", note: "GRIHA 5 star", col: "1 / span 6", ratio: 3 / 2, from: "left", href: "/projects/civil-aviation-research-organisation/" },
-            { src: "/media/dvpl/greenratedProjects/greenrated3.webp", alt: "IIM Sambalpur", caption: "IIM Sambalpur", note: "GRIHA 4 star", col: "8 / span 5", ratio: 4 / 5, offset: 8, from: "top", href: "/projects/iim-sambalpur/" },
-            { src: "/media/dvpl/greenratedProjects/greenrated4.webp", alt: "ESIC Hospital, Indore", caption: "ESIC Hospital, Indore", note: "GRIHA 3 star", col: "3 / span 4", ratio: 1, from: "bottom", href: "/projects/esic-hospital-indore/" },
+            { src: "/media/dvpl/greenratedProjects/greenrated2.webp", alt: "Civil Aviation Research Organisation, Hyderabad", caption: "CARO, Hyderabad", note: "GRIHA 5 star", href: "/projects/civil-aviation-research-organisation/" },
+            { src: "/media/dvpl/greenratedProjects/greenrated3.webp", alt: "IIM Sambalpur", caption: "IIM Sambalpur", note: "GRIHA 4 star", href: "/projects/iim-sambalpur/" },
+            { src: "/media/dvpl/greenratedProjects/greenrated4.webp", alt: "ESIC Hospital, Indore", caption: "ESIC Hospital, Indore", note: "GRIHA 3 star", href: "/projects/esic-hospital-indore/" },
           ]}
         />
       </section>

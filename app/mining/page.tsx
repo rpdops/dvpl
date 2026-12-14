@@ -31,9 +31,10 @@ export default function MiningPage() {
           <div className="c-7-13">
             <Assembly
               className="asm--nested"
+              cols={1}
               items={[
-                { src: MINING.images[0], alt: "Iron ore terrain, Keonjhar district", caption: "Keonjhar district, Odisha", note: "Photo: DVPL", col: "1 / -1", ratio: 4 / 3, from: "right" },
-                ...(MINING.images[1] ? [{ src: MINING.images[1], alt: "Iron ore, Keonjhar region", caption: "Iron ore", note: "Photo: DVPL", col: "3 / -1", ratio: 3 / 2, from: "bottom" as const }] : []),
+                { src: MINING.images[0], alt: "Iron ore terrain, Keonjhar district", caption: "Keonjhar district, Odisha", note: "Photo: DVPL" },
+                ...(MINING.images[1] ? [{ src: MINING.images[1], alt: "Iron ore, Keonjhar region", caption: "Iron ore", note: "Photo: DVPL" as const }] : []),
               ]}
             />
           </div>

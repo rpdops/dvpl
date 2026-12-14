@@ -30,7 +30,7 @@ export default function CareersPage() {
           </div>
         </div>
       </section>
-      <section id="recognition" className="section wrap concrete" aria-labelledby="k-rec">
+      <section id="recognition" className="section wrap" aria-labelledby="k-rec">
         <SectionIndex label="Reward & recognition policy" />
         <div className="grid">
           <div className="c-1-5">

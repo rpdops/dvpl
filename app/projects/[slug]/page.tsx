@@ -51,7 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="wrap">
         {p.cover ? (
-          <Assembly items={[{ src: p.cover.src, alt: p.cover.alt, caption: p.cover.note ?? `Photo: ${p.cover.credit}`, col: "1 / -1", ratio: 21 / 9, from: "left" }]} />
+          <Assembly cols={1} ratio={21 / 9} items={[{ src: p.cover.src, alt: p.cover.alt, caption: p.cover.note ?? `Photo: ${p.cover.credit}` }]} />
         ) : (
           <div className="pcard__noimg mono" style={{ aspectRatio: "21/9" }}>
             Photograph to be supplied by DVPL
@@ -113,20 +113,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             Gallery
           </h2>
           <Assembly
-            items={p.gallery.map((g, i) => ({
+            items={p.gallery.map((g) => ({
               src: g.src,
               alt: g.alt,
               caption: g.alt,
               note: g.note ?? `Photo: ${g.credit}`,
-              col: i % 2 ? "7 / span 6" : "1 / span 5",
-              ratio: i % 2 ? 3 / 2 : 4 / 5,
-              offset: i % 2 ? 8 : 0,
             }))}
           />
         </section>
       )}
 
-      <section className="section wrap concrete" aria-labelledby="p-rel">
+      <section className="section wrap" aria-labelledby="p-rel">
         <SectionIndex label="Related projects" />
         <h2 id="p-rel" className="sr-only">
           Related projects

@@ -60,7 +60,12 @@ export const TIMELINE: { year: string; title: string; text: string; photo?: { sr
     text: "The live site records turnover passing ₹1,000 crore and more than 100 projects delivered.",
     photo: { src: "/media/dvpl/timeline/2025.webp", alt: "Illustration of a building under construction, a finished campus and mining machinery", credit: "Illustration: dvplindia.in" },
   },
-  { year: "2025", title: "New Vidhan Sabha inaugurated", text: "The new Chhattisgarh Vidhan Sabha at Nava Raipur was inaugurated on 1 November 2025." },
+  {
+    year: "Nov 2025",
+    title: "New Vidhan Sabha inaugurated",
+    text: "The new Chhattisgarh Vidhan Sabha at Nava Raipur was inaugurated on 1 November 2025.",
+    photo: { src: "/media/dvpl/events/1000014731.webp", alt: "Inauguration of the new Vidhan Sabha building: the portico and lawn", credit: "Photo: DVPL" },
+  },
 ];
 
 export const MISSION = {

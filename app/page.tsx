@@ -49,7 +49,7 @@ export default function Home() {
         />
       </section>
 
-      <section className="section wrap concrete" aria-label="DVPL in numbers">
+      <section className="section wrap" aria-label="DVPL in numbers">
         <MetricGrid metrics={METRICS} />
       </section>
 
@@ -117,7 +117,7 @@ export default function Home() {
         <ClientGrid />
       </section>
 
-      <section className="section wrap concrete" aria-labelledby="s-exec">
+      <section className="section wrap" aria-labelledby="s-exec">
         <SectionIndex label="How DVPL works" />
         <div className="grid">
           <h2 id="s-exec" className="h2 c-1-8" data-reveal="mask">

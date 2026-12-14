@@ -66,7 +66,7 @@ export default function ConceptPage() {
         </div>
       </section>
 
-      <section className="section wrap concrete" aria-labelledby="k-parity">
+      <section className="section wrap" aria-labelledby="k-parity">
         <SectionIndex label="Content parity" />
         <h2 id="k-parity" className="h2" style={{ marginBottom: 48 }}>
           Everything on the current site has a place here.
@@ -113,7 +113,7 @@ export default function ConceptPage() {
         </div>
       </section>
 
-      <section className="section wrap concrete" aria-labelledby="k-src">
+      <section className="section wrap" aria-labelledby="k-src">
         <SectionIndex label="Sources" />
         <h2 id="k-src" className="sr-only">
           Sources
