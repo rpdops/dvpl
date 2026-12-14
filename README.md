@@ -152,7 +152,7 @@ Common patterns (section headings, leads, card grids, tables) are tagged automat
 
 `components/ui/WindowGrid.tsx` is used for the home page's photographs: square pictures three across (two on tablets, one on phones) in two alternating kinds of row. Each opens like a window from the bottom corner facing the middle of its row: the clipping frame scales up from that corner while the picture inside is counter-scaled, so it holds still and only settles from 112% to 100%. It plays whenever a picture comes properly into view, up or down, and shuts once it is fully off screen. It is a port of a GSAP/Tailwind component to plain CSS and one small rAF tween, so it adds no dependency.
 
-The client logos run as a slow marquee in their own colours (70 s per loop, paused on hover, a still row under reduced motion).
+The client logos sit in a four-column parallax wall (two columns on phones), adapted from Skiper UI's "Oliver parallax" ([skiper30](https://skiper-ui.com/v1/skiper30), free with attribution, credited on `/concept`). Each column slides at its own speed as the section crosses the screen. The original uses framer-motion and Lenis; this port uses one rAF loop and native scroll, because Lenis would take over scrolling and fight the hero flight, the city scroll and the page transitions. Under reduced motion the wall is a still grid. Code: `components/sections/ClientParallax.tsx`.
 
 ## Navigation
 

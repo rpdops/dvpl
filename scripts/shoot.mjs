@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -18,6 +18,8 @@ const heroOnly = process.argv.includes("--hero");
 const cursorOnly = process.argv.includes("--cursor");
 const navOnly = process.argv.includes("--nav");
 const citiesOnly = process.argv.includes("--cities");
+// --at=<selector>: shoot that section at four points of its scroll (like --cities)
+const atSel = process.argv.find((a) => a.startsWith("--at="))?.slice(5);
 const out = new URL("../test-shots/", import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
@@ -88,13 +90,13 @@ await sleep(3500);
 
 const prefix = mobile ? "m-" : "d-";
 const hero = await evalJs(`(() => { const h = document.querySelector('.hero'); return h ? h.offsetHeight - innerHeight : 0 })()`);
-if (citiesOnly) {
-  // Company page: the pinned city list at four points of its scroll
-  const box = await evalJs(`(() => { const s = document.querySelector('.cities'); return s ? { top: s.getBoundingClientRect().top + scrollY, range: s.offsetHeight - innerHeight } : null })()`);
+if (citiesOnly || atSel) {
+  // a section (the pinned city list by default) at four points of its scroll
+  const box = await evalJs(`(() => { const s = document.querySelector(${JSON.stringify(atSel ?? ".cities")}); return s ? { top: s.getBoundingClientRect().top + scrollY, range: s.offsetHeight - innerHeight } : null })()`);
   for (const p of [0, 0.3, 0.6, 0.95]) {
     await evalJs(`window.scrollTo({ top: ${Math.round(box.top + box.range * p)}, behavior: "instant" })`);
     await sleep(1200);
-    await shot(`${prefix}cities-${p}`);
+    await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
   ws.close();
   proc.kill();

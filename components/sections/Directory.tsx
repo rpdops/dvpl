@@ -2,33 +2,19 @@ import { CERTIFICATIONS, CLIENTS, GREEN_RATINGS, PEOPLE, PEOPLE_GROUPS } from "@
 import { getProject } from "@/content/projects";
 import { MEDIA } from "@/content/site";
 import Link from "next/link";
+import { ClientParallax } from "./ClientParallax";
 
 /**
- * Client marquee: the twelve logos DVPL publishes, in their own colours,
- * drifting slowly across the page (paused on hover; a still row under
- * reduced motion). The list is drawn twice so the loop has no seam; the
- * copy is hidden from screen readers. The other clients follow by name.
+ * Client logos: the twelve logos DVPL publishes, in their own colours, as a
+ * column parallax (ClientParallax, adapted from Skiper UI). The other clients
+ * follow by name.
  */
 export function ClientGrid() {
-  const logos = CLIENTS.filter((c) => c.logo);
+  const logos = CLIENTS.filter((c) => c.logo).map((c) => ({ src: c.logo!, name: c.name }));
   const names = CLIENTS.filter((c) => !c.logo);
-  const row = (copy: boolean) => (
-    <ul className="marquee__row" aria-hidden={copy || undefined}>
-      {logos.map((c) => (
-        <li className="marquee__logo" key={c.abbr} title={c.name}>
-          <img src={c.logo} alt={copy ? "" : c.name} loading="lazy" width={148} height={148} />
-        </li>
-      ))}
-    </ul>
-  );
   return (
     <>
-      <div className="marquee" data-reveal="up">
-        <div className="marquee__track">
-          {row(false)}
-          {row(true)}
-        </div>
-      </div>
+      <ClientParallax logos={logos} />
       {names.length > 0 && (
         <p className="clients__more" data-reveal="up">
           Also: {names.map((c) => c.name).join(" · ")}

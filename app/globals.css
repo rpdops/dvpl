@@ -2057,54 +2057,6 @@ a.wgrid__link:hover .wgrid__cap {
   text-underline-offset: 0.2em;
 }
 
-/* ── client marquee ──────────────────────────────────────────────────── */
-.marquee {
-  margin-inline: calc(50% - 50vw);
-  overflow: hidden;
-  border-block: 1px solid var(--rule-strong);
-  background: #fff;
-}
-.marquee__track {
-  display: flex;
-  width: max-content;
-  animation: marquee 70s linear infinite;
-}
-.marquee:hover .marquee__track {
-  animation-play-state: paused;
-}
-.marquee__row {
-  display: flex;
-}
-.marquee__logo {
-  width: clamp(120px, 12vw, 184px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  padding: clamp(14px, 1.6vw, 24px);
-  border-right: 1px solid var(--rule);
-}
-.marquee__logo img {
-  width: 100%;
-  height: auto;
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee__track {
-    animation: none;
-    width: auto;
-  }
-  .marquee__row {
-    flex-wrap: wrap;
-  }
-  .marquee__row[aria-hidden] {
-    display: none;
-  }
-}
-
 /* ── signature (Director’s Desk) ─────────────────────────────────────── */
 .signature {
   display: flex;
@@ -2425,4 +2377,68 @@ main:focus {
   position: relative;
   inset: auto;
   --s: 1;
+}
+
+/* ── client logo parallax (ClientParallax; adapted from Skiper UI skiper30) ── */
+.cpx {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  gap: 2vw;
+  height: 175vh;
+  padding: 2vw;
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  background: var(--paper-2);
+}
+.cpx__col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2vw;
+  width: 25%;
+  height: 100%;
+  will-change: transform;
+}
+.cpx__tile {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  overflow: hidden;
+}
+.cpx__tile img {
+  width: min(58%, 200px);
+  height: auto;
+}
+.cpx__tile figcaption {
+  position: absolute;
+  inset: auto var(--s4) var(--s4);
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--muted);
+}
+@media (max-width: 639px) {
+  .cpx__col {
+    width: 50%;
+  }
+  .cpx__tile figcaption {
+    display: none;
+  }
+}
+/* reduced motion: a still grid */
+.cpx--static {
+  height: auto;
+  flex-wrap: wrap;
+}
+.cpx--static .cpx__col {
+  top: 0 !important;
+  height: auto;
+}
+.cpx--static .cpx__tile {
+  flex: none;
+  aspect-ratio: 4 / 5;
 }
