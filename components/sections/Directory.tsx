@@ -1,6 +1,5 @@
 import { CERTIFICATIONS, CLIENTS, GREEN_RATINGS } from "@/content/company";
 import { getProject } from "@/content/projects";
-import { MEDIA } from "@/content/site";
 import Link from "next/link";
 
 /**
@@ -92,33 +91,5 @@ export function GreenRatings() {
         })}
       </tbody>
     </table>
-  );
-}
-
-const fmtDate = (d: string) =>
-  d.length === 4 ? d : new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-
-export function MediaArchive({ limit }: { limit?: number }) {
-  const list = limit ? MEDIA.slice(0, limit) : MEDIA;
-  return (
-    <ol className="archive">
-      {list.map((m) => (
-        <li key={m.title}>
-          <span className="a-date mono">{fmtDate(m.date)}</span>
-          <span className="a-kind mono">{m.kind}</span>
-          <div className="a-title">
-            <h3 className="h3">{m.title}</h3>
-            <p className="muted small" style={{ marginTop: 6 }}>
-              {m.text}
-            </p>
-          </div>
-          {m.href && (
-            <Link className="a-link arrow small" href={m.href}>
-              Read
-            </Link>
-          )}
-        </li>
-      ))}
-    </ol>
   );
 }

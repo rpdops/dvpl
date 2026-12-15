@@ -186,6 +186,8 @@ The footer carries the head office map. It is the same Google Maps embed of Dee 
 
 "How DVPL works" on the home page is a blueprint: one building goes up through the six stages of `EXECUTION` as you scroll (`components/sections/BuildStages.tsx`), held for `150vh` (`.build__run` in `globals.css`) if it fits. The drawing (`BuildDrawing.tsx`) is made from a few numbers, not a real project; `data-in` and `data-out` on each part say at which stage it arrives and goes. Check it with `--build`.
 
+The media page leads with the first item of `MEDIA` in `content/site.ts`; the rest are news cards (give each an `image`, or a `figure`). The front of the Vidhan Sabha then opens like doors onto the chamber (`components/sections/OpeningDoors.tsx`, held for `90vh`: `.doors__run`). The gallery (`PhotoGallery.tsx`) builds itself from project pictures, grouped by sector. Check it with `node scripts/shoot.mjs http://localhost:3456/media/ --media`.
+
 The client logos run on two lines, left and right, in their own colours (60 s per loop, paused on hover, still rows under reduced motion). The files have a white background baked in; `mix-blend-mode: multiply` over the page colour hides it.
 
 The landmark projects on the home page (`components/sections/LandmarkSlider.tsx`) are a hold-and-slide row: drag, swipe, click a neighbour, use a dot or the arrow keys. It loops and never moves by itself. Check it with `--slider`.

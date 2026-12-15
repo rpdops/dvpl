@@ -243,9 +243,22 @@ export const DOWNLOADS = [
   { name: "Quality and HSE policies", type: "PDF", note: "To be supplied by DVPL" },
 ];
 
-export const MEDIA = [
+export interface MediaItem {
+  date: string;
+  kind: string;
+  title: string;
+  text: string;
+  source: string;
+  href?: string;
+  /** a card shows a picture or, without one, its key figure */
+  image?: { src: string; alt: string };
+  figure?: string;
+}
+
+/** Newest first; the first is the lead story on /media. */
+export const MEDIA: MediaItem[] = [
   { date: "2025-11-01", kind: "Inauguration", title: "New Chhattisgarh Vidhan Sabha inaugurated at Nava Raipur", text: "The Prime Minister inaugurated the new assembly building on the state’s 25th foundation day.", source: "pmo", href: "/projects/chhattisgarh-vidhan-sabha/" },
-  { date: "2025", kind: "Milestone", title: "Turnover passes ₹1,000 crore", text: "DVPL’s timeline records turnover above ₹1,000 crore and more than 100 projects delivered.", source: "live" },
-  { date: "2024", kind: "Recognition", title: "Employee recognition, 2024", text: "Best Performance, Punctuality and Food Services awards at the Raipur head office.", source: "live", href: "/careers/#recognition" },
-  { date: "2021", kind: "Award", title: "CPWD: second best project of 2021", text: "Indira Gandhi National Centre for the Arts, Janpath, New Delhi.", source: "live", href: "/projects/ignca-janpath/" },
+  { date: "2025", kind: "Milestone", title: "Turnover passes ₹1,000 crore", text: "DVPL’s timeline records turnover above ₹1,000 crore and more than 100 projects delivered.", source: "live", figure: "₹1,000 crore+" },
+  { date: "2024", kind: "Recognition", title: "Employee recognition, 2024", text: "Best Performance, Punctuality and Food Services awards at the Raipur head office.", source: "live", href: "/careers/#recognition", image: { src: "/media/dvpl/employees/IMG-20251014-WA0001.webp", alt: "An employee receiving an award at the Raipur head office" } },
+  { date: "2021", kind: "Award", title: "CPWD: second best project of 2021", text: "Indira Gandhi National Centre for the Arts, Janpath, New Delhi.", source: "live", href: "/projects/ignca-janpath/", image: { src: "/media/dvpl/landmarkProjectspic/landmark03.webp", alt: "Indira Gandhi National Centre for the Arts, Janpath" } },
 ];

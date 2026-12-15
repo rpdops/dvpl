@@ -32,7 +32,7 @@ Internal working document; it is not rendered on public pages. Audit date: 14 De
 | `/gallery` | Category gallery | `/media/` gallery | Migrated |
 | `/certification` `/achievment` | ISO certificates, green-rated certificates, appreciation letters | `/quality/` | ISO list migrated; certificate scans pending |
 | `/policy` | Quality, HSE, CSR policy text | `/quality/` | Migrated |
-| `/events` | 2 event photos (no captions or dates) | `/media/` | **Not migrated**: no dates or captions to publish |
+| `/events` | 2 event photos (no captions or dates) | `/media/` | Both photos lead the page, captioned from what they show and the PMO record of 1 Nov 2025 |
 | `/jointeam` | Life at DVPL, quote, culture text | `/careers/` | Migrated |
 | `/rewardplicy` | Four employee awards with photos | `/careers/#recognition` | Names and awards migrated; photos withheld |
 | `/explorecarrier` | Opportunities, job portal links (Naukri, Indeed, Glassdoor, AmbitionBox icons) | `/careers/` | Email route migrated; portal URLs not found in bundle |

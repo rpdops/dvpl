@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--build] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--build] [--media] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -132,6 +132,53 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--media")) {
+  // /media/: front page, the doors opening, news, gallery filter and viewer, then reduced motion
+  const to = (sel, off = 110) => evalJs(`window.scrollTo({ top: document.querySelector("${sel}").getBoundingClientRect().top + scrollY - ${off}, behavior: "instant" })`);
+  const key = (k) => send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k, windowsVirtualKeyCode: { ArrowRight: 39, Escape: 27 }[k] });
+  await shot(`${prefix}media-0`);
+  const run = JSON.parse(await evalJs(`(() => { const b = document.querySelector(".doors"), s = b.firstElementChild; return JSON.stringify([b.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(s).top), b.offsetHeight - s.offsetHeight]) })()`));
+  for (const [i, f] of [0, 0.35, 0.6, 0.95].entries()) {
+    await evalJs(`window.scrollTo({ top: ${run[0]} + ${run[1]} * ${f}, behavior: "instant" })`);
+    await sleep(1200);
+    await shot(`${prefix}media-${i + 1}`);
+    console.log("doors", f, await evalJs(`document.querySelector(".doors__stage").style.getPropertyValue("--swing")`));
+  }
+  await to("#md-news");
+  await sleep(1500);
+  await shot(`${prefix}media-5`);
+  await to("#md-gal");
+  await sleep(1500);
+  await shot(`${prefix}media-6`);
+  const pics = () => evalJs(`JSON.stringify({ types: [...document.querySelectorAll(".pics__types button")].map((b) => b.textContent), on: document.querySelector(".pics__types [aria-pressed=true]").textContent, shown: document.querySelectorAll(".pics__grid li").length, viewer: document.querySelector(".viewer").open && document.querySelector(".viewer__bar").innerText.replace(/\\n+/g, " | "), focus: document.activeElement.getAttribute("aria-label"), overflow: document.documentElement.scrollWidth - innerWidth })`);
+  console.log(await pics());
+  await evalJs(`document.querySelectorAll(".pics__types button")[1].click()`);
+  await sleep(500);
+  console.log("first type", await pics());
+  await evalJs(`(() => { const b = document.querySelector(".pics__grid button"); b.focus(); b.click() })()`);
+  await sleep(900);
+  await shot(`${prefix}media-7`);
+  console.log("opened", await pics());
+  await key("ArrowRight");
+  await sleep(400);
+  console.log("next", await pics());
+  await key("Escape");
+  await sleep(400);
+  console.log("closed", await pics());
+  await evalJs(`document.querySelector(".pics > .btn")?.click()`);
+  await evalJs(`(() => { document.querySelector(".pics__grid button").click(); setTimeout(() => document.querySelector(".viewer a").click(), 300) })()`);
+  await sleep(2800);
+  console.log("followed the project link", await evalJs(`location.pathname + " scrollable: " + (getComputedStyle(document.documentElement).overflowY !== "hidden")`));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  await to(".doors");
+  await sleep(600);
+  await shot(`${prefix}media-still`);
   ws.close();
   proc.kill();
   process.exit(0);
