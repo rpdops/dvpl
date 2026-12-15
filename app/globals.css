@@ -386,6 +386,52 @@ button {
   background: rgba(4, 6, 12, 0.9);
   border-color: var(--rule-light);
 }
+.header[data-drawer] {
+  background: var(--night);
+}
+/* One frosted sheet behind the bar and the open menu. The blur is here and not
+   on .header, so the bar stays see-through and there is no seam below it. */
+.header[data-open]:not([data-drawer]) {
+  background: transparent;
+  border-color: transparent;
+}
+.header__sheet {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--header-h);
+  background: rgba(250, 249, 247, 0.8);
+  -webkit-backdrop-filter: blur(32px) saturate(1.5);
+  backdrop-filter: blur(32px) saturate(1.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s, visibility 0.4s;
+}
+.header[data-open] .header__sheet {
+  height: calc(var(--header-h) + var(--sheet, 0px));
+  opacity: 1;
+  visibility: visible;
+}
+/* over a dark section: dark glass, like the bar */
+.header[data-tone="dark"] .header__sheet {
+  background: rgba(8, 11, 20, 0.72);
+}
+/* the page behind an open menu, out of focus */
+.nav-veil {
+  position: fixed;
+  z-index: 48;
+  inset: 0;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s, visibility 0.35s;
+}
+.nav-veil[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
 .header__brand {
   display: flex;
   align-items: center;
@@ -408,7 +454,6 @@ button {
   gap: clamp(4px, 0.8vw, 14px);
 }
 .nav__group {
-  position: relative;
   height: 100%;
   display: flex;
   align-items: center;
@@ -445,14 +490,13 @@ button {
   position: absolute;
   top: 100%;
   left: 0;
-  min-width: 240px;
-  padding: var(--s4) 0;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--dvpl-blue);
-  box-shadow: 0 18px 40px rgba(4, 6, 12, 0.12);
-  animation: panel-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+  padding: var(--s6) var(--margin) var(--s8);
+  max-height: calc(100svh - var(--notice-h) - var(--header-h));
+  overflow-y: auto;
 }
 .nav__panel[hidden] {
   display: none;
@@ -463,22 +507,53 @@ button {
     transform: translateY(-6px);
   }
 }
-.nav__panel a {
-  display: block;
-  padding: 9px var(--s5);
-  text-decoration: none;
-  font-size: 1rem;
-  transition: background 0.15s, color 0.15s;
+.nav__col {
+  animation: panel-in 0.35s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
-.nav__panel a:hover,
-.nav__panel a:focus-visible {
-  background: var(--paper-2);
-  color: var(--dvpl-blue);
+.nav__col:nth-child(2) {
+  animation-delay: 0.1s;
 }
-.nav__sub a {
-  padding-left: calc(var(--s5) + 16px);
+.nav__col:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.nav__col p {
+  margin-bottom: var(--s3);
   font-size: var(--t-small);
   color: var(--muted);
+}
+.nav__col a {
+  display: inline-block;
+  padding-block: 6px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.nav__col:first-child a {
+  padding-block: 5px;
+  font-size: 1.75rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.nav__col a:hover,
+.nav__col a:focus-visible {
+  color: var(--dvpl-blue);
+}
+.header[data-tone="dark"] .nav__col p {
+  color: #b4bcc8;
+}
+.header[data-tone="dark"] .nav__col a:is(:hover, :focus-visible) {
+  color: #8cc0ff; /* DVPL blue is too dark to read here */
+}
+@media (prefers-reduced-motion: reduce) {
+  .header__sheet,
+  .nav-veil {
+    transition: none;
+  }
+  .nav__col {
+    animation: none;
+  }
 }
 .nav__cta {
   margin-left: 8px;

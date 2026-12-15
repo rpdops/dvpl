@@ -190,7 +190,7 @@ The landmark projects on the home page (`components/sections/LandmarkSlider.tsx`
 
 ## Navigation
 
-The header follows the live site's menu: Our Journey, Verticals, Projects, Media, Human resource, plus Contact (`NAV_GROUPS` in `content/site.ts`). Every link goes to a real page or anchor here. "Testimonial" is left out: there are no attributable testimonials.
+The header follows the live site's menu: Our Journey, Verticals, Projects, Media, Human resource, plus Contact (`NAV_GROUPS` in `content/site.ts`). Every link goes to a real page or anchor here. "Testimonial" is left out: there are no attributable testimonials. On desktop, hovering a group drops one full-width frosted sheet and blurs the page behind it; `more` in `NAV_GROUPS` is its second column. Check it with `--menu`.
 
 ## Presence map
 

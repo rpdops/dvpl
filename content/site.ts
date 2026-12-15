@@ -14,6 +14,8 @@ export interface NavGroup {
   title: string;
   href: string;
   links: NavLink[];
+  /** second column of the desktop menu: shortcuts into this group */
+  more?: { title: string; links: NavLink[] };
 }
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -28,6 +30,14 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Our Presence", href: "/#presence" },
       { label: "Our Clientele", href: "/company/#clients" },
     ],
+    more: {
+      title: "Company record",
+      links: [
+        { label: "Timeline since 1989", href: "/company/#history" },
+        { label: "Quality and safety", href: "/quality/" },
+        { label: "Downloads", href: "/downloads/" },
+      ],
+    },
   },
   {
     title: "Verticals",
@@ -53,6 +63,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Ongoing", href: "/projects/?status=ongoing" },
       { label: "Gallery", href: "/media/#gallery" },
     ],
+    more: {
+      title: "Landmark projects",
+      links: [
+        { label: "Chhattisgarh Vidhan Sabha", href: "/projects/chhattisgarh-vidhan-sabha/" },
+        { label: "IIM Sambalpur", href: "/projects/iim-sambalpur/" },
+        { label: "All India Institute of Ayurveda, Goa", href: "/projects/all-india-institute-of-ayurveda/" },
+        { label: "IGNCA, New Delhi", href: "/projects/ignca-janpath/" },
+      ],
+    },
   },
   {
     title: "Media",
@@ -62,6 +81,13 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Policy", href: "/quality/#policy" },
       { label: "Events", href: "/media/#events" },
     ],
+    more: {
+      title: "In the news",
+      links: [
+        { label: "Vidhan Sabha inauguration, 2025", href: "/projects/chhattisgarh-vidhan-sabha/" },
+        { label: "CPWD second best project, 2021", href: "/projects/ignca-janpath/" },
+      ],
+    },
   },
   {
     title: "Human resource",
@@ -71,6 +97,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Rewards Policy", href: "/careers/#recognition" },
       { label: "Opportunities", href: "/careers/#opportunities" },
     ],
+    more: { title: "Apply", links: [{ label: "hr@dvplindia.com", href: "mailto:hr@dvplindia.com" }] },
   },
 ];
 

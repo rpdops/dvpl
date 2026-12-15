@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,61 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--menu")) {
+  // desktop menu: every group by mouse, crossing the bar, leaving, keyboard, following a link
+  const state = () => evalJs(`JSON.stringify({ open: document.querySelector(".nav__top[aria-expanded=true]")?.textContent ?? null, sheet: document.querySelector(".header__sheet").offsetHeight, needs: 64 + (document.querySelector(".nav__panel:not([hidden])")?.offsetHeight ?? 0), path: location.pathname, overflow: document.documentElement.scrollWidth - innerWidth })`);
+  const move = (x, y) => send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+  const tops = JSON.parse(await evalJs(`JSON.stringify([...document.querySelectorAll(".nav__top")].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }))`));
+  await move(400, 600);
+  await evalJs(`window.scrollTo({ top: document.querySelector("#s-landmarks").getBoundingClientRect().top + scrollY - 120, behavior: "instant" })`);
+  await sleep(1500);
+  for (const [i, t] of tops.entries()) {
+    await move(t.x, t.y);
+    await sleep(900);
+    console.log(i, await state());
+    await shot(`${prefix}menu-${i}`);
+  }
+  await move(tops[2].x, tops[2].y);
+  await sleep(700);
+  for (const x of [tops[1].x, tops[0].x]) {
+    await move(x, 60);
+    await sleep(40);
+  }
+  await move(200, 220);
+  await sleep(500);
+  console.log("crossed two groups on the way in (still Projects)", await state());
+  const box = JSON.parse(await evalJs(`(() => { const r = document.querySelector(".nav__panel:not([hidden]) .nav__col:nth-child(2) a").getBoundingClientRect(); return JSON.stringify({ x: r.left + 20, y: r.top + 10 }) })()`));
+  await move(400, 800);
+  await sleep(700);
+  console.log("left it", await state());
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(1200);
+  await move(tops[2].x, tops[2].y);
+  await sleep(900);
+  await shot(`${prefix}menu-5`);
+  await move(box.x, box.y);
+  await sleep(200);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x, y: box.y, button: "left", clickCount: 1 });
+  await sleep(2500);
+  console.log("followed a link", await state());
+  const key = async (k, code, text) => {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k, windowsVirtualKeyCode: code, text });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k, windowsVirtualKeyCode: code });
+    await sleep(300);
+  };
+  await move(400, 800);
+  await evalJs(`document.querySelector(".header__brand").focus()`);
+  await key("Tab", 9);
+  console.log("tabbed to the first group", await state());
+  await key("Tab", 9);
+  console.log("tabbed into it, on:", await evalJs("document.activeElement.textContent"));
+  await key("Escape", 27);
+  console.log("escape", await state());
   ws.close();
   proc.kill();
   process.exit(0);
