@@ -33,8 +33,8 @@ export default function QualityPage() {
         title="Quality, health, safety and environment"
         lead="Four ISO management systems, an in-house civil laboratory for project quality control, and an HSE policy applied at every site."
       />
-      <section id="achievements" className="section wrap" aria-labelledby="q-cert">
-        <SectionIndex label="Achievements" />
+      <section id="certifications" className="section wrap" aria-labelledby="q-cert">
+        <SectionIndex label="Certifications" />
         <div className="grid" style={{ rowGap: 48 }}>
           <h2 id="q-cert" className="h2 c-1-5">
             Management systems

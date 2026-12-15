@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OpeningDoors } from "@/components/sections/OpeningDoors";
 import { PhotoGallery } from "@/components/sections/PhotoGallery";
+import { GreenRatings } from "@/components/sections/Directory";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { PROJECTS, SECTOR_LABEL } from "@/content/projects";
 import { CONTACT, MEDIA } from "@/content/site";
@@ -57,8 +58,8 @@ export default function MediaPage() {
         />
       </section>
 
-      <section className="section wrap" aria-labelledby="md-news">
-        <SectionIndex label="News" />
+      <section id="achievements" className="section wrap" aria-labelledby="md-news">
+        <SectionIndex label="Achievements" />
         <h2 id="md-news" className="h2 mb-8">
           Milestones and awards.
         </h2>
@@ -77,6 +78,15 @@ export default function MediaPage() {
             return <li key={m.title}>{m.href ? <Link href={m.href}>{body}</Link> : body}</li>;
           })}
         </ul>
+        <div className="grid" style={{ marginTop: "clamp(40px, 5vw, 72px)" }}>
+          <h3 className="h2 c-1-5">Green-rated buildings</h3>
+          <div className="c-6-13 stack-5">
+            <GreenRatings />
+            <Link className="arrow" href="/quality/#certifications">
+              ISO certifications
+            </Link>
+          </div>
+        </div>
       </section>
 
       <section id="gallery" className="section wrap" aria-labelledby="md-gal">

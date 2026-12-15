@@ -30,7 +30,7 @@ Internal working document; it is not rendered on public pages. Audit date: 14 De
 | `/mining` | Putulpani block, 100.137 ha, 25 km from Keonjhar | `/mining/` | Migrated |
 | `/completedproject` `/ongoingproject` `/project` | Filterable galleries with search by name, client, state, city | `/projects/` | Migrated + sector/state/status filters + detail pages |
 | `/gallery` | Category gallery | `/media/` gallery | Migrated |
-| `/certification` `/achievment` | ISO certificates, green-rated certificates, appreciation letters | `/quality/` | ISO list migrated; certificate scans pending |
+| `/certification` `/achievment` | ISO certificates, green-rated certificates, appreciation letters | `/media/#achievements`, `/quality/#certifications` | Awards and green ratings under Media; ISO list under Quality; certificate scans pending |
 | `/policy` | Quality, HSE, CSR policy text | `/quality/` | Migrated |
 | `/events` | 2 event photos (no captions or dates) | `/media/` | Both photos lead the page, captioned from what they show and the PMO record of 1 Nov 2025 |
 | `/jointeam` | Life at DVPL, quote, culture text | `/careers/` | Migrated |

@@ -59,7 +59,7 @@ export function PageTransition() {
 
   // click capture
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -67,7 +67,13 @@ export function PageTransition() {
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || FILE.test(url.pathname)) return;
-      if (url.pathname === location.pathname) return; // same page: hash or filter
+      if (url.pathname === location.pathname) {
+        // same page: hash or filter, left to Next. It ignores a hash that is
+        // already in the address bar, so go back to that section ourselves.
+        if (url.hash && url.hash === location.hash && url.search === location.search) document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView();
+        return;
+      }
+      if (calm) return;
       e.preventDefault();
       e.stopPropagation();
       if (phase.current !== "idle") return; // already on the way somewhere

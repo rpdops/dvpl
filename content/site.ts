@@ -77,7 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Media",
     href: "/media/",
     links: [
-      { label: "Achievements", href: "/quality/#achievements" },
+      { label: "Achievements", href: "/media/#achievements" },
       { label: "Policy", href: "/quality/#policy" },
       { label: "Events", href: "/media/#events" },
     ],

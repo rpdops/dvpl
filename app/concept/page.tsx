@@ -22,7 +22,7 @@ const PARITY: [string, string, string][] = [
   ["/mining", "Putulpani iron ore block", "/mining/"],
   ["/completedproject, /ongoingproject, /project", "Filterable project galleries", "/projects/ (search + sector, state, status)"],
   ["/gallery", "Photo gallery by category", "/media/#gallery · project pages"],
-  ["/certification, /achievment", "ISO, green ratings, appreciation letters", "/quality/#achievements"],
+  ["/certification, /achievment", "ISO, green ratings, appreciation letters", "/media/#achievements (awards, green ratings), /quality/#certifications (ISO)"],
   ["/policy", "Quality, HSE and CSR policy", "/quality/#policy"],
   ["/events", "Events", "/media/#events (inauguration photographs + archive)"],
   ["/jointeam", "Life at DVPL", "/careers/"],
