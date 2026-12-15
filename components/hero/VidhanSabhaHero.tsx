@@ -8,9 +8,14 @@ import type { Hologram } from "@/lib/hologram/engine";
  * Progressive enhancement: all text is server-rendered HTML. The WebGL
  * engine is code-split and loaded after mount; without WebGL a static 2D
  * projection of the same cloud is drawn instead.
+ *
+ * The stage stays pinned for one more screen after the flight ends, while the
+ * rest of the page (.over, in app/page.tsx) slides up over it and it dims.
  */
 export function VidhanSabhaHero() {
   const section = useRef<HTMLElement>(null);
+  // the part of the section not yet covered by the page sliding over it
+  const open = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fallback = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"webgl" | "static" | "pending">("pending");
@@ -21,7 +26,8 @@ export function VidhanSabhaHero() {
   useEffect(() => {
     const el = section.current;
     const cv = canvas.current;
-    if (!el || !cv) return;
+    const span = open.current;
+    if (!el || !cv || !span) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(reducedMotion);
 
@@ -45,14 +51,20 @@ export function VidhanSabhaHero() {
     })();
 
     const progressFromScroll = () => {
-      const r = el.getBoundingClientRect();
+      const r = span.getBoundingClientRect();
       const range = r.height - window.innerHeight;
       return range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 1;
     };
+    // visual tests: ?p=0.5 pins progress
+    const pinned = new URLSearchParams(location.search).get("p");
     const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
+        // how far the page has slid over the stage, 0 to 1
+        const over = 1 - span.getBoundingClientRect().bottom / window.innerHeight;
+        el.style.setProperty("--over", reducedMotion ? "0" : Math.min(1, Math.max(0, over)).toFixed(3));
+        if (pinned !== null) return;
         const p = progressFromScroll();
         engine?.setProgress(p);
         setAtGate(p > 0.86);
@@ -66,6 +78,9 @@ export function VidhanSabhaHero() {
       drawStatic();
     };
 
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
     if (!hasWebGL) {
       drawStatic();
     } else {
@@ -74,16 +89,12 @@ export function VidhanSabhaHero() {
           const { detectTier } = await import("@/lib/hologram/perf");
           if (disposed) return;
           const forcedTier = new URLSearchParams(location.search).has("tier");
-          engine = createHologram({ canvas: cv, observe: el, config: detectTier(), reducedMotion, forcedTier });
-          // debug hook for visual tests: ?p=0.5 pins progress
-          const pinned = new URLSearchParams(location.search).get("p");
+          engine = createHologram({ canvas: cv, observe: span, config: detectTier(), reducedMotion, forcedTier });
           if (pinned !== null) {
             engine.setProgress(Number(pinned), true);
             setAtGate(Number(pinned) > 0.86);
-          }
-          else {
+          } else {
             engine.setProgress(progressFromScroll());
-            window.addEventListener("scroll", onScroll, { passive: true });
           }
           cv.addEventListener("webglcontextlost", onLost);
           setMode("webgl");
@@ -101,7 +112,8 @@ export function VidhanSabhaHero() {
   }, []);
 
   return (
-    <section ref={section} className={`hero ${reduced ? "hero--static" : ""}`} data-tone="dark" aria-labelledby="hero-title">
+    <section ref={section} className={`hero ${reduced ? "hero--static" : ""}`} aria-labelledby="hero-title">
+      <div ref={open} className="hero__open" data-tone="dark" aria-hidden="true" />
       <div className="hero__stage">
         <canvas
           ref={canvas}

@@ -74,7 +74,7 @@ All on the GPU (`shaders.ts`), driven by a cursor *stroke* rather than separate 
 Tuning lives in `engine.ts`: `RADIUS`, `SPACING`, the mark gains and fade rate in `updateTrail`, and `uPush`. `node scripts/shoot.mjs "http://localhost:3456/?tier=high" --cursor` shoots a fast sweep, a fast scroll under a still cursor and the settled state.
 
 ### How the scroll camera works
-The hero is a `440vh` section (`280vh` on phones) with a sticky `100svh` stage. Scroll progress, `-rect.top / (height − viewport)`, is the single source of truth. The engine eases towards it and flies the camera along one centripetal Catmull-Rom spline through four keys (`KEYS` and `KEY_T` in `engine.ts`), with the look-at target on its own spline:
+The hero flies for `440vh` (`280vh` on phones, `--flight` in `globals.css`) with a sticky `100svh` stage. When the flight ends the stage stays pinned for one more screen while the rest of the home page (`.over`) slides up over it with a blue edge, and it dims. Scroll progress, `-rect.top / (flight − viewport)`, is the single source of truth. The engine eases towards it and flies the camera along one centripetal Catmull-Rom spline through four keys (`KEYS` and `KEY_T` in `engine.ts`), with the look-at target on its own spline:
 
 | eased progress | view | lens |
 |---|---|---|

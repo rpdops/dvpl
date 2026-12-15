@@ -580,18 +580,30 @@ main {
 }
 
 /* ── hero ───────────────────────────────────────────────────────────── */
+/* 440vh of flight, then one more screen during which .over covers the stage.
+   The negative margin gives that screen back, so the page is no longer. */
 .hero {
+  --flight: 440vh;
   position: relative;
-  height: 440vh;
+  height: calc(var(--flight) + 100svh);
+  margin-bottom: -100svh;
   background: var(--night);
   color: #fff;
 }
+.hero__open {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--flight);
+  pointer-events: none;
+}
 .hero--static {
+  --flight: 100svh;
   height: 100svh;
+  margin-bottom: 0;
 }
 @media (max-width: 639px) {
-  .hero {
-    height: 280vh;
+  .hero:not(.hero--static) {
+    --flight: 280vh;
   }
 }
 .hero__stage {
@@ -599,6 +611,16 @@ main {
   top: 0;
   height: 100svh;
   overflow: hidden;
+  /* drifts up a little and dims while the page slides over it */
+  transform: translateY(calc(var(--over, 0) * -14svh));
+}
+.hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(var(--over, 0) * 0.65);
+  pointer-events: none;
 }
 .hero__canvas,
 .hero__fallback {
@@ -622,7 +644,7 @@ main {
 .hero__ui {
   position: absolute;
   inset: calc(var(--notice-h) + var(--header-h)) 0 0 0;
-  padding: var(--s5) var(--margin) var(--s6);
+  padding: var(--s5) var(--margin) var(--s7);
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   align-content: end;
@@ -699,6 +721,46 @@ main {
     text-align: left;
     margin-bottom: var(--s6);
   }
+}
+
+/* ── the page sliding over the hero ──────────────────────────────────── */
+.over {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  border-top: clamp(8px, 0.65vw, 12px) solid var(--dvpl-blue);
+  box-shadow: 0 -24px 70px rgba(0, 0, 0, 0.55);
+}
+#since-1989 {
+  scroll-margin-top: -16px; /* flush under the header */
+}
+/* the blue edge is line enough for the first section */
+#since-1989 .index {
+  padding-top: 0;
+}
+#since-1989 .index::before {
+  display: none;
+}
+.over__tab {
+  --cut: 12px;
+  position: absolute;
+  right: var(--margin);
+  bottom: 100%;
+  padding: 10px 22px 8px 18px;
+  background: var(--dvpl-blue);
+  color: #fff;
+  font-weight: 560;
+  line-height: 1.2;
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.over__tab::after {
+  content: "\2193" / "";
+  margin-left: 0.6em;
+}
+.over__tab:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* ── figures ────────────────────────────────────────────────────────── */

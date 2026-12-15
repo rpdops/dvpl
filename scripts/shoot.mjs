@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -96,7 +96,7 @@ await send("Page.navigate", { url });
 await sleep(3500);
 
 const prefix = mobile ? "m-" : "d-";
-const hero = await evalJs(`(() => { const h = document.querySelector('.hero'); return h ? h.offsetHeight - innerHeight : 0 })()`);
+const hero = await evalJs(`(() => { const h = document.querySelector('.hero__open'); return h ? h.offsetHeight - innerHeight : 0 })()`);
 if (flingOnly) {
   // hard flings: to the footer in a few big jumps, then straight back up.
   // Nothing scrolled past may be left hidden, and what is on screen shows at once.
@@ -128,6 +128,19 @@ if (citiesOnly || atSel) {
     await evalJs(`window.scrollTo({ top: ${Math.round(box.top + box.range * p)}, behavior: "instant" })`);
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
+  }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--over")) {
+  // home: the page sliding over the pinned hero, from the end of the flight to fully covered
+  let k = 0;
+  for (const f of [0, 0.08, 0.3, 0.55, 0.85, 1.1]) {
+    await evalJs(`window.scrollTo({ top: ${hero} + innerHeight * ${f}, behavior: "instant" })`);
+    await sleep(k ? 1300 : 3500);
+    await shot(`${prefix}over-${k++}`);
+    console.log(f, await evalJs(`JSON.stringify({ edge: Math.round(document.querySelector(".over").getBoundingClientRect().top), stage: Math.round(document.querySelector(".hero__stage").getBoundingClientRect().top), dim: document.querySelector(".hero").style.getPropertyValue("--over"), header: document.querySelector(".header").dataset.tone, overflow: document.documentElement.scrollWidth - innerWidth })`));
   }
   ws.close();
   proc.kill();
