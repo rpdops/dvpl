@@ -2393,6 +2393,29 @@ main {
   margin-top: var(--s3);
   font-weight: 560;
 }
+/* ── a development and its own logo (realty page) ───────────────────── */
+.estate {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--s6) var(--gutter);
+  align-items: center;
+}
+.estate__logo {
+  max-width: 100%;
+  height: auto;
+}
+.estate__logo--marina {
+  width: clamp(240px, 26vw, 420px);
+}
+.estate__logo--evaraa {
+  width: clamp(220px, 24vw, 380px);
+}
+@media (max-width: 767px) {
+  .estate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ── photo set (Assembly) ────────────────────────────────────────────
    An even grid: every frame in a set the same shape, rows top-aligned. */
 .asm {

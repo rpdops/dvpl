@@ -18,7 +18,7 @@ const PARITY: [string, string, string][] = [
   ["/ourclients", "Client logo wall", "Home · /company/#clients (the same 12 logos, plus 7 clients by name)"],
   ["/insproject", "Infra vertical", "/infrastructure/"],
   ["/realestate", "Evaraa, brochure form, RERA", "/realty/ (form integration pending)"],
-  ["/realestatemarina", "31 Marina", "/realty/ pipeline"],
+  ["/realestatemarina", "31 Marina", "/realty/#marina"],
   ["/mining", "Putulpani iron ore block", "/mining/"],
   ["/completedproject, /ongoingproject, /project", "Filterable project galleries", "/projects/ (search + sector, state, status)"],
   ["/gallery", "Photo gallery by category", "/media/#gallery · project pages"],

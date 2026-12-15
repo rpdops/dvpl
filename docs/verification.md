@@ -26,7 +26,7 @@ Internal working document; it is not rendered on public pages. Audit date: 14 De
 | `/ourclients` | 12 client logos | Home `#clients`, `/company/#clients` | Same 12 logos, taken from the live site (`/icons/*`), cropped to the logo square |
 | `/insproject` | Infra vertical | `/infrastructure/` | Migrated |
 | `/realestate` | Evaraa: logo, renders, amenities, RERA no., brochure lead form, sales contacts; pipeline (Motibagh, Satna, Sector 31) | `/realty/` | Migrated; **lead form not connected** |
-| `/realestatemarina` | 31 Marina | `/realty/` pipeline | Consolidated |
+| `/realestatemarina` | 31 Marina | `/realty/#marina` | Own section: logo, renders, RERA facts. Live page not read: its certificate expired 28 Oct 2026 |
 | `/mining` | Putulpani block, 100.137 ha, 25 km from Keonjhar | `/mining/` | Migrated |
 | `/completedproject` `/ongoingproject` `/project` | Filterable galleries with search by name, client, state, city | `/projects/` | Migrated + sector/state/status filters + detail pages |
 | `/gallery` | Category gallery | `/media/` gallery | Migrated |
@@ -59,6 +59,11 @@ Internal working document; it is not rendered on public pages. Audit date: 14 De
 | Brijesh Kumar Patel (additional director, Mar 2026) | not shown | Brief (registry) | Confirm before adding |
 | Evaraa RERA PCGRERA080725001945 | as stated | Live site | Verified official |
 | Realty renders | Evaraa images | Live site (marked illustrative there) | Shown with an "illustrative render" note |
+| Evaraa logo | `realestates/evaraa-logo.webp` | File supplied by the studio owner, 15 Dec 2026 | DVPL brand mark |
+| 31 Marina logo | `realestates/31-marina-logo.webp` | Cover of DVPL's brochure filed with Chhattisgarh RERA (application 2656) | DVPL brand mark |
+| 31 Marina facts | 288,363 sq m, 341 group housing buildings, 216 flats, mixed development | DVPL's "Brief details" filing, RERA application 2656 | Verified official |
+| 31 Marina RERA no. and completion | PCGRERA010926002151, 17 Aug 2031 | realestateiq.in copy of the RERA record; number also on saireality.in | Check on rera.cgstate.gov.in. Total units left out: sources disagree (779 / 809) |
+| 31 Marina renders | 4 images | All in DVPL's RERA brochure, which is a low-resolution scan; larger copies from saireality.in (lakeside, towers) and realestateindia.com (evening, villas) | DVPL's renders via agents: **replace with originals from DVPL before any launch**. Copies with a Housing.com watermark were not used |
 | Mining: Putulpani, 100.137 ha | as stated | Live site | Verified; **operational status not stated** (auction award vs operating mine unconfirmed) |
 
 ## Projects

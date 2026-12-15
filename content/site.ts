@@ -172,14 +172,32 @@ export const REALTY = {
   flagship: {
     name: "Evaraa",
     by: "Evaraa by Dee Vee",
+    /** white lettering: dark backgrounds only */
+    logo: { src: "/media/dvpl/realestates/evaraa-logo.webp", alt: "Evaraa, a serene way of life, by Dee Vee" },
     location: "Naya Raipur, Chhattisgarh",
     rera: "PCGRERA080725001945",
     amenities: ["Swimming pool", "Zen garden", "Pets park", "Splash play area", "Sports bar cabana"],
     images: ["/media/dvpl/realestates/Evaraaimages_01.webp", "/media/dvpl/realestates/Evaraaimages_02.webp", "/media/dvpl/realestates/Evaraaimages_04.webp"],
     note: "Images are illustrative and do not represent actual project visuals (DVPL).",
   },
+  marina: {
+    name: "31 Marina",
+    location: "Sector 31, Naya Raipur",
+    text: "Villas, apartments and commercial space around a lake.",
+    /** DVPL's own filings with Chhattisgarh RERA (see docs/verification.md) */
+    rera: "PCGRERA010926002151",
+    area: "288,363 sq m approved layout",
+    homes: "341 group housing buildings and 216 flats",
+    completion: "17 August 2031",
+    images: [
+      { src: "/media/dvpl/realestates/31-marina-lakeside.webp", alt: "Render of 31 Marina: a curved lakeside building above a promenade", caption: "Lakeside commercial building" },
+      { src: "/media/dvpl/realestates/31-marina-evening.webp", alt: "Render of 31 Marina: the lake and promenade in the evening", caption: "The lake, evening" },
+      { src: "/media/dvpl/realestates/31-marina-towers.webp", alt: "Render of 31 Marina: apartment towers with planted balconies", caption: "Apartment towers" },
+      { src: "/media/dvpl/realestates/31-marina-villas.webp", alt: "Render of 31 Marina: a row of white villas", caption: "Villas" },
+    ],
+    logo: { src: "/media/dvpl/realestates/31-marina-logo.webp", alt: "31 Marina by Dee Vee" },
+  },
   pipeline: [
-    { name: "31 Marina", location: "Lakefront, Sector 31, Naya Raipur", text: "A residential development by the Sector 31 lakefront." },
     { name: "Destination Center Motibagh", location: "Motibagh Chowk, Raipur", text: "A commercial enclave at Motibagh Chowk." },
     { name: "Destination Center Satna", location: "Satna, Madhya Pradesh", text: "A 13-storey mixed-use tower." },
   ],
