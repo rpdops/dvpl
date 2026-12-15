@@ -134,24 +134,42 @@ if (citiesOnly || atSel) {
   process.exit(0);
 }
 if (process.argv.includes("--wall")) {
-  // ongoing projects wall: on arrival, four points of the flight, then a jump to the page end
-  const at = await evalJs(`document.querySelector(".owall").getBoundingClientRect().top + scrollY`);
-  const flying = () => evalJs(`[...document.querySelectorAll(".owall__tile")].filter((t) => t.style.transform && t.parentElement.getBoundingClientRect().top < innerHeight).length`);
+  // ongoing projects wall: on arrival, along the flight, whole, then scrolled on; then a jump to the end and back
+  const at = await evalJs(`document.querySelector(".owall-scene").getBoundingClientRect().top + scrollY`);
+  const run = await evalJs(`document.querySelector(".owall-run").offsetHeight`);
+  const head = await evalJs(`parseFloat(getComputedStyle(document.querySelector(".owall-stage")).top)`);
+  const state = () => evalJs(`JSON.stringify({ whole: document.querySelector(".owall-scene").classList.contains("is-whole"), flying: [...document.querySelectorAll(".owall__cell")].filter((c) => c.style.transform).length, stageTop: Math.round(document.querySelector(".owall-stage").getBoundingClientRect().top) })`);
   await shot(`${prefix}wall-0`);
   let k = 0;
-  for (const f of [0.75, 0.4, 0.1, -0.4]) {
-    await evalJs(`window.scrollTo({ top: ${Math.round(at - H * f)}, behavior: "instant" })`);
-    await sleep(900);
+  for (const y of [at - H * 0.45, at - head + run * 0.05, at - head + run * 0.35, at - head + run * 0.62, at - head + run, at - head + run + H * 0.5]) {
+    await evalJs(`window.scrollTo({ top: ${Math.round(y)}, behavior: "instant" })`);
+    await sleep(1100);
     await shot(`${prefix}wall-${++k}`);
-    console.log("still in flight on screen", await flying());
+    console.log(k, await state());
   }
-  await send("Page.reload");
-  await sleep(5000);
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(600);
   await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
   await sleep(700);
-  console.log("after a jump to the end, still in flight:", await flying());
-  await shot(`${prefix}wall-end`);
-  console.log("sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
+  console.log("after a jump to the end", await state(), "sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
+  await shot(`${prefix}wall-7`);
+  // keyboard: tabbing from the last control into the wall mid-flight must finish it
+  await evalJs(`window.scrollTo({ top: ${Math.round(at - H * 0.45)}, behavior: "instant" })`);
+  await sleep(900);
+  await evalJs(`[...document.querySelectorAll("main button")].at(-1).focus({ preventScroll: true })`);
+  for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await sleep(500);
+  console.log("after Tab", await state(), await evalJs(`document.activeElement.className + " top " + Math.round(document.activeElement.getBoundingClientRect().top)`));
+  // a short filtered list, then reduced motion: both plain walls
+  await send("Page.navigate", { url: url + "&q=medical" });
+  await sleep(2500);
+  await evalJs(`document.querySelector(".owall-scene").scrollIntoView({ block: "center", behavior: "instant" })`);
+  await sleep(900);
+  await shot(`${prefix}wall-short`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  console.log("reduced motion", await state(), "pinned:", await evalJs(`document.querySelector(".owall-scene").classList.contains("is-live")`));
   ws.close();
   proc.kill();
   process.exit(0);

@@ -1522,10 +1522,43 @@ main {
 /* ── ongoing projects wall (OngoingWall) ─────────────────────────────
    22 projects with the first at double size fill five by five exactly;
    three across (first one full width) and two across also come out even. */
+.owall-scene {
+  --gap: clamp(4px, 0.5vw, 10px);
+  position: relative;
+  /* full width, and straight into the footer, which is the same colour */
+  margin-inline: calc(50% - 50vw);
+  margin-bottom: calc(-1 * var(--section));
+  background: var(--night);
+}
+.owall-stage {
+  padding: var(--gap);
+}
+.owall-run {
+  display: none;
+}
+/* pinned under the header while the wall assembles; .owall-run is how long */
+.owall-scene.is-live .owall-stage {
+  position: sticky;
+  top: calc(var(--notice-h) + var(--header-h));
+  overflow: clip;
+  perspective: var(--persp);
+  perspective-origin: 50% 24vh;
+}
+.owall-scene.is-live .owall-run {
+  display: block;
+  height: 120vh;
+}
+.owall-scene.is-live .owall,
+.owall-scene.is-live .owall__cell {
+  transform-style: preserve-3d;
+}
+.owall-scene.is-live:not(.is-whole) .owall__cell {
+  will-change: transform, opacity;
+}
 .owall {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--gap);
 }
 .owall__cell {
   aspect-ratio: 4 / 3;
@@ -1559,6 +1592,7 @@ main {
 }
 .owall__text {
   position: relative;
+  opacity: var(--name, 1);
   width: 100%;
   padding: var(--s8) var(--s4) var(--s4);
   font-size: var(--t-small);
