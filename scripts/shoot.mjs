@@ -136,12 +136,14 @@ if (citiesOnly || atSel) {
 if (process.argv.includes("--wall")) {
   // ongoing projects wall: on arrival, along the flight, whole, then scrolled on; then a jump to the end and back
   const at = await evalJs(`document.querySelector(".owall-scene").getBoundingClientRect().top + scrollY`);
-  const run = await evalJs(`document.querySelector(".owall-run").offsetHeight`);
-  const head = await evalJs(`parseFloat(getComputedStyle(document.querySelector(".owall-stage")).top)`);
+  // the completed wall (rise) is not pinned: its flight ends as it reaches the header
+  const rise = await evalJs(`!!document.querySelector(".owall-scene--rise")`);
+  const run = rise ? 0 : await evalJs(`document.querySelector(".owall-run").offsetHeight`);
+  const head = rise ? 92 : await evalJs(`parseFloat(getComputedStyle(document.querySelector(".owall-stage")).top)`);
   const state = () => evalJs(`JSON.stringify({ whole: document.querySelector(".owall-scene").classList.contains("is-whole"), flying: [...document.querySelectorAll(".owall__cell")].filter((c) => c.style.transform).length, stageTop: Math.round(document.querySelector(".owall-stage").getBoundingClientRect().top) })`);
   await shot(`${prefix}wall-0`);
   let k = 0;
-  for (const y of [at - H * 0.45, at - head + run * 0.05, at - head + run * 0.35, at - head + run * 0.62, at - head + run, at - head + run + H * 0.5]) {
+  for (const y of rise ? [at - H * 0.85, at - H * 0.6, at - H * 0.4, at - H * 0.22, at - head, at - head + H * 0.5] : [at - H * 0.45, at - head + run * 0.05, at - head + run * 0.35, at - head + run * 0.62, at - head + run, at - head + run + H * 0.5]) {
     await evalJs(`window.scrollTo({ top: ${Math.round(y)}, behavior: "instant" })`);
     await sleep(1100);
     await shot(`${prefix}wall-${++k}`);
@@ -161,7 +163,7 @@ if (process.argv.includes("--wall")) {
   await sleep(500);
   console.log("after Tab", await state(), await evalJs(`document.activeElement.className + " top " + Math.round(document.activeElement.getBoundingClientRect().top)`));
   // a short filtered list, then reduced motion: both plain walls
-  await send("Page.navigate", { url: url + "&q=medical" });
+  await send("Page.navigate", { url: url + (rise ? "&q=hospital" : "&q=medical") });
   await sleep(2500);
   await evalJs(`document.querySelector(".owall-scene").scrollIntoView({ block: "center", behavior: "instant" })`);
   await sleep(900);

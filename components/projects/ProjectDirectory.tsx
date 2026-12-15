@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PROJECTS, SECTOR_LABEL, STATES } from "@/content/projects";
 import type { Project, Sector } from "@/content/types";
+import { CompletedWall } from "./CompletedWall";
 import { OngoingWall } from "./OngoingWall";
 import { ProjectCard } from "./ProjectCard";
 
@@ -12,8 +13,9 @@ type StatusFilter = "all" | "featured" | "completed" | "ongoing";
 
 /**
  * Searchable, filterable project directory. Filters mirror into the URL
- * (?q=&sector=&state=&status=) so any view can be linked. Ongoing projects
- * are shown as a photo wall (OngoingWall), everything else as cards.
+ * (?q=&sector=&state=&status=) so any view can be linked. Ongoing and
+ * completed projects are shown as photo walls (OngoingWall, CompletedWall),
+ * everything else as cards.
  */
 export function ProjectDirectory() {
   // start from the URL, so nav links such as ?status=ongoing open the right list
@@ -124,6 +126,8 @@ export function ProjectDirectory() {
       </p>
       {list.length && status === "ongoing" ? (
         <OngoingWall projects={list} />
+      ) : list.length && status === "completed" ? (
+        <CompletedWall projects={list} />
       ) : list.length ? (
         <div className="results results--live">
           {list.map((p) => (

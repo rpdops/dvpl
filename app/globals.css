@@ -1537,7 +1537,7 @@ main {
   display: none;
 }
 /* pinned under the header while the wall assembles; .owall-run is how long */
-.owall-scene.is-live .owall-stage {
+.owall-scene.is-live:not(.owall-scene--rise) .owall-stage {
   position: sticky;
   top: calc(var(--notice-h) + var(--header-h));
   overflow: clip;
@@ -1548,8 +1548,15 @@ main {
   display: block;
   height: 120vh;
 }
-.owall-scene.is-live .owall,
-.owall-scene.is-live .owall__cell {
+/* completed projects (CompletedWall): columns rise from a staircase into rows */
+.owall-scene--rise {
+  --gap: clamp(8px, 1.1vw, 20px);
+}
+.owall-scene--rise .owall-stage {
+  overflow: clip;
+}
+.owall-scene.is-live:not(.owall-scene--rise) .owall,
+.owall-scene.is-live:not(.owall-scene--rise) .owall__cell {
   transform-style: preserve-3d;
 }
 .owall-scene.is-live:not(.is-whole) .owall__cell {
@@ -1643,6 +1650,20 @@ main {
   }
   .owall__text strong {
     font-size: 1rem;
+  }
+}
+
+/* completed wall: 25 fill five by five; narrower grids leave one over, which goes full width */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .owall-scene--rise .owall__cell:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 1;
+  }
+}
+@media (max-width: 639px) {
+  .owall-scene--rise .owall__cell:last-child:nth-child(2n + 1) {
+    grid-column: 1 / -1;
+    aspect-ratio: 2 / 1;
   }
 }
 
