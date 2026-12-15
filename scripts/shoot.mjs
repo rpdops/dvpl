@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,38 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--team")) {
+  // Our team (on /company/): arrival by its menu link's hash, along its scroll, a jump to the end, reduced motion
+  const state = () => evalJs(`JSON.stringify((() => {
+    const head = document.querySelector(".header").getBoundingClientRect().bottom;
+    const all = [...document.querySelectorAll(".team__card")].map((c) => ({ r: c.getBoundingClientRect(), s: c.parentElement.getBoundingClientRect() }));
+    const seen = all.filter((c) => c.s.bottom > head + 1 && c.s.top < innerHeight - 1);
+    return { group: (document.querySelector(".team__now") ?? document.querySelector(".team__lead")).innerText, onScreen: seen.length, cutOff: seen.filter((c) => c.r.top < head - 1.5 || c.r.bottom > innerHeight + 1.5).length, small: all.filter((c) => c.r.width < c.s.width - 1).length, height: document.querySelector(".team").offsetHeight };
+  })())`);
+  const go = (f) => evalJs(`(() => { const r = document.querySelector(".team").getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - 92 + (r.height - innerHeight + 92) * ${f}, behavior: "instant" }) })()`);
+  let k = 0;
+  for (const f of [0, 0.08, 0.16, 0.3, 0.45, 0.6, 0.8, 1]) {
+    await go(f);
+    await sleep(1000);
+    await shot(`${prefix}team-${k++}`);
+    console.log(f, await state());
+  }
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(500);
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(500);
+  console.log("after a jump to the end, sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  await go(0);
+  await sleep(1200);
+  console.log("reduced motion", await state());
+  await shot(`${prefix}team-still`);
   ws.close();
   proc.kill();
   process.exit(0);

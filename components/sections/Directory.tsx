@@ -1,4 +1,4 @@
-import { CERTIFICATIONS, CLIENTS, GREEN_RATINGS, PEOPLE, PEOPLE_GROUPS } from "@/content/company";
+import { CERTIFICATIONS, CLIENTS, GREEN_RATINGS } from "@/content/company";
 import { getProject } from "@/content/projects";
 import { MEDIA } from "@/content/site";
 import Link from "next/link";
@@ -90,31 +90,6 @@ export function GreenRatings() {
         })}
       </tbody>
     </table>
-  );
-}
-
-export function LeadershipDirectory({ groups }: { groups?: string[] }) {
-  return (
-    <div>
-      {PEOPLE_GROUPS.filter((g) => !groups || groups.includes(g.id)).map((g) => (
-        <div className="people" key={g.id}>
-          <h3 className="people__title">{g.label}</h3>
-          <ul>
-            {PEOPLE.filter((p) => p.group === g.id).map((p) => (
-              <li key={p.name} className="person">
-                {p.photo && (
-                  <div className="person__img">
-                    <img src={p.photo} alt={`Portrait of ${p.name}`} loading="lazy" decoding="async" />
-                  </div>
-                )}
-                <strong>{p.name}</strong>
-                {(p.role || p.independent) && <span className="small muted">{p.role ?? "Independent director"}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
   );
 }
 

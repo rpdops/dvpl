@@ -4,8 +4,9 @@ import { PageHead } from "@/components/ui/PageHead";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { Spec } from "@/components/ui/Spec";
 import { Assembly } from "@/components/ui/Assembly";
-import { ClientGrid, LeadershipDirectory } from "@/components/sections/Directory";
-import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, METRICS, MISSION, ORG_STRUCTURE, TIMELINE } from "@/content/company";
+import { ClientGrid } from "@/components/sections/Directory";
+import { TeamScroll } from "@/components/sections/TeamScroll";
+import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, METRICS, MISSION, ORG_STRUCTURE, PEOPLE, PEOPLE_GROUPS, TIMELINE } from "@/content/company";
 import { MetricGrid } from "@/components/ui/MetricGrid";
 import { DeskMessage } from "@/components/sections/DeskMessage";
 import { Signature } from "@/components/sections/Signature";
@@ -15,6 +16,8 @@ import { CityScroll, type City } from "@/components/sections/CityScroll";
 import { projectLatLng } from "@/content/indiaMap";
 
 export const metadata: Metadata = { title: "Company", description: "History, leadership and organisation of Dee Vee Projects Limited." };
+
+const TEAM_GROUPS = PEOPLE_GROUPS.map((g) => ({ ...g, people: PEOPLE.filter((p) => p.group === g.id) }));
 
 /** Every confirmed project city, once, in project-list order (landmarks first). */
 function projectCities(): City[] {
@@ -103,12 +106,8 @@ export default function CompanyPage() {
         </DeskMessage>
       </section>
 
-      <section id="leadership" className="section wrap" aria-labelledby="c-lead">
-        <SectionIndex label="Our team" />
-        <h2 id="c-lead" className="h2 mb-8">
-          Promoters, directors and the people who run the work.
-        </h2>
-        <LeadershipDirectory />
+      <section id="leadership" className="dark" data-tone="dark" aria-labelledby="c-lead">
+        <TeamScroll groups={TEAM_GROUPS} title="Our team" lead="Promoters, directors and the people who run the work." />
       </section>
 
       <section className="section wrap" aria-labelledby="c-org">

@@ -112,13 +112,13 @@ const TEAM: Person[] = [
 const portrait = (name: string) => `/media/dvpl/people/${name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}.webp`;
 export const PEOPLE: Person[] = TEAM.map((p) => ({ ...p, photo: portrait(p.name) }));
 
-export const PEOPLE_GROUPS: { id: Person["group"]; label: string }[] = [
-  { id: "promoter", label: "Promoters" },
-  { id: "whole-time-director", label: "Whole-time directors" },
-  { id: "director", label: "Directors" },
-  { id: "president", label: "Presidents" },
-  { id: "vice-president", label: "Vice presidents" },
-  { id: "key-personnel", label: "Key personnel" },
+export const PEOPLE_GROUPS: { id: Person["group"]; label: string; one: string }[] = [
+  { id: "promoter", label: "Promoters", one: "Promoter" },
+  { id: "whole-time-director", label: "Whole-time directors", one: "Whole-time director" },
+  { id: "director", label: "Directors", one: "Director" },
+  { id: "president", label: "Presidents", one: "President" },
+  { id: "vice-president", label: "Vice presidents", one: "Vice president" },
+  { id: "key-personnel", label: "Key personnel", one: "Key personnel" },
 ];
 
 export const ORG_STRUCTURE = [
