@@ -61,7 +61,8 @@ function run(root: HTMLElement) {
       });
     tag("main .phead h1, main section h2.h2, main section h2.h1", "mask");
     tag("main .phead .lead, main section .lead, main .figure, main .quote, main .form", "up");
-    tag("main .results, main .steps, main .people, main .archive, main .metrics, main .doctable tbody, main .caplist, main .gallery, main .spec", "stagger");
+    // (not the filterable directory: React owns and redraws that list)
+    tag("main .results:not(.results--live), main .steps, main .people, main .archive, main .metrics, main .doctable tbody, main .caplist, main .gallery, main .spec", "stagger");
 
     const untrack = trackScrollSpeed();
     const targets = new Map<Element, HTMLElement[]>();

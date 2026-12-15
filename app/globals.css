@@ -1519,6 +1519,99 @@ main {
   }
 }
 
+/* ── ongoing projects wall (OngoingWall) ─────────────────────────────
+   22 projects with the first at double size fill five by five exactly;
+   three across (first one full width) and two across also come out even. */
+.owall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.owall__cell {
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+}
+.owall--lead .owall__cell:first-child {
+  grid-area: span 2 / span 2;
+  aspect-ratio: auto;
+}
+.owall__tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--dvpl-blue);
+  color: #fff;
+  text-decoration: none;
+}
+.owall__tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.owall__tile:hover img {
+  scale: 1.05;
+}
+.owall__text {
+  position: relative;
+  width: 100%;
+  padding: var(--s8) var(--s4) var(--s4);
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+.owall__tile img + .owall__text {
+  background: linear-gradient(transparent, rgba(4, 6, 12, 0.62) 45%, rgba(4, 6, 12, 0.86));
+}
+.owall__text strong {
+  display: block;
+  text-wrap: balance;
+  margin-bottom: 2px;
+  font-size: 1.125rem;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.owall__tile:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+@media (min-width: 1024px) {
+  .owall--lead .owall__cell:first-child strong {
+    font-size: var(--t-h3);
+  }
+}
+@media (max-width: 1023px) {
+  .owall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .owall--lead .owall__cell:first-child {
+    grid-area: span 1 / 1 / auto / -1;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 639px) {
+  .owall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .owall__cell,
+  .owall--lead .owall__cell:first-child {
+    grid-area: auto;
+    aspect-ratio: 1;
+  }
+  .owall__text {
+    padding: var(--s7) var(--s3) var(--s3);
+  }
+  .owall__text strong {
+    font-size: 1rem;
+  }
+}
+
 /* ── page header (internal pages) ───────────────────────────────────── */
 .phead {
   padding-top: calc(var(--notice-h) + var(--header-h) + var(--s8));
@@ -2092,156 +2185,171 @@ a.wgrid__link:hover .wgrid__cap {
   align-self: flex-start;
 }
 
-/* ── timeline (Company: journey through time) ───────────────────────
-   One axis, a dot per milestone, the year first and largest; the span
-   between milestones is written on the axis. Horizontal on a desktop,
-   vertical below 1024px. */
-.timeline {
+/* ── journey through time (JourneyTimeline, Company) ────────────────
+   A centre line that fills with blue on scroll, milestones left and right of
+   it in turn. Below 1024px the line moves to the left edge. */
+.jt {
+  --spine: 176px;
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  margin-top: var(--s7);
+  padding-block: var(--s6);
 }
-.timeline::before,
-.timeline::after {
+.jt::before,
+.jt::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 7px;
-  height: 2px;
+  left: calc(50% - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
   background: var(--rule);
 }
-.timeline::after {
+.jt::after {
   background: var(--dvpl-blue);
-  transform-origin: left;
+  transform: scaleY(var(--fill, 1));
+  transform-origin: top;
 }
-.timeline__step {
+.jt__step {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--s7);
-}
-.timeline__step::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--dvpl-blue);
-  box-shadow: 0 0 0 4px var(--paper);
   z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--spine) minmax(0, 1fr);
+  align-items: start;
 }
-.timeline__gap {
-  position: absolute;
-  top: -28px;
-  left: calc(50% + var(--gutter) / 2);
-  transform: translateX(-50%);
-  font-family: var(--mono);
-  font-size: var(--t-mono);
-  color: var(--muted);
+.jt__step + .jt__step {
+  margin-top: var(--s8);
+}
+.jt__step > * {
+  grid-row: 1;
+}
+/* the year, in a marker with two cut corners */
+.jt__year {
+  --cut: 12px;
+  grid-column: 2;
+  justify-self: center;
+  padding: 10px 18px;
+  background: var(--dvpl-blue);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   white-space: nowrap;
-}
-.timeline__year {
-  display: block;
-  font-size: clamp(2.4rem, 4vw, 4rem);
-  font-weight: 560;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
   font-variant-numeric: tabular-nums;
-  color: var(--dvpl-blue);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
-.timeline__name {
-  margin-top: var(--s4);
-  font-size: 1.25rem;
+.jt__text {
+  grid-column: 1;
+  text-align: right;
+}
+.jt__text h3 {
+  font-size: clamp(1.75rem, 2.7vw, 2.75rem);
   font-weight: 560;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
-.timeline__text {
-  margin-top: var(--s2);
-  max-width: 34ch;
+.jt__text p {
+  margin-top: var(--s4);
+  margin-left: auto;
+  max-width: 38ch;
   color: var(--muted);
 }
-/* photos share one baseline whatever the length of the text above them */
-.timeline__img {
-  margin-top: auto;
-  padding-top: var(--s5);
+.jt__img {
+  grid-column: 3;
+  max-width: 540px;
+  overflow: hidden;
 }
-.timeline__img img {
+.jt__img img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
-  object-position: 50% 25%;
-  background: var(--paper-2);
+  object-position: 50% 22%;
 }
-.timeline__img figcaption {
-  margin-top: var(--s2);
-  font-size: var(--t-small);
+.jt__step:nth-child(even) .jt__text {
+  grid-column: 3;
+  text-align: left;
+}
+.jt__step:nth-child(even) .jt__text p {
+  margin-left: 0;
+}
+.jt__step:nth-child(even) .jt__img {
+  grid-column: 1;
+  justify-self: end;
+}
+.jt__gap {
+  grid-column: 2;
+  place-self: end center;
+  padding-block: var(--s2);
+  background: var(--paper);
   color: var(--muted);
-}
-@media (max-width: 1023px) {
-  .timeline {
-    grid-template-columns: minmax(0, 1fr);
-    padding-left: 44px;
-    margin-top: var(--s6);
-  }
-  .timeline::before,
-  .timeline::after {
-    left: 7px;
-    right: auto;
-    top: 8px;
-    bottom: 0;
-    width: 2px;
-    height: auto;
-  }
-  .timeline::after {
-    transform-origin: top;
-  }
-  .timeline__step {
-    padding-top: 0;
-    padding-bottom: var(--s7);
-  }
-  .timeline__step::before {
-    left: -44px;
-    top: 0.35em;
-  }
-  /* between this milestone and the next, below the photo */
-  .timeline__gap {
-    position: static;
-    order: 1;
-    transform: none;
-    margin-top: var(--s5);
-  }
-  .timeline__img {
-    max-width: 440px;
-  }
+  font-size: var(--t-small);
 }
 
-/* the axis draws left to right (top to bottom), each milestone arriving with it */
-.fx [data-reveal="timeline"]::after {
-  transform: scaleX(0);
-  transition: transform 1.2s cubic-bezier(0.6, 0, 0.2, 1);
+/* waiting for the line, then lit */
+.jt.is-live .jt__year {
+  transition: background 0.35s, color 0.35s;
 }
-.fx [data-reveal="timeline"] .timeline__step {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(var(--i, 0) * 220ms);
+.jt.is-live .jt__text {
+  transition: opacity 0.5s, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.fx [data-reveal="timeline"].is-in::after {
-  transform: none;
+.jt.is-live .jt__img {
+  clip-path: inset(0);
+  transition: clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1);
 }
-.fx [data-reveal="timeline"].is-in .timeline__step {
-  opacity: 1;
-  transform: none;
+.jt.is-live .jt__step:not(.is-lit) .jt__year {
+  background: #d9d8d3;
+  color: var(--muted);
 }
+.jt.is-live .jt__step:not(.is-lit) .jt__text {
+  opacity: 0.25;
+  translate: -28px 0;
+}
+.jt.is-live .jt__step:not(.is-lit) .jt__img {
+  clip-path: inset(0 100% 0 0);
+}
+.jt.is-live .jt__step:nth-child(even):not(.is-lit) .jt__text {
+  translate: 28px 0;
+}
+.jt.is-live .jt__step:nth-child(even):not(.is-lit) .jt__img {
+  clip-path: inset(0 0 0 100%);
+}
+.jt.is-live .jt__step.is-instant > * {
+  transition: none;
+}
+
 @media (max-width: 1023px) {
-  .fx [data-reveal="timeline"]::after {
-    transform: scaleY(0);
+  .jt {
+    padding-block: 0;
+  }
+  .jt::before,
+  .jt::after {
+    left: 0;
+  }
+  .jt__step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s4);
+  }
+  .jt__text,
+  .jt__img,
+  .jt__gap {
+    margin-left: var(--s5);
+  }
+  .jt__text {
+    text-align: left;
+  }
+  .jt__text p {
+    margin-left: 0;
+  }
+  .jt__gap {
+    align-self: flex-start;
+  }
+  .jt.is-live .jt__step:nth-child(n):not(.is-lit) .jt__text {
+    translate: 0 16px;
+  }
+  .jt.is-live .jt__step:nth-child(n):not(.is-lit) .jt__img {
+    clip-path: inset(0 100% 0 0);
   }
 }
 

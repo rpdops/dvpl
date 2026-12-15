@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,69 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--wall")) {
+  // ongoing projects wall: on arrival, four points of the flight, then a jump to the page end
+  const at = await evalJs(`document.querySelector(".owall").getBoundingClientRect().top + scrollY`);
+  const flying = () => evalJs(`[...document.querySelectorAll(".owall__tile")].filter((t) => t.style.transform && t.parentElement.getBoundingClientRect().top < innerHeight).length`);
+  await shot(`${prefix}wall-0`);
+  let k = 0;
+  for (const f of [0.75, 0.4, 0.1, -0.4]) {
+    await evalJs(`window.scrollTo({ top: ${Math.round(at - H * f)}, behavior: "instant" })`);
+    await sleep(900);
+    await shot(`${prefix}wall-${++k}`);
+    console.log("still in flight on screen", await flying());
+  }
+  await send("Page.reload");
+  await sleep(5000);
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(700);
+  console.log("after a jump to the end, still in flight:", await flying());
+  await shot(`${prefix}wall-end`);
+  console.log("sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--filters")) {
+  // from any page: menu link to Ongoing, then tabs and typing; the URL and the list must agree
+  const st = () => evalJs(`JSON.stringify({ q: location.search, tab: document.querySelector('.tabs [aria-pressed="true"]')?.textContent, wall: document.querySelectorAll(".owall__cell").length, cards: document.querySelectorAll(".results--live .pcard").length, hidden: [...document.querySelectorAll(".results--live .pcard")].filter((c) => getComputedStyle(c).opacity < 1).length })`);
+  const tab = async (n) => { await evalJs(`[...document.querySelectorAll(".tabs button")].find((b) => b.textContent === "${n}").click()`); await sleep(700); console.log(n, await st()); };
+  await evalJs(`document.querySelector('a[href*="status=ongoing"]').click()`);
+  await sleep(3500);
+  console.log("menu", await st());
+  await shot(`${prefix}filters-arrive`);
+  await tab("All");
+  await tab("Completed");
+  await tab("Ongoing");
+  await evalJs(`document.querySelector("#pq").focus()`);
+  for (const c of "medical") await send("Input.dispatchKeyEvent", { type: "char", text: c });
+  await sleep(1200);
+  console.log("typed", await evalJs(`document.querySelector("#pq").value`), await st());
+  await evalJs(`document.querySelector('a[href*="status=completed"]').click()`);
+  await sleep(1500);
+  console.log("menu, same page", await st());
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--journey")) {
+  // company timeline at five points of its scroll, then a jump past it and back
+  const b = await evalJs(`(() => { const r = document.querySelector(".jt").getBoundingClientRect(); return { top: r.top + scrollY, h: r.height } })()`);
+  let k = 0;
+  for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+    await evalJs(`window.scrollTo({ top: ${Math.round(b.top - H * 0.72 + b.h * 0.06 + b.h * f * 0.94)}, behavior: "instant" })`);
+    await sleep(1100);
+    await shot(`${prefix}journey-${++k}`);
+  }
+  await send("Page.reload");
+  await sleep(4500);
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(250);
+  console.log("not lit after a jump to the end:", await evalJs(`document.querySelectorAll(".jt__step:not(.is-lit)").length`), "sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
   ws.close();
   proc.kill();
   process.exit(0);

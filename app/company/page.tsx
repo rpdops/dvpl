@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { PageHead } from "@/components/ui/PageHead";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { Spec } from "@/components/ui/Spec";
@@ -10,6 +9,7 @@ import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, METRICS, MISSION, O
 import { MetricGrid } from "@/components/ui/MetricGrid";
 import { Signature } from "@/components/sections/Signature";
 import { getProject, PROJECTS } from "@/content/projects";
+import { JourneyTimeline } from "@/components/sections/JourneyTimeline";
 import { CityScroll, type City } from "@/components/sections/CityScroll";
 import { projectLatLng } from "@/content/indiaMap";
 
@@ -62,29 +62,7 @@ export default function CompanyPage() {
         <h2 id="c-history" className="h2 mb-8">
           From Patel Enterprises to Dee Vee Projects.
         </h2>
-        <ol className="timeline" data-reveal="timeline">
-          {TIMELINE.map((t, i) => {
-            const next = TIMELINE[i + 1];
-            const gap = next ? Number(next.year.slice(-4)) - Number(t.year.slice(-4)) : 0;
-            return (
-              <li className="timeline__step" key={t.title} style={{ "--i": i } as CSSProperties}>
-                {gap > 0 && (
-                  <span className="timeline__gap" aria-hidden>
-                    {gap} years
-                  </span>
-                )}
-                <span className="timeline__year">{t.year}</span>
-                <h3 className="timeline__name">{t.title}</h3>
-                <p className="timeline__text">{t.text}</p>
-                {t.photo && (
-                  <figure className="timeline__img">
-                    <img src={t.photo.src} alt={t.photo.alt} loading="lazy" decoding="async" />
-                  </figure>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <JourneyTimeline items={TIMELINE} />
       </section>
 
       <section className="section wrap" aria-labelledby="c-mission">

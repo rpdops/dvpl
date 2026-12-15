@@ -145,7 +145,6 @@ three.js loads as a separate lazy chunk (~123 KB gzip) after the page is interac
 | `data-reveal="stagger"` | children arrive in sequence |
 | `data-reveal="map"` | India outline draws itself, then the points pop in |
 | `data-reveal="asm"` | photo set (below) |
-| `data-reveal="timeline"` | Company timeline: the axis draws, milestones arrive in turn |
 | `data-count` | number counts up once |
 | `data-parallax` | image drifts inside its frame |
 
@@ -169,7 +168,9 @@ The site is built for people reading, not watching, so the animation never holds
 - The first section starts right under the page header.
 - Data tables and spec rows keep their row lines; decorative dividers are gone.
 
-The Company page's journey is a real timeline (`.timeline`): one axis with a dot per milestone, the year first and largest, and the span between milestones written on the axis. It runs horizontal on desktops and vertical below 1024 px, and its photos share one baseline.
+The Company page's journey (`components/sections/JourneyTimeline.tsx`) is one centre line that fills with brand blue as you scroll. Milestones alternate left and right with the photo on the other side. When the line reaches a milestone, its year marker lights up, the text comes to full strength and the photo opens outwards from the line; it then stays lit. The span between milestones is written on the line. Below 1024 px the line moves to the left edge.
+
+Ongoing projects (`/projects/?status=ongoing`, `components/projects/OngoingWall.tsx`) are one photo wall. Tiles start tipped back and deep behind the page and fly up into place, each on its own path. Tiles on screen on arrival fly in by themselves; the rest follow scroll position, so a hard scroll cannot skip them. 22 projects with a double-size first tile fill five by five exactly; if the count changes, the last row may be short. The motion is our own code, made after watching the public demo of Skiper UI's "Scroll images reveal 001" (skiper32). That component is paid: do not paste its source in here without a licence.
 
 The footer carries the head office map. It is the same Google Maps embed of Dee Vee House that the live site's footer uses, darkened with a CSS filter to sit in the footer. The office details are on the left at the map's height, and the legal links are in the base bar.
 

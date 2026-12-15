@@ -2,27 +2,36 @@
 
 import { useSearchParams } from "next/navigation";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PROJECTS, SECTOR_LABEL, STATES } from "@/content/projects";
 import type { Project, Sector } from "@/content/types";
+import { OngoingWall } from "./OngoingWall";
 import { ProjectCard } from "./ProjectCard";
 
 type StatusFilter = "all" | "featured" | "completed" | "ongoing";
 
 /**
  * Searchable, filterable project directory. Filters mirror into the URL
- * (?q=&sector=&state=&status=) so any view can be linked.
+ * (?q=&sector=&state=&status=) so any view can be linked. Ongoing projects
+ * are shown as a photo wall (OngoingWall), everything else as cards.
  */
 export function ProjectDirectory() {
-  const [q, setQ] = useState("");
-  const [sector, setSector] = useState<"" | Sector>("");
-  const [state, setState] = useState("");
-  const [status, setStatus] = useState<StatusFilter>("all");
-
-  // follow the URL, so nav links such as ?status=ongoing work from any page
+  // start from the URL, so nav links such as ?status=ongoing open the right list
   const params = useSearchParams();
   const key = params.toString();
+  const [q, setQ] = useState(params.get("q") ?? "");
+  const [sector, setSector] = useState((params.get("sector") ?? "") as "" | Sector);
+  const [state, setState] = useState(params.get("state") ?? "");
+  const [status, setStatus] = useState((params.get("status") ?? "all") as StatusFilter);
+
+  // the query string this component last read or wrote
+  const synced = useRef(key);
+
+  // a link on this page changed the URL: follow it. Our own writes, and ones
+  // already overtaken by faster typing, are not followed back.
   useEffect(() => {
+    if (key === synced.current || key !== new URLSearchParams(location.search).toString()) return;
+    synced.current = key;
     const u = new URLSearchParams(key);
     setQ(u.get("q") ?? "");
     setSector((u.get("sector") as Sector) ?? "");
@@ -30,6 +39,7 @@ export function ProjectDirectory() {
     setStatus((u.get("status") as StatusFilter) ?? "all");
   }, [key]);
 
+  // a filter changed: write it to the URL
   useEffect(() => {
     const u = new URLSearchParams();
     if (q) u.set("q", q);
@@ -37,6 +47,8 @@ export function ProjectDirectory() {
     if (state) u.set("state", state);
     if (status !== "all") u.set("status", status);
     const s = u.toString();
+    if (s === synced.current) return;
+    synced.current = s;
     history.replaceState(null, "", s ? `?${s}` : location.pathname);
   }, [q, sector, state, status]);
 
@@ -110,8 +122,10 @@ export function ProjectDirectory() {
         </span>
         <span>Sorted: photographed first</span>
       </p>
-      {list.length ? (
-        <div className="results">
+      {list.length && status === "ongoing" ? (
+        <OngoingWall projects={list} />
+      ) : list.length ? (
+        <div className="results results--live">
           {list.map((p) => (
             <ProjectCard key={p.slug} project={p} />
           ))}
