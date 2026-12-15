@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { INDIA_OUTLINE, MAP, STATE_LINES, projectLatLng } from "@/content/indiaMap";
+import { clamp01, pageTop, scrubWall } from "@/lib/scrubWall";
 
 export interface PresenceProject {
   slug: string;
@@ -59,27 +60,78 @@ function groupPlaces(projects: PresenceProject[]): Place[] {
   return places;
 }
 
+/** Head office, Raipur: the points spread out from here. */
+const HOME = projectLatLng(21.25, 81.63);
+
+/**
+ * The map forms as it scrolls up the screen: the outline of India draws
+ * itself, the state lines follow, then the project points appear outward from
+ * Raipur. It starts once a good part of the map is in view and is whole when the map
+ * sits under the header (or centred, on a phone). Tied to scroll
+ * position, so a fast scroll cannot skip it, and it runs back on the way up.
+ * Without JavaScript or under reduced motion the finished map is shown.
+ */
+function useForming(map: React.RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const el = map.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const outline = el.querySelector<SVGPathElement>(".explorer__outline")!;
+    const states = el.querySelector<SVGPathElement>(".explorer__states")!;
+    const pts = Array.from(el.querySelectorAll<HTMLElement>(".explorer__pts li"));
+    const dist = pts.map((li) => Number(li.dataset.far));
+    const far = Math.max(...dist, 1);
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    const stop = scrubWall({
+      root: el,
+      measure: () => {
+        const vh = window.innerHeight;
+        const head = document.querySelector<HTMLElement>(".header")?.getBoundingClientRect().bottom || 92;
+        const top = pageTop(el);
+        return { start: top - vh * 0.62, end: top - Math.max(head + 24, (vh - el.offsetHeight) / 2) };
+      },
+      draw: (p) => {
+        outline.style.strokeDashoffset = String(1 - clamp01(p / 0.62));
+        outline.style.fillOpacity = String(clamp01((p - 0.45) / 0.25));
+        states.style.strokeDashoffset = String(1 - clamp01((p - 0.3) / 0.4));
+        pts.forEach((li, i) => {
+          li.style.transform = `scale(${ease(clamp01((p - 0.5 - (dist[i] / far) * 0.36) / 0.14)).toFixed(3)})`;
+        });
+      },
+    });
+    el.classList.add("is-live");
+    return () => {
+      stop();
+      el.classList.remove("is-live");
+      for (const n of [outline, states]) n.removeAttribute("style");
+      for (const li of pts) li.style.transform = "";
+    };
+  }, [map]);
+}
+
 export function PresenceExplorer({ projects, initial }: { projects: PresenceProject[]; initial?: string }) {
   const places = useMemo(() => groupPlaces(projects), [projects]);
   const [active, setActive] = useState<string>(() => places.find((p) => p.projects.some((q) => q.slug === initial))?.key ?? places[0]?.key);
   const [hover, setHover] = useState<string | null>(null);
+  const map = useRef<HTMLDivElement>(null);
+  useForming(map);
   const sel = places.find((p) => p.key === active);
   const states = new Set(projects.map((p) => p.state)).size;
 
   return (
     <div className="explorer">
-      <div className="explorer__map" data-reveal="map">
+      <div ref={map} className="explorer__map">
         <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} aria-hidden="true">
-          <path className="explorer__states" d={STATE_LINES} />
+          <path className="explorer__states" d={STATE_LINES} pathLength={1} />
           <path className="explorer__outline" d={INDIA_OUTLINE} pathLength={1} />
         </svg>
         <ul className="explorer__pts" aria-label="Project locations">
-          {places.map((pl, i) => {
+          {places.map((pl) => {
             const n = pl.projects.length;
             const size = 12 + Math.min(n, 10) * 2.2;
             const on = pl.key === active;
             return (
-              <li key={pl.key} style={{ left: `${(pl.x / MAP.width) * 100}%`, top: `${(pl.y / MAP.height) * 100}%`, ["--i" as string]: i }}>
+              <li key={pl.key} data-far={Math.round(Math.hypot(pl.x - HOME.x, pl.y - HOME.y))} style={{ left: `${(pl.x / MAP.width) * 100}%`, top: `${(pl.y / MAP.height) * 100}%` }}>
                 <button
                   type="button"
                   className={`pt ${pl.completed ? "pt--done" : "pt--open"}`}

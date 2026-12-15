@@ -143,7 +143,6 @@ three.js loads as a separate lazy chunk (~123 KB gzip) after the page is interac
 | `data-reveal="up"` | rises and fades in |
 | `data-reveal="rule"` | section rule draws left to right |
 | `data-reveal="stagger"` | children arrive in sequence |
-| `data-reveal="map"` | India outline draws itself, then the points pop in |
 | `data-reveal="asm"` | photo set (below) |
 | `data-count` | number counts up once |
 | `data-parallax` | image drifts inside its frame |
@@ -198,7 +197,7 @@ The header follows the live site's menu: Our Journey, Verticals, Projects, Media
 
 ## Presence map
 
-`PresenceExplorer` draws India from the DataMeet composite boundary (Survey of India outline, CC BY 4.0) with faint state lines, and places each city by its coordinates. Cities closer than a point's width share one point. Selecting a point lists that location's projects with photos and links. To regenerate the paths, download the two GeoJSON files named in `scripts/build-india-map.py` and run it. The state layer predates the 2019 split of Jammu & Kashmir and Ladakh, so that one internal line is missing; the outer boundary is complete.
+`PresenceExplorer` draws India from the DataMeet composite boundary (Survey of India outline, CC BY 4.0) with faint state lines, and places each city by its coordinates. Cities closer than a point's width share one point. The map forms with the scroll (`scrubWall`): the outline draws, the state lines follow, then the points appear outward from Raipur, finished once the map sits under the header, or centred on a phone. Check it with `--map`. Selecting a point lists that location's projects with photos and links. To regenerate the paths, download the two GeoJSON files named in `scripts/build-india-map.py` and run it. The state layer predates the 2019 split of Jammu & Kashmir and Ladakh, so that one internal line is missing; the outer boundary is complete.
 
 ## Updating content
 

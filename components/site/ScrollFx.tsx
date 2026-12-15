@@ -7,7 +7,7 @@ import { isFast, trackScrollSpeed } from "@/lib/scrollSpeed";
 /**
  * Site-wide 2D scroll animation, driven by data attributes in the markup:
  *
- *   data-reveal="up | mask | rule | stagger | map | asm"   reveal once in view
+ *   data-reveal="up | mask | rule | stagger | asm"   reveal once in view
  *   data-parallax                                          image drifts inside its frame
  *   data-count="240"                                       number counts up once
  *

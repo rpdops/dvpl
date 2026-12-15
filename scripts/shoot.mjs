@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--build] [--media] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--build] [--media] [--map] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -535,6 +535,29 @@ if (process.argv.includes("--journey")) {
   await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
   await sleep(250);
   console.log("not lit after a jump to the end:", await evalJs(`document.querySelectorAll(".jt__step:not(.is-lit)").length`), "sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--map")) {
+  // the India map forming: five points of its scroll, then one hard jump to the end
+  const m = await evalJs(`(() => { const e = document.querySelector('.explorer__map'); return { top: e.getBoundingClientRect().top + scrollY, h: e.offsetHeight, vh: innerHeight } })()`);
+  const from = m.top - m.vh * 0.62;
+  const to = m.top - Math.max(116, (m.vh - m.h) / 2);
+  const look = () => evalJs(`JSON.stringify({ outline: document.querySelector('.explorer__outline').style.strokeDashoffset, states: document.querySelector('.explorer__states').style.strokeDashoffset, points: [...document.querySelectorAll('.explorer__pts li')].filter(l => l.style.transform === 'scale(1)' || l.style.transform === 'scale(1.000)').length + '/' + document.querySelectorAll('.explorer__pts li').length, over: document.documentElement.scrollWidth - innerWidth })`);
+  for (const p of [0.25, 0.5, 0.7, 0.85, 1]) {
+    await evalJs(`window.scrollTo({ top: ${Math.ceil(from + (to - from) * p)}, behavior: "instant" })`);
+    await sleep(1500);
+    console.log(p, await look());
+    await shot(`${prefix}map-${p}`);
+  }
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(900);
+  await evalJs(`window.scrollTo({ top: ${Math.ceil(to) + 2}, behavior: "instant" })`);
+  for (const ms of [120, 250, 600]) {
+    await sleep(ms);
+    console.log("after a hard jump", await look());
+  }
   ws.close();
   proc.kill();
   process.exit(0);

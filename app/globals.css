@@ -1493,6 +1493,15 @@ main {
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
+/* the named point and its label sit above the neighbours */
+.explorer__pts li:has(.pt__tag) {
+  z-index: 3;
+}
+/* forming: PresenceExplorer sets how much of each line is drawn */
+.explorer__map.is-live .explorer__outline,
+.explorer__map.is-live .explorer__states {
+  stroke-dasharray: 1;
+}
 .explorer__pts li {
   position: absolute;
   width: 0;
@@ -2964,40 +2973,6 @@ html:has(.viewer[open]) {
 .fx [data-reveal].is-instant *::after {
   transition: none !important;
 }
-.fx [data-reveal].is-instant .pt {
-  animation: none;
-}
-/* map: the outline draws itself, then the points arrive */
-.fx [data-reveal="map"] .explorer__outline {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.4s cubic-bezier(0.6, 0, 0.2, 1);
-}
-.fx [data-reveal="map"] .explorer__states {
-  opacity: 0;
-  transition: opacity 1.2s 1s;
-}
-.fx [data-reveal="map"]:not(.is-in) .pt {
-  opacity: 0;
-}
-.fx [data-reveal="map"].is-in .pt {
-  animation: pt-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-  animation-delay: calc(1200ms + var(--i, 0) * 28ms);
-}
-@keyframes pt-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0);
-  }
-}
-.fx [data-reveal="map"].is-in .explorer__outline {
-  stroke-dashoffset: 0;
-}
-.fx [data-reveal="map"].is-in .explorer__states {
-  opacity: 1;
-}
-
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
