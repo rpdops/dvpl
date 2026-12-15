@@ -158,7 +158,7 @@ if (process.argv.includes("--desk")) {
   process.exit(0);
 }
 if (process.argv.includes("--wall")) {
-  // ongoing projects wall: on arrival, along the flight, whole, then scrolled on; then a jump to the end and back
+  // all / ongoing projects wall: on arrival, along the flight, whole, then scrolled on; then a jump to the end and back
   const at = await evalJs(`document.querySelector(".owall-scene").getBoundingClientRect().top + scrollY`);
   // the completed wall (rise) is not pinned: its flight ends as it reaches the header
   const rise = await evalJs(`!!document.querySelector(".owall-scene--rise")`);
@@ -187,7 +187,7 @@ if (process.argv.includes("--wall")) {
   await sleep(500);
   console.log("after Tab", await state(), await evalJs(`document.activeElement.className + " top " + Math.round(document.activeElement.getBoundingClientRect().top)`));
   // a short filtered list, then reduced motion: both plain walls
-  await send("Page.navigate", { url: url + (rise ? "&q=hospital" : "&q=medical") });
+  await send("Page.navigate", { url: url + (url.includes("?") ? "&" : "?") + (rise ? "q=hospital" : "q=medical") });
   await sleep(2500);
   await evalJs(`document.querySelector(".owall-scene").scrollIntoView({ block: "center", behavior: "instant" })`);
   await sleep(900);

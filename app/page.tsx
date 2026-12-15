@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { VidhanSabhaHero } from "@/components/hero/VidhanSabhaHero";
+import { DeskMessage } from "@/components/sections/DeskMessage";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { MetricGrid } from "@/components/ui/MetricGrid";
 import { WindowGrid } from "@/components/ui/WindowGrid";
@@ -9,6 +10,9 @@ import { Signature } from "@/components/sections/Signature";
 import { CERTIFICATIONS, LEADERSHIP_MESSAGE, METRICS } from "@/content/company";
 import { getProject, PROJECTS } from "@/content/projects";
 import { CONTACT, EXECUTION, VERTICALS } from "@/content/site";
+
+/** The home page shows only the first paragraph of the Director's message. */
+const DESK_OPENING = LEADERSHIP_MESSAGE.paragraphs.slice(0, 1);
 
 export default function Home() {
   const card = (slug: string) => {
@@ -141,20 +145,17 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section wrap" aria-labelledby="s-people">
+      <section className="section wrap desk-section" aria-labelledby="s-people">
         <h2 id="s-people" className="sr-only">
           From the Director’s desk
         </h2>
-        <div className="grid">
-          <blockquote className="quote c-1-10" data-reveal="mask">
-            <p>{LEADERSHIP_MESSAGE.paragraphs[0]}</p>
-          </blockquote>
-          <Signature className="c-1-10 mt-7">
+        <DeskMessage paragraphs={DESK_OPENING}>
+          <Signature className="desk__by">
             <Link className="arrow" href="/company/#directors-desk">
               Read the full message
             </Link>
           </Signature>
-        </div>
+        </DeskMessage>
       </section>
 
       <section className="section wrap dark" data-tone="dark" aria-labelledby="s-contact">

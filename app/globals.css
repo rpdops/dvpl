@@ -1411,7 +1411,12 @@ main {
 /* how long the message is held while it assembles */
 .desk.is-pinned .desk__run {
   display: block;
-  height: 110vh;
+  height: var(--run, 110vh);
+}
+/* one paragraph (home page): room for bigger type */
+.desk--short .desk__quote {
+  max-width: 28em;
+  font-size: clamp(1.6rem, 2.8vw, 2.75rem);
 }
 .desk.is-live:not(.is-whole) .desk__word {
   will-change: transform, opacity;
@@ -1550,9 +1555,9 @@ main {
   }
 }
 
-/* ── ongoing projects wall (OngoingWall) ─────────────────────────────
-   22 projects with the first at double size fill five by five exactly;
-   three across (first one full width) and two across also come out even. */
+/* ── project photo walls (FlightWall, CompletedWall) ─────────────────
+   five across, three on tablets, two on phones. lastTileFill() in
+   WallTile.tsx widens the last tile so the last row is always full. */
 .owall-scene {
   --gap: clamp(4px, 0.5vw, 10px);
   position: relative;
@@ -1684,17 +1689,20 @@ main {
   }
 }
 
-/* completed wall: 25 fill five by five; narrower grids leave one over, which goes full width */
+.owall__cell:last-child {
+  grid-column: span var(--span-5, 1);
+  aspect-ratio: var(--ratio-5, 4 / 3);
+}
 @media (min-width: 640px) and (max-width: 1023px) {
-  .owall-scene--rise .owall__cell:last-child:nth-child(3n + 1) {
-    grid-column: 1 / -1;
-    aspect-ratio: 3 / 1;
+  .owall__cell:last-child {
+    grid-column: span var(--span-3, 1);
+    aspect-ratio: var(--ratio-3, 4 / 3);
   }
 }
 @media (max-width: 639px) {
-  .owall-scene--rise .owall__cell:last-child:nth-child(2n + 1) {
-    grid-column: 1 / -1;
-    aspect-ratio: 2 / 1;
+  .owall__cell:last-child {
+    grid-column: span var(--span-2, 1);
+    aspect-ratio: var(--ratio-2, 1);
   }
 }
 

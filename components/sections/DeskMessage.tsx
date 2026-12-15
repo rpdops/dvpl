@@ -4,7 +4,8 @@ import { Fragment, useLayoutEffect, useRef } from "react";
 import { clamp01, pageTop, scrubWall } from "@/lib/scrubWall";
 
 /**
- * The Director's Desk message, assembled word by word as the page scrolls.
+ * The Director's Desk message (company page, and its first paragraph on the
+ * home page), assembled word by word as the page scrolls.
  * Words wait to the right, each one a step further out and fainter than the
  * one before, and slide left into their lines in reading order.
  *
@@ -82,8 +83,10 @@ export function DeskMessage({ paragraphs, children }: { paragraphs: string[]; ch
     };
   }, [paragraphs]);
 
+  // a longer message is held for longer: about 1.3% of the screen height a word
+  const count = paragraphs.join(" ").split(" ").length;
   return (
-    <div ref={scene} className="desk">
+    <div ref={scene} className={`desk${paragraphs.length === 1 ? " desk--short" : ""}`} style={{ "--run": `${Math.round(count * 1.3)}vh` } as React.CSSProperties}>
       <div ref={stage} className="desk__stage">
         <blockquote ref={quote} className="quote desk__quote">
           {paragraphs.map((p) => (

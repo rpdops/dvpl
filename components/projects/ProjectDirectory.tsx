@@ -6,16 +6,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PROJECTS, SECTOR_LABEL, STATES } from "@/content/projects";
 import type { Project, Sector } from "@/content/types";
 import { CompletedWall } from "./CompletedWall";
-import { OngoingWall } from "./OngoingWall";
+import { FlightWall } from "./FlightWall";
 import { ProjectCard } from "./ProjectCard";
 
 type StatusFilter = "all" | "featured" | "completed" | "ongoing";
 
 /**
  * Searchable, filterable project directory. Filters mirror into the URL
- * (?q=&sector=&state=&status=) so any view can be linked. Ongoing and
- * completed projects are shown as photo walls (OngoingWall, CompletedWall),
- * everything else as cards.
+ * (?q=&sector=&state=&status=) so any view can be linked. All and
+ * ongoing projects are shown as one photo wall (FlightWall), completed ones
+ * as another (CompletedWall), featured ones as cards.
  */
 export function ProjectDirectory() {
   // start from the URL, so nav links such as ?status=ongoing open the right list
@@ -124,8 +124,8 @@ export function ProjectDirectory() {
         </span>
         <span>Sorted: photographed first</span>
       </p>
-      {list.length && status === "ongoing" ? (
-        <OngoingWall projects={list} />
+      {list.length && (status === "all" || status === "ongoing") ? (
+        <FlightWall projects={list} showStatus={status === "all"} />
       ) : list.length && status === "completed" ? (
         <CompletedWall projects={list} />
       ) : list.length ? (

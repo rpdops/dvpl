@@ -3,10 +3,10 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Project } from "@/content/types";
 import { clamp01, pageTop, scrubWall } from "@/lib/scrubWall";
-import { WallTile } from "./WallTile";
+import { lastTileFill, WallTile } from "./WallTile";
 
 /**
- * Ongoing projects as one full-width wall of photographs on a dark stage that
+ * Projects (the All and Ongoing tabs) as one full-width wall of photographs on a dark stage that
  * assembles in 3D as the page scrolls. All tiles start as a dim cluster far
  * behind the screen, tipped past edge-on (so upside down). They tumble
  * forward through one shared perspective, each on its own timing, overlapping
@@ -32,7 +32,7 @@ const seeded = (i: number, k: number) => {
   return v - Math.floor(v);
 };
 
-export function OngoingWall({ projects }: { projects: Project[] }) {
+export function FlightWall({ projects, showStatus }: { projects: Project[]; showStatus?: boolean }) {
   const scene = useRef<HTMLDivElement>(null);
   const wall = useRef<HTMLUListElement>(null);
   const flies = projects.length > 8;
@@ -90,7 +90,7 @@ export function OngoingWall({ projects }: { projects: Project[] }) {
     return () => {
       stop();
       box.classList.remove("is-live", "is-whole");
-      for (const t of tiles) t.el.removeAttribute("style");
+      for (const t of tiles) for (const k of ["transform", "opacity", "--name"]) t.el.style.removeProperty(k);
     };
   }, [projects, flies]);
 
@@ -98,8 +98,8 @@ export function OngoingWall({ projects }: { projects: Project[] }) {
     <div ref={scene} className="owall-scene" data-tone="dark">
       <div className="owall-stage" style={{ "--persp": `${PERSPECTIVE}px` } as React.CSSProperties}>
         <ul ref={wall} className={`owall${projects.length > 4 ? " owall--lead" : ""}`}>
-          {projects.map((p) => (
-            <WallTile key={p.slug} project={p} />
+          {projects.map((p, i) => (
+            <WallTile key={p.slug} project={p} showStatus={showStatus} style={flies && i === projects.length - 1 ? lastTileFill(projects.length, true) : undefined} />
           ))}
         </ul>
       </div>

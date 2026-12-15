@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Project } from "@/content/types";
 import { clamp01, pageTop, scrubWall } from "@/lib/scrubWall";
-import { WallTile } from "./WallTile";
+import { lastTileFill, WallTile } from "./WallTile";
 
 /**
  * Completed projects as a wall whose columns start as a staircase, the centre
@@ -60,7 +60,7 @@ export function CompletedWall({ projects }: { projects: Project[] }) {
     return () => {
       stop();
       box.classList.remove("is-live", "is-whole");
-      for (const el of tiles) el.removeAttribute("style");
+      for (const el of tiles) for (const k of ["transform", "opacity"]) el.style.removeProperty(k);
     };
   }, [projects, rises]);
 
@@ -68,8 +68,8 @@ export function CompletedWall({ projects }: { projects: Project[] }) {
     <div ref={scene} className="owall-scene owall-scene--rise" data-tone="dark">
       <div className="owall-stage">
         <ul ref={wall} className="owall">
-          {projects.map((p) => (
-            <WallTile key={p.slug} project={p} />
+          {projects.map((p, i) => (
+            <WallTile key={p.slug} project={p} style={rises && i === projects.length - 1 ? lastTileFill(projects.length, false) : undefined} />
           ))}
         </ul>
       </div>
