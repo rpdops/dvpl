@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,29 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--trio")) {
+  // home: three businesses on one line, along its scroll, then a jump to the end, then reduced motion
+  const state = () => evalJs(`JSON.stringify({ pinned: document.querySelector(".trio").classList.contains("is-pinned"), reach: document.querySelector(".trio__body").style.getPropertyValue("--reach"), steps: [...document.querySelectorAll(".trio__step")].map((s) => s.style.getPropertyValue("--in")), stage: [document.querySelector(".trio__stage").getBoundingClientRect().top, document.querySelector(".trio__stage").getBoundingClientRect().bottom].map(Math.round), screen: innerHeight, overflow: document.documentElement.scrollWidth - innerWidth })`);
+  let k = 0;
+  for (const f of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
+    await evalJs(`(() => { const r = document.querySelector(".trio").getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - innerHeight * 0.5 + (r.height - innerHeight * 0.3) * ${f}, behavior: "instant" }) })()`);
+    await sleep(1200);
+    await shot(`${prefix}trio-${k++}`);
+    console.log(f, await state());
+  }
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(500);
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(900);
+  console.log("after a jump to the end", await state());
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  console.log("reduced motion", await state());
   ws.close();
   proc.kill();
   process.exit(0);

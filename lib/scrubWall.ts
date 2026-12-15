@@ -2,7 +2,7 @@
  * Ties a scene to scroll position. Calls draw(p) with p from 0 (scene
  * entering the screen) to 1 (everything in place), lightly smoothed, both ways.
  * Because p only depends on where the page is, a hard scroll cannot skip it.
- * Used by FlightWall, CompletedWall and DeskMessage. Returns a clean-up function.
+ * Used by FlightWall, CompletedWall, DeskMessage and BusinessSteps. Returns a clean-up function.
  */
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -12,6 +12,30 @@ export const pageTop = (el: HTMLElement) => {
   for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
   return y;
 };
+
+/**
+ * Can this block be pinned whole, centred under the header? Sets its sticky
+ * `top` and answers on each measure. The answer is kept per layout: a phone's
+ * address bar coming and going changes the height a little, and that must not
+ * switch pinning on or off mid-read.
+ */
+export function pinFit(held: HTMLElement) {
+  let pinned = false;
+  let was = { w: 0, h: 0, vh: 0 };
+  return () => {
+    const vh = window.innerHeight;
+    const w = document.documentElement.clientWidth;
+    const h = held.offsetHeight;
+    const head = document.querySelector<HTMLElement>(".header")?.getBoundingClientRect().bottom || 92;
+    if (was.w !== w || was.h !== h || Math.abs(was.vh - vh) > 160) {
+      pinned = vh - head - h >= 24;
+      was = { w, h, vh };
+    }
+    const top = Math.round(head + Math.max(0, vh - head - h) / 2);
+    held.style.top = pinned ? `${top}px` : "";
+    return { pinned, top, vh };
+  };
+}
 
 export function scrubWall(opts: {
   /** element whose links, when reached by keyboard, finish the scene */

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useLayoutEffect, useRef } from "react";
-import { clamp01, pageTop, scrubWall } from "@/lib/scrubWall";
+import { clamp01, pageTop, pinFit, scrubWall } from "@/lib/scrubWall";
 
 /**
  * The Director's Desk message (company page, and its first paragraph on the
@@ -37,8 +37,7 @@ export function DeskMessage({ paragraphs, children }: { paragraphs: string[]; ch
     const words = Array.from(text.querySelectorAll<HTMLElement>(".desk__word"));
     const was = new Array<number>(words.length).fill(-1);
     let width = 0;
-    let pinned = false;
-    let decided = { w: 0, h: 0, vh: 0 };
+    const fit = pinFit(held);
     box.classList.add("is-live");
 
     const stop = scrubWall({
@@ -46,19 +45,8 @@ export function DeskMessage({ paragraphs, children }: { paragraphs: string[]; ch
       measure: () => {
         width = document.documentElement.clientWidth;
         was.fill(-1);
-        const vh = window.innerHeight;
-        const head = document.querySelector<HTMLElement>(".header")?.getBoundingClientRect().bottom || 92;
-        const h = held.offsetHeight;
-        // Decide once per layout. A phone's address bar coming and going changes
-        // the height a little; that must not switch pinning on or off mid-read.
-        if (decided.w !== width || decided.h !== h || Math.abs(decided.vh - vh) > 160) {
-          pinned = vh - head - h >= 24;
-          decided = { w: width, h, vh };
-        }
-        const spare = Math.max(0, vh - head - h);
+        const { pinned, top, vh } = fit();
         box.classList.toggle("is-pinned", pinned);
-        const top = head + spare / 2;
-        held.style.top = pinned ? `${Math.round(top)}px` : "";
         const y = pageTop(box);
         if (pinned) return { start: y - vh * 0.8, end: y - top + (box.offsetHeight - held.offsetHeight) * 0.92 };
         return { start: y - vh * 0.75, end: y + text.offsetHeight - vh * 0.62 };

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { VidhanSabhaHero } from "@/components/hero/VidhanSabhaHero";
+import { BusinessSteps } from "@/components/sections/BusinessSteps";
 import { DeskMessage } from "@/components/sections/DeskMessage";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { MetricGrid } from "@/components/ui/MetricGrid";
@@ -67,22 +68,12 @@ export default function Home() {
         </section>
 
         <section className="section wrap" aria-labelledby="s-verticals">
-          <SectionIndex label="Three businesses" />
-          <h2 id="s-verticals" className="sr-only">
-            Business verticals
-          </h2>
-          <div data-reveal="stagger">
-            {VERTICALS.map((v) => (
-              <Link key={v.id} href={v.href} className="vrow">
-                <span className="vrow__n">{v.index}</span>
-                <span className="vrow__name">{v.name}</span>
-                <span className="vrow__text">{v.line}</span>
-                <span className="vrow__img">
-                  <img src={v.image} alt={v.imageAlt} loading="lazy" />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <BusinessSteps items={VERTICALS}>
+            <SectionIndex label="Three businesses" />
+            <h2 id="s-verticals" className="sr-only">
+              Business verticals
+            </h2>
+          </BusinessSteps>
         </section>
 
         <section className="section wrap" aria-labelledby="s-landmarks">
