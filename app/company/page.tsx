@@ -7,6 +7,7 @@ import { Assembly } from "@/components/ui/Assembly";
 import { ClientGrid, LeadershipDirectory } from "@/components/sections/Directory";
 import { COMPANY, CREDENTIALS, FEATURES, LEADERSHIP_MESSAGE, METRICS, MISSION, ORG_STRUCTURE, TIMELINE } from "@/content/company";
 import { MetricGrid } from "@/components/ui/MetricGrid";
+import { DeskMessage } from "@/components/sections/DeskMessage";
 import { Signature } from "@/components/sections/Signature";
 import { getProject, PROJECTS } from "@/content/projects";
 import { JourneyTimeline } from "@/components/sections/JourneyTimeline";
@@ -86,7 +87,7 @@ export default function CompanyPage() {
         </div>
       </section>
 
-      <section id="directors-desk" className="section wrap dark" data-tone="dark" aria-labelledby="c-desk">
+      <section id="directors-desk" className="section wrap dark desk-section" data-tone="dark" aria-labelledby="c-desk">
         <SectionIndex label="Director’s desk" />
         <h2 id="c-desk" className="sr-only">
           From the Director’s desk
@@ -97,14 +98,9 @@ export default function CompanyPage() {
           ratio={1280 / 430}
           items={[{ src: "/media/dvpl/director-desk.webp", alt: "The Director’s desk at DVPL" }]}
         />
-        <div className="grid">
-          <blockquote className="quote c-1-10">
-            {LEADERSHIP_MESSAGE.paragraphs.map((p) => (
-              <p key={p.slice(0, 20)}>{p}</p>
-            ))}
-          </blockquote>
-          <Signature className="c-1-10 mt-7" />
-        </div>
+        <DeskMessage paragraphs={LEADERSHIP_MESSAGE.paragraphs}>
+          <Signature className="desk__by" />
+        </DeskMessage>
       </section>
 
       <section id="leadership" className="section wrap" aria-labelledby="c-lead">

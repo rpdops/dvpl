@@ -1386,6 +1386,37 @@ main {
   margin-top: 1em;
 }
 
+/* ── Director's desk message (DeskMessage) ───────────────────────────
+   words slide in from the right in reading order as the page scrolls */
+.desk-section {
+  overflow-x: clip; /* waiting words sit past the right edge */
+}
+.desk__quote {
+  max-width: 29em;
+  /* also sized by screen height, so the whole message fits while pinned */
+  font-size: clamp(1.6rem, min(2.8vw, 4.7vh), 3.25rem);
+}
+.desk__word {
+  display: inline-block;
+}
+.desk__by {
+  margin-top: var(--s7);
+}
+.desk__run {
+  display: none;
+}
+.desk.is-pinned .desk__stage {
+  position: sticky;
+}
+/* how long the message is held while it assembles */
+.desk.is-pinned .desk__run {
+  display: block;
+  height: 110vh;
+}
+.desk.is-live:not(.is-whole) .desk__word {
+  will-change: transform, opacity;
+}
+
 /* ── archive ────────────────────────────────────────────────────────── */
 .archive li {
   display: grid;

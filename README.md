@@ -174,6 +174,8 @@ Ongoing projects (`/projects/?status=ongoing`, `components/projects/OngoingWall.
 
 Completed projects (`/projects/?status=completed`, `components/projects/CompletedWall.tsx`) are a photo wall whose columns start as a dimmed staircase, centre column highest, and rise into even rows as the wall reaches the header. The page is not pinned. The height of the stairs is the `drop` line in that file. 25 projects fill five by five exactly; on narrower grids the one left over goes full width. Our own code, from screenshots of another paid Skiper UI demo; the same licence note applies. Both walls share `lib/scrubWall.ts` (scroll position to progress) and `WallTile.tsx`.
 
+The Director's Desk message on `/company/#directors-desk` (`components/sections/DeskMessage.tsx`) assembles word by word from the right as you scroll. It is pinned while that happens if the message and signature fit on screen; on shorter screens the words settle as they scroll past. The length of the pinned stretch is the height of `.desk__run` in `globals.css` (110vh). Our own code, from screenshots of Skiper UI's skiper72 (paid; same licence note). Check it with `node scripts/shoot.mjs http://localhost:3456/company/ --desk`.
+
 The footer carries the head office map. It is the same Google Maps embed of Dee Vee House that the live site's footer uses, darkened with a CSS filter to sit in the footer. The office details are on the left at the map's height, and the legal links are in the base bar.
 
 The client logos run as a slow marquee in their own colours (70 s per loop, paused on hover, a still row under reduced motion).

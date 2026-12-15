@@ -1,8 +1,8 @@
 /**
- * Ties a photo wall to scroll position. Calls draw(p) with p from 0 (wall
- * entering the screen) to 1 (wall in place), lightly smoothed, both ways.
+ * Ties a scene to scroll position. Calls draw(p) with p from 0 (scene
+ * entering the screen) to 1 (everything in place), lightly smoothed, both ways.
  * Because p only depends on where the page is, a hard scroll cannot skip it.
- * Used by OngoingWall and CompletedWall. Returns a clean-up function.
+ * Used by OngoingWall, CompletedWall and DeskMessage. Returns a clean-up function.
  */
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -14,7 +14,7 @@ export const pageTop = (el: HTMLElement) => {
 };
 
 export function scrubWall(opts: {
-  /** element whose links, when reached by keyboard, put the wall in place */
+  /** element whose links, when reached by keyboard, finish the scene */
   root: HTMLElement;
   /** scroll positions where the motion starts and ends */
   measure: () => { start: number; end: number };

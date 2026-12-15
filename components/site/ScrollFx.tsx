@@ -60,7 +60,7 @@ function run(root: HTMLElement) {
         if (!el.dataset.reveal && !el.closest("[data-reveal]")) el.dataset.reveal = kind;
       });
     tag("main .phead h1, main section h2.h2, main section h2.h1", "mask");
-    tag("main .phead .lead, main section .lead, main .figure, main .quote, main .form", "up");
+    tag("main .phead .lead, main section .lead, main .figure, main .quote:not(.desk__quote), main .form", "up");
     // (not the filterable directory: React owns and redraws that list)
     tag("main .results:not(.results--live), main .steps, main .people, main .archive, main .metrics, main .doctable tbody, main .caplist, main .gallery, main .spec", "stagger");
 

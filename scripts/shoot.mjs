@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,30 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--desk")) {
+  // Director's desk message (on /company/): along its scroll, then a jump to the end, then reduced motion
+  const state = () => evalJs(`JSON.stringify({ pinned: document.querySelector(".desk").classList.contains("is-pinned"), waiting: [...document.querySelectorAll(".desk__word")].filter((w) => w.style.transform).length, words: document.querySelectorAll(".desk__word").length, stage: [document.querySelector(".desk__stage").getBoundingClientRect().top, document.querySelector(".desk__stage").getBoundingClientRect().bottom].map(Math.round), screen: innerHeight })`);
+  let k = 0;
+  for (const f of [0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.92, 1]) {
+    // images above can still load and move the section, so look up its place each time
+    await evalJs(`(() => { const r = document.querySelector(".desk").getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - innerHeight * 0.6 + (r.height - innerHeight * 0.1) * ${f}, behavior: "instant" }) })()`);
+    await sleep(1100);
+    await shot(`${prefix}desk-${k++}`);
+    console.log(f, await state());
+  }
+  await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await sleep(600);
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(900);
+  console.log("after a jump to the end", await state(), "sideways overflow:", await evalJs("document.documentElement.scrollWidth - innerWidth"));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  console.log("reduced motion", await state());
   ws.close();
   proc.kill();
   process.exit(0);
