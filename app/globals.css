@@ -2397,16 +2397,136 @@ a.wgrid__link:hover .wgrid__cap {
   text-underline-offset: 0.2em;
 }
 
+/* ── hold-and-slide landmarks (LandmarkSlider) ───────────────────────── */
+.slider {
+  --w: min(36vw, 84svh);
+  margin-inline: calc(50% - 50vw);
+  overflow: clip;
+}
+/* without JavaScript: a row that scrolls sideways */
+.slider__stage {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-inline: var(--margin);
+}
+.slider__slide {
+  flex: none;
+  width: var(--w);
+}
+.slider__slide a {
+  display: block;
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+.slider__stage.is-live {
+  display: grid;
+  justify-content: center;
+  overflow: visible;
+  padding: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-live .slider__slide {
+  grid-area: 1 / 1;
+  will-change: transform;
+}
+.is-live .slider__slide:not(.is-front) a,
+.is-held .slider__slide a {
+  pointer-events: none;
+}
+.slider__stage.is-held {
+  cursor: grabbing;
+}
+.slider__pane {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--paper-2);
+}
+.slider__pane img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* a turned photograph darkens towards its far edge */
+.slider__pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.55));
+  opacity: var(--far, 0);
+  transform: scaleX(calc(-1 * sign(var(--turn, 0) + 0.00001)));
+}
+.slider__cap {
+  display: block;
+  padding-top: var(--s3);
+  font-weight: 560;
+  transform: translateX(var(--nudge, 0));
+}
+.slider__cap span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.slider__slide a:hover .slider__cap {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.slider__dots {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--s4);
+}
+.slider__dots button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.slider__dots button::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--concrete);
+  transition: background 0.2s;
+}
+.slider__dots button:hover::before {
+  background: var(--muted);
+}
+.slider__dots button[aria-current]::before {
+  background: var(--dvpl-blue);
+}
+@media (max-width: 767px) {
+  .slider {
+    --w: 76vw;
+  }
+  /* only a sliver of the neighbours shows: no room for their names */
+  .is-live .slider__cap {
+    opacity: calc(1 - 2 * var(--far, 0));
+  }
+}
+
 /* ── client marquee ──────────────────────────────────────────────────── */
 .marquee {
   margin-inline: calc(50% - 50vw);
   overflow: hidden;
-  background: #fff;
 }
 .marquee__track {
   display: flex;
   width: max-content;
-  animation: marquee 70s linear infinite;
+  /* the logo files have white baked in: multiplied with the page colour it disappears */
+  background: var(--paper);
+  animation: marquee 60s linear infinite;
+}
+.marquee__track:nth-child(2) {
+  animation-direction: reverse;
 }
 .marquee:hover .marquee__track {
   animation-play-state: paused;
@@ -2415,15 +2535,17 @@ a.wgrid__link:hover .wgrid__cap {
   display: flex;
 }
 .marquee__logo {
-  width: clamp(120px, 12vw, 184px);
-  aspect-ratio: 1;
+  /* eight to a screen, so half a track always covers it */
+  width: max(124px, 12.5vw);
   display: grid;
   place-items: center;
-  padding: clamp(14px, 1.6vw, 24px);
+  padding-block: clamp(6px, 0.7vw, 12px);
 }
 .marquee__logo img {
-  width: 100%;
+  width: clamp(92px, 8.5vw, 148px);
   height: auto;
+  filter: brightness(1.06); /* some files' white is slightly grey */
+  mix-blend-mode: multiply;
 }
 @keyframes marquee {
   to {
@@ -2434,9 +2556,16 @@ a.wgrid__link:hover .wgrid__cap {
   .marquee__track {
     animation: none;
     width: auto;
+    isolation: isolate;
   }
   .marquee__row {
-    flex-wrap: wrap;
+    width: 100%;
+  }
+  .marquee__logo {
+    width: 25%;
+  }
+  .marquee__logo img {
+    width: min(90%, 148px);
   }
   .marquee__row[aria-hidden] {
     display: none;

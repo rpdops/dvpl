@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,73 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--slider")) {
+  // home: hold-and-slide landmarks (drag, flick, neighbour, dot, key, open), then the three client lines
+  const state = () => evalJs(`JSON.stringify({ front: document.querySelector(".is-front .slider__cap")?.textContent, dot: document.querySelector(".slider__dots [aria-current]")?.getAttribute("aria-label"), loaded: [...document.querySelectorAll(".slider img")].filter((i) => i.naturalWidth).length, path: location.pathname, overflow: document.documentElement.scrollWidth - innerWidth })`);
+  const centre = (sel) => evalJs(`window.scrollTo({ top: document.querySelector("${sel}").getBoundingClientRect().top + scrollY - innerHeight * 0.2, behavior: "instant" })`);
+  const mouse = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+  await centre(".slider");
+  await sleep(1500);
+  await shot(`${prefix}slider-0`);
+  console.log("at rest", await state());
+  const at = JSON.parse(await evalJs(`(() => { const r = document.querySelector(".is-front .slider__pane").getBoundingClientRect(); return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }) })()`));
+  const drag = async (by, steps, wait, hold) => {
+    await mouse("mousePressed", at.x, at.y);
+    for (let i = 1; i <= steps; i++) {
+      await mouse("mouseMoved", at.x + (by * i) / steps, at.y);
+      await sleep(wait);
+    }
+    if (hold) await hold();
+    await mouse("mouseReleased", at.x + by, at.y);
+    await sleep(1200);
+  };
+  await drag(-at.w * 0.45, 12, 20, async () => {
+    await sleep(200);
+    await shot(`${prefix}slider-1`);
+  });
+  console.log("held just short of half way, let go (same one)", await state());
+  await drag(-at.w * 0.6, 12, 20);
+  console.log("dragged past half way (next)", await state());
+  await shot(`${prefix}slider-2`);
+  await drag(at.w * 0.25, 4, 8);
+  console.log("short flick back (previous)", await state());
+  const edge = at.x - at.w / 2 - 30;
+  await mouse("mousePressed", edge, at.y);
+  await mouse("mouseReleased", edge, at.y);
+  await sleep(1200);
+  console.log("clicked the left neighbour (loops to the last)", await state());
+  await shot(`${prefix}slider-3`);
+  await evalJs(`document.querySelectorAll(".slider__dots button")[3].click()`);
+  await sleep(1200);
+  console.log("fourth dot", await state());
+  await evalJs(`document.querySelector(".slider__dots button").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))`);
+  await sleep(1200);
+  console.log("right arrow (fifth)", await state());
+  await centre("#clients .marquee");
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 }); // hovering pauses the lines
+  await sleep(1500);
+  const lines = () => evalJs(`JSON.stringify([...document.querySelectorAll("#clients .marquee__track")].map((t) => Math.round(t.getBoundingClientRect().left)))`);
+  const before = await lines();
+  await sleep(1500);
+  console.log("client lines", before, "then", await lines());
+  await shot(`${prefix}slider-4`);
+  await centre(".slider");
+  await sleep(600);
+  await mouse("mousePressed", at.x, at.y);
+  await mouse("mouseReleased", at.x, at.y);
+  await sleep(2500);
+  console.log("clicked the front one (opens it)", await evalJs("location.pathname"));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  await centre("#clients .marquee");
+  await sleep(1000);
+  await shot(`${prefix}slider-5`);
+  console.log("reduced motion", await state());
   ws.close();
   proc.kill();
   process.exit(0);

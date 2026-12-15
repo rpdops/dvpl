@@ -6,6 +6,7 @@ import { SectionIndex } from "@/components/ui/SectionIndex";
 import { MetricGrid } from "@/components/ui/MetricGrid";
 import { TypeHeading } from "@/components/ui/TypeHeading";
 import { WindowGrid } from "@/components/ui/WindowGrid";
+import { LandmarkSlider } from "@/components/sections/LandmarkSlider";
 import { PresenceMap } from "@/components/sections/PresenceMap";
 import { ClientGrid } from "@/components/sections/Directory";
 import { Signature } from "@/components/sections/Signature";
@@ -83,8 +84,8 @@ export default function Home() {
               Buildings the public uses every day.
             </h2>
           </div>
-          <WindowGrid
-            className="mt-8"
+          <LandmarkSlider
+            label="Landmark projects"
             items={[
               { ...card("chhattisgarh-vidhan-sabha"), title: "Chhattisgarh Vidhan Sabha" },
               { ...card("iim-sambalpur"), src: "/media/dvpl/greenratedProjects/greenrated3.webp", alt: "IIM Sambalpur academic block" },
