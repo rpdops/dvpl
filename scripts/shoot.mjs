@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -129,6 +129,31 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--type")) {
+  // home: the heading that types itself. Sampled as it types, then on a hard scroll past it, then reduced motion
+  const state = () => evalJs(`(() => { const h = document.querySelector(".typed"); const off = h.querySelector(".typed__off")?.textContent.length ?? 0; return JSON.stringify({ typed: h.textContent.length - off, of: h.textContent.length, height: h.offsetHeight, next: Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().top), label: !!h.getAttribute("aria-label") }) })()`);
+  console.log("before", await state());
+  await evalJs(`window.scrollTo({ top: ${hero} + innerHeight * 0.7, behavior: "instant" })`);
+  for (let k = 0; k < 6; k++) {
+    await sleep(k ? 350 : 250);
+    console.log(k, await state());
+    await shot(`${prefix}type-${k}`);
+  }
+  await sleep(1500);
+  console.log("end", await state());
+  await send("Page.navigate", { url });
+  await sleep(3000);
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(300);
+  console.log("jumped past", await state());
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  console.log("reduced motion", await state());
   ws.close();
   proc.kill();
   process.exit(0);

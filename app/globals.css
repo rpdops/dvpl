@@ -579,6 +579,20 @@ main {
   background: rgba(255, 255, 255, 0.55);
 }
 
+/* ── heading that types itself (TypeHeading) ────────────────────────── */
+.typed__off {
+  color: transparent;
+}
+/* the caret takes no space, so it cannot move the letters */
+.typed__on::after {
+  content: "";
+  position: absolute;
+  width: 0.07em;
+  height: 0.86em;
+  margin: 0.1em 0 0 0.06em;
+  background: var(--dvpl-blue);
+}
+
 /* ── hero ───────────────────────────────────────────────────────────── */
 /* 440vh of flight, then one more screen during which .over covers the stage.
    The negative margin gives that screen back, so the page is no longer. */

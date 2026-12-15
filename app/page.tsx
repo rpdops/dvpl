@@ -3,6 +3,7 @@ import { VidhanSabhaHero } from "@/components/hero/VidhanSabhaHero";
 import { DeskMessage } from "@/components/sections/DeskMessage";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { MetricGrid } from "@/components/ui/MetricGrid";
+import { TypeHeading } from "@/components/ui/TypeHeading";
 import { WindowGrid } from "@/components/ui/WindowGrid";
 import { PresenceMap } from "@/components/sections/PresenceMap";
 import { ClientGrid } from "@/components/sections/Directory";
@@ -34,9 +35,11 @@ export default function Home() {
         <section id="since-1989" className="section wrap" aria-labelledby="s-intro">
           <SectionIndex label="Dee Vee Projects Limited" />
           <div className="grid">
-            <h2 id="s-intro" className="h2 c-1-10" data-reveal="mask">
-              Since 1989, DVPL has built legislatures, national institutes, hospitals, highways and homes across 13 states.
-            </h2>
+            <TypeHeading
+              id="s-intro"
+              className="h2 c-1-10"
+              text="Since 1989, DVPL has built legislatures, national institutes, hospitals, highways and homes across 13 states."
+            />
             <div className="c-1-6 mt-7 stack-5" data-reveal="up">
               <p className="lead">
                 An engineering, procurement and construction company headquartered in Raipur, Chhattisgarh, building for central and state government
