@@ -3,9 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isFast, trackScrollSpeed } from "@/lib/scrollSpeed";
 
-const PACE = 15; // ms a letter: about two seconds for a three-line heading
-const HURRY = 6; // ms a letter when it is reached on a hard scroll
-const BREATH = 9; // a comma or full stop takes as long as this many letters
+const PACE = 9; // ms a letter: just over a second for a three-line heading
+const HURRY = 4; // ms a letter when it is reached on a hard scroll
+const BREATH = 5; // a comma or full stop takes as long as this many letters
 
 /**
  * A heading that types itself once, with a blue caret, when it comes on screen.
@@ -65,7 +65,7 @@ export function TypeHeading({ text, id, className }: { text: string; id?: string
       },
       // starts when the first line is properly on screen; the huge top margin
       // means a heading above the screen counts too, so a jump is never missed
-      { rootMargin: "1000000px 0px -12% 0px" },
+      { rootMargin: "1000000px 0px -5% 0px" },
     );
     seen.observe(el);
     return () => {

@@ -4,7 +4,7 @@
  * test-shots/. Used to check the hero at real scroll positions, the cursor
  * dispersion, and frame times.
  *
- *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--journey] [--filters]
+ *   node scripts/shoot.mjs [url] [--mobile] [--hero] [--cursor] [--nav] [--cities] [--at=selector] [--fling] [--wall] [--desk] [--team] [--over] [--type] [--trio] [--slider] [--menu] [--build] [--journey] [--filters]
  *
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
@@ -32,8 +32,10 @@ const candidates = [
 const bin = candidates.find((c) => existsSync(c));
 if (!bin) throw new Error("No Chromium browser found; set BROWSER");
 
-const W = mobile ? 390 : 1600;
-const H = mobile ? 844 : 900;
+// --size=1280x720 tries another window
+const size = process.argv.find((a) => a.startsWith("--size="))?.slice(7).split("x").map(Number);
+const W = size?.[0] ?? (mobile ? 390 : 1600);
+const H = size?.[1] ?? (mobile ? 844 : 900);
 const port = 9333;
 const proc = spawn(bin, [
   "--headless=new",
@@ -90,6 +92,7 @@ ws.addEventListener("message", (m) => {
   if (d.method === "Runtime.exceptionThrown") console.log("PAGE ERROR", d.params.exceptionDetails?.exception?.description?.split("\n")[0]);
   if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") console.log("CONSOLE ERROR", d.params.args.map((a) => a.value ?? a.description).join(" ").slice(-900));
 });
+if (size) await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 if (mobile) await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: true });
 await send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
 await send("Page.navigate", { url });
@@ -129,6 +132,30 @@ if (citiesOnly || atSel) {
     await sleep(atSel ? 2400 : 1200);
     await shot(`${prefix}${atSel ? "at" : "cities"}-${p}`);
   }
+  ws.close();
+  proc.kill();
+  process.exit(0);
+}
+if (process.argv.includes("--build")) {
+  // home: tender to handover. Middle and end of each stage, then a jump to the end, then reduced motion
+  const state = () => evalJs(`JSON.stringify({ pinned: document.querySelector(".build").classList.contains("is-pinned"), stages: [...document.querySelectorAll(".build__list li")].map((l) => l.style.getPropertyValue("--k")), stage: (({ top, bottom }) => [top, bottom].map(Math.round))(document.querySelector(".build__stage").getBoundingClientRect()), screen: innerHeight, overflow: document.documentElement.scrollWidth - innerWidth })`);
+  const span = JSON.parse(await evalJs(`(() => { const b = document.querySelector(".build"), s = b.querySelector(".build__stage"), l = b.querySelector(".build__list"), vh = innerHeight, y = (e) => e.getBoundingClientRect().top + scrollY; return JSON.stringify(b.classList.contains("is-pinned") ? [y(b) - vh * 0.6, y(b) - parseFloat(s.style.top) + (b.offsetHeight - s.offsetHeight) * 0.94] : [y(l) - vh * 0.85, y(l) + l.offsetHeight - vh * 0.85]) })()`));
+  for (const [k, t] of [0.95, 1.95, 2.95, 3.5, 4.5, 5.3, 5.6, 6].entries()) {
+    await evalJs(`window.scrollTo({ top: ${span[0]} + ${span[1] - span[0]} * ${t / 6}, behavior: "instant" })`);
+    await sleep(1300);
+    await shot(`${prefix}build-${k}`);
+    console.log(t, await state());
+  }
+  await evalJs(`window.scrollTo({ top: 1e6, behavior: "instant" })`);
+  await sleep(900);
+  console.log("after a jump to the end", await state());
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Page.navigate", { url });
+  await sleep(2500);
+  await evalJs(`window.scrollTo({ top: document.querySelector(".build").getBoundingClientRect().top + scrollY - 110, behavior: "instant" })`);
+  await sleep(800);
+  await shot(`${prefix}build-still`);
+  console.log("reduced motion", await state());
   ws.close();
   proc.kill();
   process.exit(0);
@@ -283,8 +310,11 @@ if (process.argv.includes("--type")) {
   const state = () => evalJs(`(() => { const h = document.querySelector(".typed"); const off = h.querySelector(".typed__off")?.textContent.length ?? 0; return JSON.stringify({ typed: h.textContent.length - off, of: h.textContent.length, height: h.offsetHeight, next: Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().top), label: !!h.getAttribute("aria-label"), paragraph: getComputedStyle(h.nextElementSibling).opacity }) })()`);
   console.log("before", await state());
   await evalJs(`window.scrollTo({ top: ${hero} + innerHeight * 0.7, behavior: "instant" })`);
-  for (let k = 0; k < 6; k++) {
-    await sleep(k ? 350 : 250);
+  const began = Date.now();
+  for (let i = 0; i < 80 && JSON.parse(await state()).typed < 109; i++) await sleep(25);
+  console.log("typed in about", Date.now() - began, "ms");
+  for (let k = 0; k < 2; k++) {
+    await sleep(350);
     console.log(k, await state());
     await shot(`${prefix}type-${k}`);
   }

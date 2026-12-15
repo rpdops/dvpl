@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { VidhanSabhaHero } from "@/components/hero/VidhanSabhaHero";
+import { BuildDrawing } from "@/components/sections/BuildDrawing";
+import { BuildStages } from "@/components/sections/BuildStages";
 import { BusinessSteps } from "@/components/sections/BusinessSteps";
 import { DeskMessage } from "@/components/sections/DeskMessage";
 import { SectionIndex } from "@/components/ui/SectionIndex";
@@ -122,28 +124,26 @@ export default function Home() {
           <ClientGrid />
         </section>
 
-        <section className="section wrap" aria-labelledby="s-exec">
-          <SectionIndex label="How DVPL works" />
-          <div className="grid">
-            <h2 id="s-exec" className="h2 c-1-8" data-reveal="mask">
+        <section className="section wrap dark blueprint" data-tone="dark" aria-labelledby="s-exec">
+          <BuildStages stages={EXECUTION} drawing={<BuildDrawing />}>
+            <SectionIndex label="How DVPL works" />
+            <h2 id="s-exec" className="h2" data-reveal="mask">
               One organisation from tender to handover.
             </h2>
-          </div>
-          <ol className="steps mt-8" data-reveal="stagger">
-            {EXECUTION.map((s) => (
-              <li className="step" key={s.step}>
-                <span className="step__n">{s.step}</span>
-                <h3 className="step__name">{s.name}</h3>
-                <p className="step__text">{s.text}</p>
+            <ul className="build__certs">
+              {CERTIFICATIONS.map((c) => (
+                <li key={c.code}>
+                  <strong>{c.code}</strong> {c.scope}
+                </li>
+              ))}
+              <li>
+                <strong>GRIHA, ASSOCHAM</strong> Rated buildings
               </li>
-            ))}
-          </ol>
-          <div className="certline mt-8" data-reveal="up">
-            <p>{CERTIFICATIONS.map((c) => c.code).join(" · ")} · GRIHA and ASSOCHAM rated buildings</p>
+            </ul>
             <Link className="arrow" href="/quality/">
               Quality and safety
             </Link>
-          </div>
+          </BuildStages>
         </section>
 
         <section className="section wrap desk-section" aria-labelledby="s-people">

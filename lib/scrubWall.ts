@@ -2,7 +2,7 @@
  * Ties a scene to scroll position. Calls draw(p) with p from 0 (scene
  * entering the screen) to 1 (everything in place), lightly smoothed, both ways.
  * Because p only depends on where the page is, a hard scroll cannot skip it.
- * Used by FlightWall, CompletedWall, DeskMessage and BusinessSteps. Returns a clean-up function.
+ * Used by FlightWall, CompletedWall, DeskMessage, BusinessSteps and BuildStages. Returns a clean-up function.
  */
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
