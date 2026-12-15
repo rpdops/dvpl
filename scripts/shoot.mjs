@@ -134,7 +134,7 @@ if (citiesOnly || atSel) {
   process.exit(0);
 }
 if (process.argv.includes("--slider")) {
-  // home: hold-and-slide landmarks (drag, flick, neighbour, dot, key, open), then the three client lines
+  // home: hold-and-slide landmarks (drag, flick, neighbour, dot, key, open), then the two client lines
   const state = () => evalJs(`JSON.stringify({ front: document.querySelector(".is-front .slider__cap")?.textContent, dot: document.querySelector(".slider__dots [aria-current]")?.getAttribute("aria-label"), loaded: [...document.querySelectorAll(".slider img")].filter((i) => i.naturalWidth).length, path: location.pathname, overflow: document.documentElement.scrollWidth - innerWidth })`);
   const centre = (sel) => evalJs(`window.scrollTo({ top: document.querySelector("${sel}").getBoundingClientRect().top + scrollY - innerHeight * 0.2, behavior: "instant" })`);
   const mouse = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
@@ -225,7 +225,7 @@ if (process.argv.includes("--trio")) {
 }
 if (process.argv.includes("--type")) {
   // home: the heading that types itself. Sampled as it types, then on a hard scroll past it, then reduced motion
-  const state = () => evalJs(`(() => { const h = document.querySelector(".typed"); const off = h.querySelector(".typed__off")?.textContent.length ?? 0; return JSON.stringify({ typed: h.textContent.length - off, of: h.textContent.length, height: h.offsetHeight, next: Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().top), label: !!h.getAttribute("aria-label") }) })()`);
+  const state = () => evalJs(`(() => { const h = document.querySelector(".typed"); const off = h.querySelector(".typed__off")?.textContent.length ?? 0; return JSON.stringify({ typed: h.textContent.length - off, of: h.textContent.length, height: h.offsetHeight, next: Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().top), label: !!h.getAttribute("aria-label"), paragraph: getComputedStyle(h.nextElementSibling).opacity }) })()`);
   console.log("before", await state());
   await evalJs(`window.scrollTo({ top: ${hero} + innerHeight * 0.7, behavior: "instant" })`);
   for (let k = 0; k < 6; k++) {
@@ -276,6 +276,13 @@ if (process.argv.includes("--team")) {
     await sleep(1000);
     await shot(`${prefix}team-${k++}`);
     console.log(f, await state());
+  }
+  // the section leaving: its title must leave with it, never cross into the next one
+  for (const left of [0.7, 0.4, 0.12]) {
+    await evalJs(`window.scrollTo({ top: document.querySelector(".team").getBoundingClientRect().bottom + scrollY - innerHeight * ${left}, behavior: "instant" })`);
+    await sleep(900);
+    await shot(`${prefix}team-${k++}`);
+    console.log("leaving", left, await evalJs(`JSON.stringify({ sectionEnd: Math.round(document.querySelector(".team").getBoundingClientRect().bottom), titleEnd: Math.round(document.querySelector(".team__title").getBoundingClientRect().bottom), tagEnd: Math.round((document.querySelector(".team__now") ?? document.querySelector(".team__lead")).getBoundingClientRect().bottom) })`));
   }
   await evalJs(`window.scrollTo({ top: 0, behavior: "instant" })`);
   await sleep(500);

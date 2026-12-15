@@ -184,7 +184,7 @@ Our team on `/company/#leadership` (`components/sections/TeamScroll.tsx`) pins t
 
 The footer carries the head office map. It is the same Google Maps embed of Dee Vee House that the live site's footer uses, darkened with a CSS filter to sit in the footer. The office details are on the left at the map's height, and the legal links are in the base bar.
 
-The client logos run on three lines, left, right, left, in their own colours (60 s per loop, paused on hover, three still rows under reduced motion). The files have a white background baked in; `mix-blend-mode: multiply` over the page colour hides it.
+The client logos run on two lines, left and right, in their own colours (60 s per loop, paused on hover, still rows under reduced motion). The files have a white background baked in; `mix-blend-mode: multiply` over the page colour hides it.
 
 The landmark projects on the home page (`components/sections/LandmarkSlider.tsx`) are a hold-and-slide row: drag, swipe, click a neighbour, use a dot or the arrow keys. It loops and never moves by itself. Check it with `--slider`.
 

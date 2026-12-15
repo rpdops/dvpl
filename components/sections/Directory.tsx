@@ -5,22 +5,21 @@ import Link from "next/link";
 
 /**
  * Client marquee: the twelve logos DVPL publishes, in their own colours, on
- * three lines of four drifting left, right, left (paused on hover; three
- * still rows under reduced motion). Each line is drawn four times: twice to
- * fill a screen, and again so the loop has no seam. Only the first is read by
- * screen readers. The other clients follow by name.
+ * two lines of six drifting left and right (paused on hover; still rows under
+ * reduced motion). Each line is drawn twice so the loop has no seam; the copy
+ * is hidden from screen readers. The other clients follow by name.
  */
 export function ClientGrid() {
   const logos = CLIENTS.filter((c) => c.logo);
   const names = CLIENTS.filter((c) => !c.logo);
-  const per = Math.ceil(logos.length / 3);
-  const lines = [0, 1, 2].map((i) => logos.slice(i * per, (i + 1) * per));
+  const per = Math.ceil(logos.length / 2);
+  const lines = [0, 1].map((i) => logos.slice(i * per, (i + 1) * per));
   return (
     <>
       <div className="marquee" data-reveal="up">
         {lines.map((line, i) => (
           <div className="marquee__track" key={i}>
-            {[0, 1, 2, 3].map((copy) => (
+            {[0, 1].map((copy) => (
               <ul className="marquee__row" key={copy} aria-hidden={copy > 0 || undefined}>
                 {line.map((c) => (
                   <li className="marquee__logo" key={c.abbr} title={c.name}>

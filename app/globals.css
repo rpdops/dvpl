@@ -580,6 +580,15 @@ main {
 }
 
 /* ── heading that types itself (TypeHeading) ────────────────────────── */
+/* what follows a typed heading waits for its last letter */
+.typed + .typed-next {
+  transition: opacity 0.45s, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.typed:has(.typed__off) + .typed-next:not(:focus-within) {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: none;
+}
 .typed__off {
   color: transparent;
 }
@@ -1461,13 +1470,19 @@ main {
   position: relative;
   isolation: isolate; /* the title blends with this section only */
   background: var(--night);
+  /* titles and portraits share one cell, so the pinned titles stop at its end */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.team > * {
+  grid-area: 1 / 1;
 }
 .team__pin {
   position: sticky;
   z-index: 1;
   top: var(--head);
+  align-self: start;
   height: calc(100svh - var(--head));
-  margin-bottom: calc(-100svh + var(--head));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1559,10 +1574,12 @@ main {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .team {
+    display: block;
+  }
   .team__pin {
     position: static;
     height: auto;
-    margin: 0;
     padding-block: var(--section) 0;
   }
   .team__pin--line {
@@ -2535,8 +2552,8 @@ a.wgrid__link:hover .wgrid__cap {
   display: flex;
 }
 .marquee__logo {
-  /* eight to a screen, so half a track always covers it */
-  width: max(124px, 12.5vw);
+  /* a line of six is as wide as the screen or wider, so the loop never runs dry */
+  width: max(124px, 100vw / 6);
   display: grid;
   place-items: center;
   padding-block: clamp(6px, 0.7vw, 12px);
@@ -2559,10 +2576,11 @@ a.wgrid__link:hover .wgrid__cap {
     isolation: isolate;
   }
   .marquee__row {
+    flex-wrap: wrap;
     width: 100%;
   }
   .marquee__logo {
-    width: 25%;
+    width: max(100% / 6, 110px);
   }
   .marquee__logo img {
     width: min(90%, 148px);

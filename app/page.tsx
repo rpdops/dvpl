@@ -42,7 +42,7 @@ export default function Home() {
               className="h2 c-1-10"
               text="Since 1989, DVPL has built legislatures, national institutes, hospitals, highways and homes across 13 states."
             />
-            <div className="c-1-6 mt-7 stack-5" data-reveal="up">
+            <div className="typed-next c-1-6 mt-7 stack-5" data-reveal="type">
               <p className="lead">
                 An engineering, procurement and construction company headquartered in Raipur, Chhattisgarh, building for central and state government
                 agencies, public-sector undertakings and private clients.
