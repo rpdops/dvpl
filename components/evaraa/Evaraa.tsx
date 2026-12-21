@@ -48,7 +48,6 @@ export function Evaraa() {
   const [failed, setFailed] = useState(false);
   const [booking, setBooking] = useState(false);
   const [info, setInfo] = useState<"location" | "amenities" | null>(null);
-  const [menu, setMenu] = useState(false);
 
   /* navigation: state, engine and history together */
   const go = useCallback((v: View, push = true) => {
@@ -135,9 +134,8 @@ export function Evaraa() {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || booking) return;
-      if (info || menu) {
+      if (info) {
         setInfo(null);
-        setMenu(false);
         return;
       }
       const v = viewRef.current;
@@ -146,7 +144,7 @@ export function Evaraa() {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [go, booking, info, menu]);
+  }, [go, booking, info]);
 
   /* keep the tower clear of the panel: beside it on desktop, above it on phones */
   useEffect(() => {
@@ -176,16 +174,16 @@ export function Evaraa() {
 
   const nav = (
     <>
-      <button type="button" onClick={() => (setMenu(false), setInfo(null), go(TOWER))} aria-current={view.mode === "tower" ? "page" : undefined}>
+      <button type="button" onClick={() => (setInfo(null), go(TOWER))} aria-current={view.mode === "tower" ? "page" : undefined}>
         The tower
       </button>
-      <button type="button" onClick={() => (setMenu(false), setInfo(null), go({ mode: "floor", floor: lastFloor, home: null }))} aria-current={view.mode !== "tower" ? "page" : undefined}>
+      <button type="button" onClick={() => (setInfo(null), go({ mode: "floor", floor: lastFloor, home: null }))} aria-current={view.mode !== "tower" ? "page" : undefined}>
         Homes
       </button>
-      <button type="button" onClick={() => (setMenu(false), setInfo("location"))} aria-pressed={info === "location"}>
+      <button type="button" onClick={() => setInfo(info === "location" ? null : "location")} aria-pressed={info === "location"}>
         Location
       </button>
-      <button type="button" onClick={() => (setMenu(false), setInfo("amenities"))} aria-pressed={info === "amenities"}>
+      <button type="button" onClick={() => setInfo(info === "amenities" ? null : "amenities")} aria-pressed={info === "amenities"}>
         Amenities
       </button>
     </>
@@ -221,26 +219,19 @@ export function Evaraa() {
   );
 
   return (
-    <div className="ev-root ev3" data-mode={view.mode} data-ready={ready || failed ? "" : undefined}>
-      {/* header */}
-      <header className="ev3-head">
-        <nav className="ev3-head__nav" aria-label="Evaraa">
+    <div className="ev-root ev3" data-tone="dark" data-mode={view.mode} data-ready={ready || failed ? "" : undefined}>
+      {/* the page's own bar, under the site header */}
+      <div className="ev3-bar">
+        <p className="ev3-bar__crumb mono">
+          <Link href="/realty/">Realty</Link> <span aria-hidden>/</span> Evaraa
+        </p>
+        <nav className="ev3-bar__nav mono" aria-label="Evaraa">
           {nav}
         </nav>
-        <button type="button" className="ev3-mark" onClick={() => go(TOWER)} aria-label="Evaraa, back to the tower">
-          <span className="ev3-mark__word">{EVARAA.wordmark}</span>
-          <span className="ev3-mark__by">{EVARAA.byline}</span>
+        <button type="button" className="ev3-bar__cta mono" onClick={() => setBooking(true)}>
+          Book a visit <span aria-hidden>→</span>
         </button>
-        <div className="ev3-head__end">
-          <button type="button" className="ev3-pill" onClick={() => setBooking(true)}>
-            Book a visit
-          </button>
-          <button type="button" className="ev3-burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-            <span />
-            <span />
-          </button>
-        </div>
-      </header>
+      </div>
 
       {/* the scene */}
       <div className="ev3-stage" ref={stage}>
@@ -276,7 +267,7 @@ export function Evaraa() {
       </div>
 
       {/* side panel */}
-      <aside className="ev3-panel ev-glass" ref={panel} aria-live="polite">
+      <aside className="ev3-panel" ref={panel} aria-live="polite">
         {view.mode === "tower" && (
           <div className="ev3-pane" key="tower">
             <span className="ev-eyebrow">The tower · {EVARAA.floors} floors</span>
@@ -401,14 +392,14 @@ export function Evaraa() {
         )}
       </aside>
 
-      {view.mode !== "home" && <div className="ev3-dock ev-glass">{slider(true)}</div>}
+      {view.mode !== "home" && <div className="ev3-dock">{slider(true)}</div>}
 
       <p className="ev3-foot">
         Illustrative 3D model, not to scale · RERA {EVARAA.rera}
       </p>
 
       {/* location / amenities */}
-      <aside className="ev3-info ev-glass" data-open={info ? "" : undefined} inert={!info} aria-label={info ?? undefined}>
+      <aside className="ev3-info" data-open={info ? "" : undefined} inert={!info} aria-label={info ?? undefined}>
         <button type="button" className="ev3-info__x" onClick={() => setInfo(null)} aria-label="Close">
           ×
         </button>
@@ -442,14 +433,6 @@ export function Evaraa() {
           </>
         )}
       </aside>
-
-      {/* menu */}
-      <div className="ev3-menu" data-open={menu ? "" : undefined} inert={!menu}>
-        <nav aria-label="Evaraa menu">{nav}</nav>
-        <Link href="/realty/" className="ev-link">
-          ← DVPL Realty
-        </Link>
-      </div>
 
       <BookingModal open={booking} onClose={() => setBooking(false)} floor={view.mode === "tower" ? shownFloor : view.floor} home={view.home} />
     </div>

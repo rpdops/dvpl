@@ -16,7 +16,7 @@ npm start            # serve out/ locally
 npm run typecheck
 ```
 
-Requires Node 20+. Built with Next.js 16 (App Router, static export), TypeScript and three.js. There are no other runtime dependencies besides three self-hosted font packages.
+Requires Node 20+. Built with Next.js 16 (App Router, static export), TypeScript and three.js. There are no other runtime dependencies besides two self-hosted font packages.
 
 ## Project structure
 
@@ -201,13 +201,13 @@ The header follows the live site's menu: Our Journey, Verticals, Projects, Media
 A 3D page for Evaraa, linked from the Realty page and from Verticals → Realty → Evaraa in the menu. The tower is built in code with three.js (`components/evaraa/scene.ts`, no model files); `Evaraa.tsx` holds the state and the panels. It moves through three states: **tower → floor → home**.
 
 - **Data:** every number and path lives in one typed object, `EVARAA` in `components/evaraa/data.ts`: floors (20), the four home types A–D (3 BHK / 4 BHK, city or garden side, carpet and balcony area in sq ft; sq m is computed), prices (placeholders), availability (a seeded hash, the same on every load, with per-floor overrides), the evening slider's range, location lines and image paths. Values marked TODO are placeholders to replace with DVPL's own. The floor count drives the 3D tower too.
-- **Header:** the page brings its own glass header (The tower, Homes, Location, Amenities, Book a visit, menu); `SiteHeader` steps aside on this route. The concept notice bar stays.
-- **Tower:** the tower turns slowly at dusk among low-rise neighbours. Hovering a floor (or the floor rail) lights its band and shows that floor's homes and availability in the side panel; on touch, the first tap shows a floor and a second opens it.
-- **Floor:** opening a floor lifts every floor above it away and flies the camera down onto a cut-away plate: four furnished homes (A–D) around the lift core, each with a pin. Hover a home on the plate or in the list to highlight both; click to step inside.
+- **Header:** the site header stays; under it the page has its own bar (Realty / Evaraa, The tower, Homes, Location, Amenities, Book a visit).
+- **Tower:** the tower turns slowly at dusk among low-rise neighbours, trees, street lamps and traffic, under a low sun with real shadows; its glass reflects the sky and its windows glow (bloom) as night falls. Hovering a floor (or the floor rail) lights its band and shows that floor's homes and availability in the side panel; on touch, the first tap shows a floor and a second opens it.
+- **Floor:** opening a floor lifts every floor above it away and flies the camera down onto a cut-away plate (with ambient occlusion on desktop): four furnished homes (A–D) around the lift core, each with a pin. Hover a home on the plate or in the list to highlight both; click to step inside.
 - **Home:** the camera flies into the home. The panel has carpet and balcony area, a short note, Book a visit (a form that, like the contact form, sends nothing) and the 5:15–6:30 pm slider, which moves the sun, sky, stars, window light and lamplight across the whole scene.
 - **URLs:** the state is in the hash (`#floor-19`, `#floor-19-home-a`), so back, forward and deep links work. Esc steps back a level.
 - **Fallback:** without WebGL the page shows the twilight render behind the panel.
-- **Styles:** `components/evaraa/evaraa.css`, imported by the page only; every class starts `ev-`. The serif is Cormorant Garamond (self-hosted, `@fontsource-variable/cormorant-garamond`). Under reduced motion the camera cuts instead of flying and the tower does not turn.
+- **Styles:** `components/evaraa/evaraa.css`, imported by the page only; every class starts `ev-`. It uses the site's own type, rules and colours (globals.css). Under reduced motion the camera cuts instead of flying and the tower does not turn.
 
 ## Presence map
 
