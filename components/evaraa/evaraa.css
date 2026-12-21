@@ -954,6 +954,331 @@ html.ev-locked {
   white-space: nowrap;
 }
 
+/* tour button in the bar */
+.ev3 .ev3-bar__tour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--s4);
+  border-left: 1px solid var(--ev-line);
+  color: #fff;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.ev3 .ev3-bar__tour span {
+  font-size: 9px;
+  color: var(--ev-accent);
+}
+.ev3 .ev3-bar__tour:hover,
+.ev3 .ev3-bar__tour[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.08);
+}
+.ev3-gap-s {
+  margin-top: var(--s2);
+}
+
+/* thumbnails: renders on the tower panel, rooms inside a home */
+.ev3-thumbs {
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--ev-line);
+}
+.ev3-thumbs > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: var(--s3);
+}
+.ev3 .ev3-thumbs button {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--night-2);
+}
+.ev3-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ev-ease), opacity 0.3s;
+  opacity: 0.85;
+}
+.ev3 .ev3-thumbs button:hover img {
+  transform: scale(1.06);
+  opacity: 1;
+}
+.ev3-thumbs button span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 6px 4px;
+  background: linear-gradient(transparent, rgba(4, 6, 12, 0.85));
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  text-align: left;
+  color: #fff;
+}
+
+/* ── the tour and the photo viewer ─────────────────────────────────── */
+.ev3-tour,
+.ev3-viewer {
+  position: absolute;
+  inset: var(--ev-bar) 0 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.ev3-viewer {
+  z-index: 40;
+  pointer-events: auto;
+  background: var(--night);
+}
+.ev3-tour > *,
+.ev3-viewer > * {
+  pointer-events: auto;
+}
+.ev3-tour > .ev3-shot,
+.ev3-tour > .ev3-tour__veil,
+.ev3-tour > .ev3-tour__bars {
+  pointer-events: none;
+}
+/* the rest of the page steps back while the tour runs */
+.ev3[data-tour] .ev3-panel,
+.ev3[data-tour] .ev3-rail,
+.ev3[data-tour] .ev3-dock,
+.ev3[data-tour] .ev3-foot,
+.ev3[data-tour] .ev3-pins,
+.ev3[data-tour] .ev3-info {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.ev3-panel,
+.ev3-dock,
+.ev3-foot,
+.ev3-pins {
+  transition: opacity 0.6s;
+}
+
+/* a photograph: fades in over the 3D and drifts slowly while it is up;
+   it only resets its drift once it has faded out */
+.ev3-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.4s var(--ev-ease);
+}
+.ev3-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.14) translate3d(1.5%, 1%, 0);
+  transition: transform 0s linear 1.4s;
+}
+.ev3-shot[data-on] {
+  opacity: 1;
+}
+.ev3-shot[data-on] img {
+  transform: scale(1.02) translate3d(-1%, -0.5%, 0);
+  transition: transform 11s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.ev3-tour__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 6, 12, 0.72) 0%, rgba(4, 6, 12, 0.2) 45%, transparent 70%), linear-gradient(0deg, rgba(4, 6, 12, 0.6), transparent 40%);
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.ev3-tour__veil[data-on] {
+  opacity: 1;
+}
+.ev3[data-tour] .ev3-tour__veil:not([data-on]) {
+  opacity: 0.55;
+}
+/* cinema bars */
+.ev3-tour__bars::before,
+.ev3-tour__bars::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  height: 5.5vh;
+  background: var(--night);
+  animation: ev3-bars 1s var(--ev-ease) both;
+}
+.ev3-tour__bars::before {
+  top: 0;
+  transform-origin: top;
+}
+.ev3-tour__bars::after {
+  bottom: 0;
+  transform-origin: bottom;
+}
+@keyframes ev3-bars {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.ev3-tour__steps {
+  position: absolute;
+  z-index: 4;
+  top: calc(5.5vh + 14px);
+  left: var(--margin);
+  right: var(--margin);
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev3-tour__steps li {
+  flex: 1;
+}
+.ev3 .ev3-tour__steps button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+.ev3 .ev3-tour__steps button::before,
+.ev3 .ev3-tour__steps button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.ev3 .ev3-tour__steps button::after {
+  background: #fff;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left;
+  transition: transform 0.1s linear;
+}
+
+.ev3-tour__cap {
+  position: absolute;
+  z-index: 4;
+  left: var(--margin);
+  bottom: calc(5.5vh + var(--s6));
+  max-width: min(620px, 70vw);
+  animation: ev3-cap 1.1s var(--ev-ease) both;
+}
+@keyframes ev3-cap {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.ev3-tour__cap .ev-eyebrow {
+  color: rgba(233, 237, 242, 0.75);
+}
+.ev3-tour__title {
+  margin: var(--s3) 0 0;
+  font-size: var(--t-h1);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.ev3-tour__line {
+  margin: var(--s4) 0 0;
+  max-width: 34em;
+  font-size: var(--t-lead);
+  line-height: 1.4;
+  color: rgba(233, 237, 242, 0.86);
+}
+.ev3-tour__tag {
+  margin: var(--s4) 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: rgba(233, 237, 242, 0.5);
+}
+.ev3-tour__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+
+.ev3-tour__ctl {
+  position: absolute;
+  z-index: 4;
+  right: var(--margin);
+  bottom: calc(5.5vh + var(--s6));
+  display: flex;
+  border: 1px solid var(--ev-line);
+  background: var(--ev-panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ev3 .ev3-tour__ctl button {
+  min-width: 48px;
+  height: 48px;
+  padding: 0 var(--s3);
+  font-size: 15px;
+  color: #fff;
+  transition: background 0.2s;
+}
+.ev3 .ev3-tour__ctl button + button {
+  border-left: 1px solid var(--ev-line);
+}
+.ev3 .ev3-tour__ctl button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.ev3 .ev3-tour__ctl button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ev3 .ev3-tour__ctl .ev3-tour__x {
+  padding: 0 var(--s4);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.ev3-viewer .ev3-tour__cap,
+.ev3-viewer .ev3-tour__ctl {
+  bottom: calc(var(--s6) + 86px);
+}
+.ev3-viewer__thumbs {
+  position: absolute;
+  z-index: 4;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: var(--s5);
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ev3 .ev3-viewer__thumbs button {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 64px;
+  opacity: 0.5;
+  outline-offset: -2px;
+  transition: opacity 0.2s;
+}
+.ev3 .ev3-viewer__thumbs button[aria-current],
+.ev3 .ev3-viewer__thumbs button:hover {
+  opacity: 1;
+}
+.ev3 .ev3-viewer__thumbs button[aria-current] {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.ev3-viewer__thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* tablets and phones */
 @media (max-width: 1100px) {
   .ev3-bar__crumb {
@@ -1034,9 +1359,42 @@ html.ev-locked {
     top: calc(var(--ev-bar) + 10px);
   }
 }
+@media (max-width: 899px) {
+  .ev3-tour__cap {
+    right: var(--margin);
+    max-width: none;
+    bottom: calc(5.5vh + 76px);
+  }
+  .ev3-tour__title {
+    font-size: 2.2rem;
+  }
+  .ev3-tour__line {
+    font-size: 1rem;
+  }
+  .ev3-tour__ctl {
+    left: var(--margin);
+    right: var(--margin);
+    bottom: calc(5.5vh + 12px);
+  }
+  .ev3 .ev3-tour__ctl .ev3-tour__x {
+    margin-left: auto;
+  }
+  .ev3-viewer .ev3-tour__cap {
+    bottom: calc(var(--s5) + 140px);
+  }
+  .ev3-viewer .ev3-tour__ctl {
+    bottom: calc(var(--s5) + 76px);
+  }
+  .ev3 .ev3-bar__tour {
+    padding: 0 var(--s3);
+  }
+}
 @media (max-width: 479px) {
   .ev3 .ev3-bar__cta span {
     display: none;
+  }
+  .ev3 .ev3-bar__cta {
+    font-size: 11px;
   }
 }
 

@@ -27,6 +27,14 @@ export type HomeType = {
   tint: string;
 };
 
+export type Photo = { src: string; title: string; line: string };
+export type TourStep =
+  | { kind: "photo" | "room"; photo: number; eyebrow: string; seconds: number }
+  | { kind: "tower"; eyebrow: string; title: string; line: string; seconds: number }
+  | { kind: "floor"; floor: number; eyebrow: string; title: string; line: string; seconds: number }
+  | { kind: "home"; floor: number; home: HomeCode; eyebrow: string; title: string; line: string; seconds: number }
+  | { kind: "end"; eyebrow: string; title: string; line: string; seconds: number };
+
 export type EvaraaConfig = typeof EVARAA;
 
 export const EVARAA = {
@@ -120,18 +128,48 @@ export const EVARAA = {
     ] as [string, string][],
   },
   /**
-   * Pictures. Renders from public/media; anything left null is drawn in
-   * CSS/SVG on the page (sky, construction, tower elevation, interiors).
+   * Pictures. The three renders are DVPL's own (illustrative). The interiors
+   * are stock photographs standing in until DVPL supplies its own: see
+   * public/media/dvpl/realestates/evaraa-interiors/SOURCES.md. TODO.
    */
   images: {
     logo: REALTY.flagship.logo.src,
-    sky: null as string | null,
-    aerial: "/media/dvpl/realestates/Evaraaimages_04.webp",
     tower: "/media/dvpl/realestates/Evaraaimages_01.webp",
     plaza: "/media/dvpl/realestates/Evaraaimages_02.webp",
-    living: null as string | null,
-    kitchen: null as string | null,
+    aerial: "/media/dvpl/realestates/Evaraaimages_04.webp",
   },
+  renders: [
+    { src: "/media/dvpl/realestates/Evaraaimages_01.webp", title: "Evaraa at dusk", line: "The towers from the boulevard, as the lights come on." },
+    { src: "/media/dvpl/realestates/Evaraaimages_02.webp", title: "The plaza", line: "A clock tower, lawns and a drop-off court at the entrance." },
+    { src: "/media/dvpl/realestates/Evaraaimages_04.webp", title: "From above", line: "Water gardens, courts and lawns run between the towers." },
+  ] as Photo[],
+  /** room photographs shown inside a home and on the tour (stand-ins, see above) */
+  rooms: [
+    { src: "/media/dvpl/realestates/evaraa-interiors/living.webp", title: "Living room", line: "Living, dining and kitchen open into one another along the glass." },
+    { src: "/media/dvpl/realestates/evaraa-interiors/kitchen.webp", title: "Kitchen", line: "An island kitchen with room for two to cook." },
+    { src: "/media/dvpl/realestates/evaraa-interiors/dining.webp", title: "Dining", line: "A table for six beside the balcony doors." },
+    { src: "/media/dvpl/realestates/evaraa-interiors/master.webp", title: "Principal bedroom", line: "The principal suite looks out over the city." },
+    { src: "/media/dvpl/realestates/evaraa-interiors/bedroom.webp", title: "Bedroom", line: "Every bedroom has a full-height window." },
+    { src: "/media/dvpl/realestates/evaraa-interiors/bath.webp", title: "Bathroom", line: "Walk-in shower and a long vanity." },
+    { src: "/media/dvpl/realestates/evaraa-interiors/lounge.webp", title: "Lounge", line: "Morning light across the lounge." },
+  ] as Photo[],
+  /**
+   * The guided tour: real renders and photographs cut together with flights
+   * through the 3D tower. Edit, reorder or drop chapters here.
+   */
+  tour: [
+    { kind: "photo", photo: 0, eyebrow: "Arrival", seconds: 7 },
+    { kind: "tower", eyebrow: "The tower", title: "Twenty floors above Naya Raipur", line: "Four homes on every floor, 3 and 4 BHK, with a balcony off every living room.", seconds: 8 },
+    { kind: "photo", photo: 1, eyebrow: "The plaza", seconds: 6.5 },
+    { kind: "photo", photo: 2, eyebrow: "The grounds", seconds: 6.5 },
+    { kind: "floor", floor: 14, eyebrow: "Floor 14", title: "Four homes. On every floor.", line: "Lift the floors away and the homes are laid out around the lift core.", seconds: 8 },
+    { kind: "home", floor: 14, home: "A", eyebrow: "Floor 14 · Home A", title: "Step inside", line: "A corner 3 BHK on the city side, with windows on two sides.", seconds: 7.5 },
+    { kind: "room", photo: 0, eyebrow: "Home A", seconds: 6 },
+    { kind: "room", photo: 1, eyebrow: "Home A", seconds: 5.5 },
+    { kind: "room", photo: 3, eyebrow: "Home A", seconds: 5.5 },
+    { kind: "room", photo: 5, eyebrow: "Home A", seconds: 5.5 },
+    { kind: "end", eyebrow: "Evaraa", title: "See it for yourself", line: "Pick any floor and home, or come and see the show flat.", seconds: 0 },
+  ] as TourStep[],
   note: REALTY.flagship.note,
 };
 

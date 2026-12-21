@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookingModal } from "./BookingModal";
-import { EVARAA, HOME_CODES, clock, floorStats, fmt, getHome, isSold, toSqm, type HomeCode } from "./data";
+import { PhotoViewer, Tour } from "./Tour";
+import { EVARAA, HOME_CODES, clock, floorStats, fmt, getHome, isSold, toSqm, type HomeCode, type Photo } from "./data";
 import type { EvaraaScene, View } from "./scene";
 
 /* ════════════════════════════════════════════════════════════════════
@@ -48,6 +49,8 @@ export function Evaraa() {
   const [failed, setFailed] = useState(false);
   const [booking, setBooking] = useState(false);
   const [info, setInfo] = useState<"location" | "amenities" | null>(null);
+  const [tour, setTour] = useState(false);
+  const [viewer, setViewer] = useState<{ list: Photo[]; start: number; tag: string } | null>(null);
 
   /* navigation: state, engine and history together */
   const go = useCallback((v: View, push = true) => {
@@ -71,6 +74,33 @@ export function Evaraa() {
     if (h) setFocusHome(h);
     engine.current?.setHoverHome(h);
   }, []);
+
+  /* the tour drives the same views, without filling the history */
+  const tourView = useCallback((v: View) => go(v, false), [go]);
+  const tourSpin = useCallback((on: boolean) => engine.current?.setTouring(on), []);
+  const startTour = () => {
+    setInfo(null);
+    setViewer(null);
+    setTour(true);
+  };
+  const endTour = useCallback(
+    (explore: boolean) => {
+      setTour(false);
+      if (explore) go(TOWER);
+      else {
+        const hash = toHash(viewRef.current);
+        if (hash !== location.hash) history.pushState(null, "", hash || location.pathname + location.search);
+      }
+    },
+    [go],
+  );
+  const showRenders = (k: number) => setViewer({ list: EVARAA.renders, start: k, tag: "Illustrative render · DVPL" });
+  const showRooms = (k: number) => setViewer({ list: EVARAA.rooms, start: k, tag: "Illustrative interior · stand-in photograph" });
+
+  /* the viewer covers the model completely: no need to keep drawing it */
+  useEffect(() => {
+    engine.current?.setPaused(!!viewer);
+  }, [viewer]);
 
   /* the 3D scene, loaded after first paint */
   useEffect(() => {
@@ -133,7 +163,7 @@ export function Evaraa() {
   /* Esc steps back a level */
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || booking) return;
+      if (e.key !== "Escape" || booking || tour || viewer) return;
       if (info) {
         setInfo(null);
         return;
@@ -144,7 +174,7 @@ export function Evaraa() {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [go, booking, info]);
+  }, [go, booking, info, tour, viewer]);
 
   /* keep the tower clear of the panel: beside it on desktop, above it on phones */
   useEffect(() => {
@@ -219,7 +249,7 @@ export function Evaraa() {
   );
 
   return (
-    <div className="ev-root ev3" data-tone="dark" data-mode={view.mode} data-ready={ready || failed ? "" : undefined}>
+    <div className="ev-root ev3" data-tone="dark" data-mode={view.mode} data-tour={tour ? "" : undefined} data-ready={ready || failed ? "" : undefined}>
       {/* the page's own bar, under the site header */}
       <div className="ev3-bar">
         <p className="ev3-bar__crumb mono">
@@ -228,6 +258,9 @@ export function Evaraa() {
         <nav className="ev3-bar__nav mono" aria-label="Evaraa">
           {nav}
         </nav>
+        <button type="button" className="ev3-bar__tour mono" onClick={() => (tour ? endTour(false) : startTour())} aria-pressed={tour}>
+          <span aria-hidden>{tour ? "■" : "▶"}</span> {tour ? "End tour" : "Take the tour"}
+        </button>
         <button type="button" className="ev3-bar__cta mono" onClick={() => setBooking(true)}>
           Book a visit <span aria-hidden>→</span>
         </button>
@@ -301,7 +334,20 @@ export function Evaraa() {
             <button type="button" className="ev-btn ev-btn--solid ev-btn--wide" onClick={() => go({ mode: "floor", floor: shownFloor, home: null })}>
               Open floor {shownFloor} <span aria-hidden>→</span>
             </button>
+            <button type="button" className="ev-btn ev-btn--ghost ev-btn--wide ev3-gap-s" onClick={startTour}>
+              Take the 2-minute tour <span aria-hidden>▶</span>
+            </button>
             <p className="ev3-hint">3 &amp; 4 BHK from {fmt(minSqft)} sq ft · drag to turn the tower</p>
+            <div className="ev3-thumbs">
+              <span className="ev-eyebrow">The renders</span>
+              <div>
+                {EVARAA.renders.map((r, k) => (
+                  <button key={r.src} type="button" onClick={() => showRenders(k)} aria-label={`Open render: ${r.title}`}>
+                    <img src={r.src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -380,6 +426,17 @@ export function Evaraa() {
             </dl>
             {slider(false)}
             <p className="ev3-note">{home.highlight}</p>
+            <div className="ev3-thumbs ev3-thumbs--rooms">
+              <span className="ev-eyebrow">Inside the home · photographs</span>
+              <div>
+                {EVARAA.rooms.slice(0, 6).map((r, k) => (
+                  <button key={r.src} type="button" onClick={() => showRooms(k)} aria-label={`Open photo: ${r.title}`}>
+                    <img src={r.src} alt="" loading="lazy" />
+                    <span>{r.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="ev-actions">
               <button type="button" className="ev-btn ev-btn--solid" onClick={() => setBooking(true)}>
                 Book a visit
@@ -433,6 +490,9 @@ export function Evaraa() {
           </>
         )}
       </aside>
+
+      {tour && <Tour onView={tourView} onTouring={tourSpin} onClose={endTour} onBook={() => setBooking(true)} />}
+      {viewer && <PhotoViewer list={viewer.list} start={viewer.start} tag={viewer.tag} onClose={() => setViewer(null)} />}
 
       <BookingModal open={booking} onClose={() => setBooking(false)} floor={view.mode === "tower" ? shownFloor : view.floor} home={view.home} />
     </div>

@@ -317,6 +317,53 @@ function crownGeometry(seed: number) {
   return m;
 }
 
+/**
+ * One floor's slab edge in plan (x, z): a rounded rectangle whose balcony
+ * band swells and narrows round the tower, differently on every floor, the
+ * way Evaraa's flowing balconies do in the renders.
+ */
+function slabOutline(f: number, n = 120) {
+  const pts: THREE.Vector2[] = [];
+  const a = W / 2 + 0.4;
+  const b = D / 2 + 0.4;
+  const e = 2 / 7; // squareness
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    const x = a * Math.sign(c) * Math.pow(Math.abs(c), e);
+    const z = b * Math.sign(s) * Math.pow(Math.abs(s), e);
+    const swell = 1.0 + 0.85 * Math.sin(2 * t + f * 0.5) + 0.45 * Math.sin(3 * t - f * 0.33) + 0.3 * Math.sin(5 * t + f);
+    const len = Math.hypot(x, z);
+    const k = (len + Math.max(0.35, swell)) / len;
+    pts.push(new THREE.Vector2(x * k, z * k));
+  }
+  return pts;
+}
+/** a flat plan shape (x, z) extruded upward by h */
+function extrude(ring: THREE.Vector2[], h: number) {
+  const shape = new THREE.Shape(ring.map((p) => new THREE.Vector2(p.x, -p.y)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 1 });
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+/** a vertical strip following a plan ring, set in by `inset`, from y0 up by h (balcony glass) */
+function ribbon(ring: THREE.Vector2[], inset: number, y0: number, h: number) {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  ring.forEach((p, i) => {
+    const k = 1 - inset / p.length();
+    pos.push(p.x * k, y0, p.y * k, p.x * k, y0 + h, p.y * k);
+    const j = (i + 1) % ring.length;
+    idx.push(i * 2, j * 2, i * 2 + 1, j * 2, j * 2 + 1, i * 2 + 1);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 /* ── sky: gradient, sun, drifting cloud deck and stars ───────────── */
 const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
@@ -377,7 +424,7 @@ type FloorRig = {
   group: THREE.Group;
   skin: THREE.Group;
   glow: THREE.Mesh;
-  edge: THREE.LineSegments;
+  edge: THREE.Line;
   lift: { from: number; to: number; start: number; dur: number; now: number };
   glowNow: number;
 };
@@ -448,6 +495,7 @@ export class EvaraaScene {
   private insets = { left: 0, bottom: 0 };
   private tween: Tween | null = null;
   private idleUntil = 0;
+  private touring = false;
   private ray = new THREE.Raycaster();
   private ndc = new THREE.Vector2();
   private down: { x: number; y: number; type: string } | null = null;
@@ -774,7 +822,6 @@ export class EvaraaScene {
     const stoneWarm = this.std({ color: 0xcdb99a, roughness: 0.7 });
     const bronze = this.std({ color: 0x3a2f26, roughness: 0.35, metalness: 0.85 });
     const railGlass = this.std({ color: 0xbfd6e2, transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
-    const planter = this.std({ color: 0x5b4b3d, roughness: 0.9 });
     const shrub = this.std({ vertexColors: true, color: 0x6f9a58, roughness: 0.95 });
     const shrubG = this.keep(crownGeometry(9));
     const glassFor = (t: THREE.Texture, k = 1) => {
@@ -805,23 +852,15 @@ export class EvaraaScene {
         this.scene.add(p);
       }
 
-    /* a typical floor */
+    /* a typical floor: flowing white balcony slabs, a dark spine, glass behind */
     const h = FH - SLAB;
-    const slabG = this.keep(new THREE.BoxGeometry(W + 0.9, SLAB, D + 0.9));
-    const balG = this.keep(new THREE.BoxGeometry(7.6, 0.24, 2.3));
-    const railG = this.keep(new THREE.PlaneGeometry(7.6, 1.05));
-    const handG = this.keep(new THREE.BoxGeometry(7.6, 0.05, 0.07));
-    const planterG = this.keep(new THREE.BoxGeometry(2.2, 0.5, 0.5));
+    const white = this.std({ color: 0xeeebe5, roughness: 0.55 });
+    const spineMat = this.std({ color: 0x35373c, roughness: 0.7 });
     const mullG = this.keep(new THREE.BoxGeometry(0.07, h, 0.16));
-    const finG = this.keep(new THREE.BoxGeometry(0.42, FH, 0.85));
     const mullPos: [number, number, boolean][] = [];
-    for (let x = -W / 2 + 1.6; x < W / 2 - 0.1; x += 1.6) mullPos.push([x, D / 2 - 0.08, false], [x, -D / 2 + 0.08, false]);
+    for (let x = -W / 2 + 1.6; x < W / 2 - 0.1; x += 1.6) if (Math.abs(x) > 2.3) mullPos.push([x, D / 2 - 0.08, false], [x, -D / 2 + 0.08, false]);
     for (let z = -D / 2 + 1.6; z < D / 2 - 0.1; z += 1.6) mullPos.push([W / 2 - 0.08, z, true], [-W / 2 + 0.08, z, true]);
-    const finPos: [number, number][] = [];
-    for (let x = -W / 2; x <= W / 2 + 0.01; x += 6.4) finPos.push([x, D / 2 + 0.35], [x, -D / 2 - 0.35]);
-    for (const z of [-D / 2 + 5, 0, D / 2 - 5]) finPos.push([W / 2 + 0.35, z], [-W / 2 - 0.35, z]);
-    const glowG = this.keep(new THREE.BoxGeometry(W + 1.6, FH - 0.04, D + 1.6));
-    const edgeG = this.keep(new THREE.EdgesGeometry(glowG));
+    const spineG = this.keep(new THREE.BoxGeometry(4.4, FH, D + 7.4));
     const rot90 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
     const one = new THREE.Vector3(1, 1, 1);
     const band = (w: number, row: number) => {
@@ -830,12 +869,13 @@ export class EvaraaScene {
       for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > 0.5 ? row / F : (row - 1) / F);
       return g;
     };
+    const r = rng(77);
 
     for (let f = 1; f <= F; f++) {
       const g = new THREE.Group();
       g.position.y = floorY(f);
-      const slab = new THREE.Mesh(slabG, stone);
-      slab.position.y = SLAB / 2;
+      const ring = slabOutline(f);
+      const slab = new THREE.Mesh(this.keep(extrude(ring, SLAB + 0.08)), white);
       slab.castShadow = slab.receiveShadow = true;
       g.add(slab);
 
@@ -856,74 +896,58 @@ export class EvaraaScene {
       }
       const mull = new THREE.InstancedMesh(mullG, bronze, mullPos.length);
       mullPos.forEach(([x, z, turn], i) => mull.setMatrixAt(i, this.mm.compose(new THREE.Vector3(x, yc, z), turn ? rot90 : this.q, one)));
-      const fins = new THREE.InstancedMesh(finG, stoneWarm, finPos.length);
-      finPos.forEach(([x, z], i) => fins.setMatrixAt(i, this.mm.makeTranslation(x, FH / 2, z)));
-      fins.castShadow = true;
-      skin.add(mull, fins);
-
-      // a balcony off each living room, front and back, some with planters
-      for (const sx of [-1, 1])
-        for (const sz of [-1, 1]) {
-          const bx = sx * 11.4;
-          const b = new THREE.Mesh(balG, stone);
-          b.position.set(bx, 0.12, sz * (D / 2 + 1.15));
-          b.castShadow = b.receiveShadow = true;
-          const rl = new THREE.Mesh(railG, railGlass);
-          rl.position.set(bx, 0.76, sz * (D / 2 + 2.28));
-          const hr = new THREE.Mesh(handG, bronze);
-          hr.position.set(bx, 1.3, sz * (D / 2 + 2.28));
-          skin.add(b, rl, hr);
-          if ((f + sx + sz + 9) % 3 === 0) {
-            const pl = new THREE.Mesh(planterG, planter);
-            pl.position.set(bx - sx * 2.4, 0.49, sz * (D / 2 + 1.9));
-            const sh = new THREE.Mesh(shrubG, shrub);
-            sh.scale.set(0.9, 0.55, 0.45);
-            sh.position.set(bx - sx * 2.4, 1.05, sz * (D / 2 + 1.9));
-            sh.castShadow = true;
-            skin.add(pl, sh);
-          }
-        }
+      const spine = new THREE.Mesh(spineG, spineMat);
+      spine.position.y = FH / 2;
+      spine.castShadow = spine.receiveShadow = true;
+      const rail = new THREE.Mesh(this.keep(ribbon(ring, 0.18, SLAB + 0.08, 1.05)), railGlass);
+      skin.add(mull, spine, rail);
+      // planting on the deepest parts of the balconies
+      const deep = ring.map((p, i) => ({ p, i, d: p.length() })).sort((a, b) => b.d - a.d);
+      for (let k = 0; k < 3; k++) {
+        const pick = deep[Math.floor(r() * 18)];
+        const sh = new THREE.Mesh(shrubG, shrub);
+        const at = pick.p.clone().multiplyScalar(1 - 0.9 / pick.d);
+        if (Math.abs(at.x) < 3) continue;
+        sh.scale.set(0.75, 0.5, 0.75);
+        sh.position.set(at.x, SLAB + 0.5, at.y);
+        sh.castShadow = true;
+        skin.add(sh);
+      }
       g.add(skin);
 
-      const glow = new THREE.Mesh(glowG, this.keep(new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })));
-      glow.position.y = FH / 2;
+      const glow = new THREE.Mesh(this.keep(extrude(ring, FH - 0.05)), this.keep(new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })));
       glow.userData.floor = f;
-      const edge = new THREE.LineSegments(edgeG, this.keep(new THREE.LineBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0, depthWrite: false })));
-      edge.position.y = FH / 2;
+      const edge = new THREE.LineLoop(
+        this.keep(new THREE.BufferGeometry().setFromPoints(ring.map((p) => new THREE.Vector3(p.x, SLAB + 0.1, p.y)))),
+        this.keep(new THREE.LineBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0, depthWrite: false })),
+      );
       g.add(glow, edge);
 
       this.scene.add(g);
       this.floors.push({ f, group: g, skin, glow, edge, lift: { from: 0, to: 0, start: 0, dur: 1, now: 0 }, glowNow: 0 });
     }
 
-    /* roof: parapet, a garden and a slim lit crown */
-    const roof = new THREE.Mesh(this.keep(new THREE.BoxGeometry(W + 0.9, 0.6, D + 0.9)), stone);
-    roof.position.y = 0.3;
+    /* roof: a flowing canopy on slim posts with a gold-lit edge, as in the renders */
+    const roofRing = slabOutline(F + 1);
+    const roof = new THREE.Mesh(this.keep(extrude(roofRing, 0.6)), white);
     roof.castShadow = roof.receiveShadow = true;
-    const parG = this.keep(new THREE.BoxGeometry(W + 0.9, 1.3, 0.4));
-    const parapet = new THREE.Mesh(parG, stoneWarm);
-    parapet.position.set(0, 1.25, D / 2 + 0.25);
-    const parapet2 = new THREE.Mesh(parG, stoneWarm);
-    parapet2.position.set(0, 1.25, -D / 2 - 0.25);
-    const crownMat = this.std({ color: 0xe3d7c3, roughness: 0.55, emissive: 0xffc890, emissiveIntensity: 0 });
-    this.glows.push({ std: crownMat, day: 0, night: 0.5 });
-    const pyl = this.keep(new THREE.BoxGeometry(1.2, 13, 1.2));
-    for (const x of [-5.5, 5.5]) {
-      const p = new THREE.Mesh(pyl, crownMat);
-      p.position.set(x, 6.5, 0);
-      p.castShadow = true;
+    const capRing = roofRing.map((p) => p.clone().multiplyScalar(1.06));
+    const cap = new THREE.Mesh(this.keep(extrude(capRing, 0.55)), white);
+    cap.position.y = 5.2;
+    cap.castShadow = cap.receiveShadow = true;
+    const edgeCurve = new THREE.CatmullRomCurve3(capRing.map((p) => new THREE.Vector3(p.x, 5.48, p.y)), true);
+    const gold = new THREE.Mesh(this.keep(new THREE.TubeGeometry(edgeCurve, 240, 0.11, 6, true)), this.basicGlow(0xffbf66, 1.1, 3.2));
+    const postG = this.keep(new THREE.CylinderGeometry(0.16, 0.16, 4.6, 8));
+    for (const [x, z] of [[-12, 6], [12, 6], [-12, -6], [12, -6], [0, 9], [0, -9]]) {
+      const p = new THREE.Mesh(postG, bronze);
+      p.position.set(x, 2.9, z);
       this.crown.add(p);
     }
-    const beam = new THREE.Mesh(this.keep(new THREE.BoxGeometry(12.2, 1.2, 1.2)), crownMat);
-    beam.position.y = 13;
-    beam.castShadow = true;
-    const strip = new THREE.Mesh(this.keep(new THREE.BoxGeometry(11, 0.12, 0.14)), this.basicGlow(0xfff0d8, 0.3, 2.5));
-    strip.position.set(0, 12.35, 0.62);
-    const pav = new THREE.Mesh(this.keep(new THREE.BoxGeometry(9, 3.4, 7)), lobbyGlass);
-    pav.position.y = 2.3;
-    const garden = new THREE.Mesh(this.keep(new THREE.BoxGeometry(10, 0.5, 6)), this.std({ color: 0x4f6b3f, roughness: 1 }));
-    garden.position.set(-9.5, 0.85, 0);
-    this.crown.add(roof, parapet, parapet2, beam, strip, pav, garden);
+    const pav = new THREE.Mesh(this.keep(new THREE.BoxGeometry(12, 3.6, 8)), lobbyGlass);
+    pav.position.y = 2.4;
+    const garden = new THREE.Mesh(this.keep(new THREE.BoxGeometry(8, 0.5, 5)), this.std({ color: 0x4f6b3f, roughness: 1 }));
+    garden.position.set(-11, 0.85, 0);
+    this.crown.add(roof, cap, gold, pav, garden);
     this.crown.position.y = TOP;
     this.scene.add(this.crown);
   }
@@ -1073,9 +1097,9 @@ export class EvaraaScene {
       // the balcony off the living room
       const lv = layout.find((r) => r.kind === "living")!;
       const lr = rect(lv.u0 + 0.04, lv.u1 - 0.02, 1, 1);
-      const bz = sz * (D / 2 + 1.15);
-      box(unit, M.wood, lr.x, -0.02, bz, lr.w, 0.04, 2.1, 0, false);
-      box(unit, M.walnut, lr.x - sx * 1.4, 0, bz, 0.8, 0.72, 0.8, 0.04);
+      const bz = sz * (D / 2 + 0.75);
+      box(unit, M.wood, lr.x, -0.02, bz, lr.w, 0.04, 1.3, 0, false);
+      box(unit, M.walnut, lr.x - sx * 1.4, 0, bz, 0.7, 0.72, 0.7, 0.04);
       box(unit, M.fabric3, lr.x + sx * 0.1, 0, bz, 0.7, 0.42, 0.7, 0.12);
       box(unit, M.fabric3, lr.x + sx * 1.1, 0, bz, 0.7, 0.42, 0.7, 0.12);
 
@@ -1403,6 +1427,17 @@ export class EvaraaScene {
   }
 
   /* ── state from the panel ─────────────────────────────────────── */
+  /** during the guided tour the tower turns on its own, a little faster */
+  setTouring(on: boolean) {
+    this.touring = on;
+    this.controls.autoRotateSpeed = on ? 0.7 : 0.28;
+    this.idleUntil = 0;
+  }
+  /** a full-screen photograph covers the model: stop drawing it meanwhile */
+  private paused = false;
+  setPaused(on: boolean) {
+    this.paused = on;
+  }
   setHoverFloor(f: number | null) {
     this.hoverFloor = f;
   }
@@ -1565,6 +1600,10 @@ export class EvaraaScene {
 
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
+    if (this.paused) {
+      this.clock.getDelta();
+      return;
+    }
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const now = this.clock.elapsedTime;
     this.sky.uniforms.time.value = now;
@@ -1581,7 +1620,7 @@ export class EvaraaScene {
       if (now - tw.start >= tw.dur) this.tween = null;
       this.controls.enabled = !this.tween;
     }
-    this.controls.autoRotate = this.view.mode === "tower" && !this.reduced && this.hoverFloor === null && now > this.idleUntil && !this.tween;
+    this.controls.autoRotate = this.view.mode === "tower" && !this.reduced && (this.touring || (this.hoverFloor === null && now > this.idleUntil)) && !this.tween;
 
     for (const r of this.floors) {
       const L = r.lift;
