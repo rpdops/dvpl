@@ -16,7 +16,7 @@ npm start            # serve out/ locally
 npm run typecheck
 ```
 
-Requires Node 20+. Built with Next.js 16 (App Router, static export), TypeScript and three.js. There are no other runtime dependencies besides two self-hosted font packages.
+Requires Node 20+. Built with Next.js 16 (App Router, static export), TypeScript and three.js. There are no other runtime dependencies besides three self-hosted font packages.
 
 ## Project structure
 
@@ -28,6 +28,7 @@ components/
   hero/VidhanSabhaHero   the point-cloud hero (client component)
   projects/              ProjectCard, ProjectDirectory (search + filters)
   sections/              PresenceMap + PresenceExplorer (India map), Directory (client logos, certifications, leadership, media), ContactForm
+  evaraa/                the Evaraa page (/realty/evaraa/): data.ts (all project data), Evaraa, Hero, Views, PlanSvg, Visuals, BookingModal, evaraa.css
 content/                 all company content as typed data, with a source and verification status
   company.ts             identity, metrics, timeline, people, clients, certifications, policies
   projects.ts            the project database
@@ -194,6 +195,18 @@ The landmark projects on the home page (`components/sections/LandmarkSlider.tsx`
 ## Navigation
 
 The header follows the live site's menu: Our Journey, Verticals, Projects, Media, Human resource, plus Contact (`NAV_GROUPS` in `content/site.ts`). Every link goes to a real page or anchor here. "Testimonial" is left out: there are no attributable testimonials. On desktop, hovering a group drops one full-width frosted sheet and blurs the page behind it; `more` in `NAV_GROUPS` is its second column. Check it with `--menu`.
+
+## Evaraa (`/realty/evaraa/`)
+
+An immersive page for Evaraa, linked from the Realty page and from Verticals → Realty → Evaraa in the menu. It is one client component (`components/evaraa/Evaraa.tsx`) moving through four states: **tower → floor → interior → plan**.
+
+- **Data:** every number and path lives in one typed object, `EVARAA` in `components/evaraa/data.ts`: floors (20), the four home types A–D (3 BHK / 4 BHK, city or garden side, carpet and balcony area in sq ft; sq m is computed), prices (placeholders), availability (a seeded hash, the same on every load, with per-floor overrides), the evening slider's range, location lines and image paths. Values marked TODO are placeholders to replace with DVPL's own.
+- **Header:** the page brings its own glass header (The tower, Homes, Location, Amenities, Book a visit, menu); `SiteHeader` steps aside on this route. The concept notice bar stays.
+- **Hero:** a scroll-pinned stage (`Hero.tsx`, `520vh`, `400vh` on phones) crossfades and zooms from clouds at dawn to the neighbourhood from above, the site at dusk and the finished tower at twilight. One rAF-throttled scroll listener eases towards scroll progress and writes opacity and scale straight to the layers.
+- **Views:** pick a floor on the tower elevation or the floor rail, open its floor plate (A–D, list and plan highlight together), step inside (living room / kitchen & dining, with the 5:15–6:30 pm slider driving the sky, sun and lamplight through CSS variables), or open the CAD-style plan (`PlanSvg.tsx`, one layout per BHK type). "Download the plan" saves that SVG; "Book a visit" opens a form that, like the contact form, sends nothing.
+- **URLs:** the state is in the hash (`#floor-19`, `#floor-19-home-a`, `#floor-19-home-a-plan`), so back, forward and deep links work. Esc steps back a level, or closes the form.
+- **Pictures:** the aerial, twilight and plaza views are DVPL's renders; the sky, construction, elevation, floor plate, interiors and plans are drawn in SVG (`Visuals.tsx`). All are labelled illustrative. Swap in photography through `EVARAA.images`.
+- **Styles:** `components/evaraa/evaraa.css`, imported by the page only; every class starts `ev-`. The serif is Cormorant Garamond (self-hosted, `@fontsource-variable/cormorant-garamond`). Under reduced motion there is no zoom, drift or pan.
 
 ## Presence map
 

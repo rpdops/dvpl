@@ -48,7 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Realty",
         href: "/realty/",
         children: [
-          { label: "Evaraa", href: "/realty/#evaraa" },
+          { label: "Evaraa", href: "/realty/evaraa/" },
           { label: "31 Marina", href: "/realty/#marina" },
         ],
       },

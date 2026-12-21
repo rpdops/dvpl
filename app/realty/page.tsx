@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHead } from "@/components/ui/PageHead";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { Assembly } from "@/components/ui/Assembly";
@@ -48,6 +49,13 @@ export default function RealtyPage() {
           <p className="c-9-13" style={{ alignSelf: "end" }}>
             {f.note} Prices, configurations and possession dates are available from the sales team.
           </p>
+        </div>
+        <div className="grid mt-8">
+          <div className="c-1-13">
+            <Link className="btn btn--solid" href="/realty/evaraa/">
+              Explore Evaraa: pick a floor, step inside a home
+            </Link>
+          </div>
         </div>
       </section>
       <section id="marina" className="section wrap" aria-labelledby="r-marina">
