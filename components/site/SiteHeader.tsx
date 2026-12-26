@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CONTACT, NAV_GROUPS, type NavGroup } from "@/content/site";
 
-const IMMERSIVE = /^\/realty\/evaraa\/?$/;
 const DWELL = 110; // ms on another group before an open menu switches to it, so crossing the bar does not
 
 /**
@@ -104,10 +103,6 @@ export function SiteHeader() {
     const base = href.split(/[?#]/)[0];
     return base !== "/" && !!pathname?.startsWith(base);
   };
-
-  // Evaraa's immersive page brings its own header (components/evaraa); two
-  // fixed bars would fight, so this one steps aside there.
-  if (IMMERSIVE.test(pathname ?? "")) return null;
 
   return (
     <>

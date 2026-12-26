@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.2.5",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "next": "^16.4.6",
