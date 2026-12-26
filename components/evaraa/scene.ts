@@ -287,34 +287,247 @@ function concreteTexture() {
   return tex(c, true);
 }
 
-/** a leafy crown: several lumpy spheres merged, darker underneath */
-function crownGeometry(seed: number) {
+/* ── vegetation ─────────────────────────────────────────────────────
+   A crown is a few hundred small cards, each printed with a spray of
+   leaves on a transparent ground. Cards sit in clumps the way a real
+   canopy grows, are shaded darker toward the inside and underneath, and
+   take their normals from the crown's volume so the light reads as on a
+   tree rather than on flat cards. The leaves are greys: every tree is
+   tinted its own green. */
+
+/** leaves on a transparent card, in greys */
+function leafTexture(seed: number, big = false) {
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  const r = rng(seed);
+  g.lineCap = "round";
+  // twigs the leaves hang from
+  for (let i = 0; i < (big ? 4 : 9); i++) {
+    const a = r() * Math.PI * 2;
+    g.strokeStyle = "rgb(70,62,52)";
+    g.lineWidth = big ? 2.6 : 1.4;
+    g.beginPath();
+    g.moveTo(S / 2, S / 2);
+    g.quadraticCurveTo(S / 2 + Math.cos(a + 0.4) * 50, S / 2 + Math.sin(a + 0.4) * 50, S / 2 + Math.cos(a) * S * 0.4, S / 2 + Math.sin(a) * S * 0.4);
+    g.stroke();
+  }
+  const n = big ? 30 : 520;
+  for (let i = 0; i < n; i++) {
+    const a = r() * Math.PI * 2;
+    const d = Math.pow(r(), 0.6) * S * (big ? 0.36 : 0.44);
+    const len = big ? 40 + r() * 30 : 9 + r() * 10;
+    const wid = len * (big ? 0.42 : 0.32);
+    const v = 150 + r() * 105;
+    g.save();
+    g.translate(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d);
+    g.rotate(a - Math.PI / 2 + (r() - 0.5) * 1.3);
+    g.fillStyle = `rgb(${(v * 0.96) | 0},${v | 0},${(v * 0.9) | 0})`;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.quadraticCurveTo(wid, len * 0.42, 0, len);
+    g.quadraticCurveTo(-wid, len * 0.42, 0, 0);
+    g.fill();
+    // one half a shade darker, and a midrib: the leaf reads as folded
+    g.fillStyle = "rgba(0,0,0,0.18)";
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.quadraticCurveTo(-wid, len * 0.42, 0, len);
+    g.closePath();
+    g.fill();
+    if (big || len > 14) {
+      g.strokeStyle = "rgba(255,255,255,0.28)";
+      g.lineWidth = big ? 1.2 : 0.7;
+      g.beginPath();
+      g.moveTo(0, 1);
+      g.lineTo(0, len * 0.9);
+      g.stroke();
+    }
+    g.restore();
+  }
+  return tex(c);
+}
+
+/** bark: grey-brown with vertical fissures */
+function barkTexture() {
+  const [c, g] = canvas(64, 256);
+  const r = rng(17);
+  g.fillStyle = "#5a4c40";
+  g.fillRect(0, 0, 64, 256);
+  for (let i = 0; i < 46; i++) {
+    g.fillStyle = `rgba(${r() < 0.5 ? "20,14,10" : "150,138,122"},${0.25 + r() * 0.35})`;
+    g.fillRect(r() * 64, r() * 256, 1 + r() * 2.5, 20 + r() * 90);
+  }
+  grain(g, 64, 256, r, 26);
+  return tex(c, true);
+}
+
+type Clump = { x: number; y: number; z: number; rx: number; ry: number; rz: number };
+
+function foliageGeometry(seed: number, clumps: Clump[], cards: number, size: number) {
+  const r = rng(seed);
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  const colr: number[] = [];
+  const idx: number[] = [];
+  let top = -1e9;
+  let bottom = 1e9;
+  const mid = new THREE.Vector3();
+  let ex = 0;
+  let ey = 0;
+  for (const c of clumps) {
+    top = Math.max(top, c.y + c.ry);
+    bottom = Math.min(bottom, c.y - c.ry);
+    mid.add(new THREE.Vector3(c.x, c.y, c.z));
+  }
+  mid.divideScalar(clumps.length);
+  for (const c of clumps) {
+    ex = Math.max(ex, Math.hypot(c.x - mid.x, c.z - mid.z) + c.rx);
+    ey = Math.max(ey, Math.abs(c.y - mid.y) + c.ry);
+  }
+  const n = new THREE.Vector3();
+  const face = new THREE.Vector3();
+  const t = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const p = new THREE.Vector3();
+  const q = new THREE.Vector3();
+  const k = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < cards; i++) {
+    const c = clumps[Math.floor(r() * clumps.length)];
+    do n.set(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1);
+    while (n.lengthSq() > 1 || n.lengthSq() < 0.01);
+    n.normalize();
+    // most leaves grow on the outside of a clump
+    const shell = 0.55 + 0.45 * Math.cbrt(r());
+    p.set(c.x + n.x * c.rx * shell, c.y + n.y * c.ry * shell, c.z + n.z * c.rz * shell);
+    face.set(n.x + (r() - 0.5) * 1.4, n.y + (r() - 0.2) * 1.4, n.z + (r() - 0.5) * 1.4).normalize();
+    t.crossVectors(up, face);
+    if (t.lengthSq() < 1e-4) t.set(1, 0, 0);
+    t.normalize();
+    b.crossVectors(face, t);
+    const ang = r() * Math.PI * 2;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    q.copy(t).multiplyScalar(ca).addScaledVector(b, sa);
+    b.multiplyScalar(ca).addScaledVector(t, -sa);
+    t.copy(q);
+    const sz = size * (0.7 + r() * 0.6) * 0.5;
+    const tone = 0.86 + r() * 0.28;
+    const warm = (r() - 0.5) * 0.08;
+    const flip = r() < 0.5;
+    const base = pos.length / 3;
+    for (const [su, sv] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      v.copy(p).addScaledVector(t, su * sz).addScaledVector(b, sv * sz);
+      pos.push(v.x, v.y, v.z);
+      // light the crown as a volume, with a hint of each clump and card
+      k.set((v.x - mid.x) / ex, (v.y - mid.y) / ey, (v.z - mid.z) / ex).normalize();
+      q.set((v.x - c.x) / c.rx, (v.y - c.y) / c.ry, (v.z - c.z) / c.rz).normalize();
+      k.multiplyScalar(0.7).addScaledVector(q, 0.45).addScaledVector(face, 0.2).addScaledVector(up, 0.12).normalize();
+      nor.push(k.x, k.y, k.z);
+      // darker toward the inside of the crown, and underneath
+      const depth = THREE.MathUtils.clamp(Math.hypot((v.x - mid.x) / ex, (v.y - mid.y) / ey, (v.z - mid.z) / ex), 0, 1);
+      const hgt = THREE.MathUtils.clamp((v.y - bottom) / (top - bottom), 0, 1);
+      const ao = (0.5 + 0.5 * Math.pow(depth, 1.3)) * (0.72 + 0.28 * hgt) * tone;
+      colr.push(ao * (1 + warm), ao, ao * (1 - warm));
+      uv.push(flip ? (su > 0 ? 0 : 1) : su > 0 ? 1 : 0, sv > 0 ? 1 : 0);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colr, 3));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** trunk, root flare and limbs reaching into the clumps */
+function woodGeometry(seed: number, trunkH: number, trunkR: number, tips: THREE.Vector3[], leader = 0) {
   const r = rng(seed);
   const parts: THREE.BufferGeometry[] = [];
-  const n = 4 + Math.floor(r() * 3);
-  const v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) {
-    const g = new THREE.IcosahedronGeometry(0.6 + r() * 0.5, 2);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let k = 0; k < p.count; k++) {
-      v.fromBufferAttribute(p, k);
-      v.multiplyScalar(1 + Math.sin(v.x * 7 + seed) * Math.cos(v.y * 5) * Math.sin(v.z * 6) * 0.18 + (r() - 0.5) * 0.08);
-      p.setXYZ(k, v.x, v.y, v.z);
-    }
-    g.translate((r() - 0.5) * 1.1, (r() - 0.3) * 0.8, (r() - 0.5) * 1.1);
+  const up = new THREE.Vector3(0, 1, 0);
+  const quat = new THREE.Quaternion();
+  const limb = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => {
+    const dir = b.clone().sub(a);
+    const L = dir.length();
+    const g = new THREE.CylinderGeometry(r1, r0, L, 7, 1, true);
+    g.translate(0, L / 2, 0);
+    g.applyQuaternion(quat.setFromUnitVectors(up, dir.normalize()));
+    g.translate(a.x, a.y, a.z);
     parts.push(g);
+  };
+  const top = new THREE.Vector3((r() - 0.5) * 0.08, trunkH, (r() - 0.5) * 0.08);
+  limb(new THREE.Vector3(0, -0.05, 0), top, trunkR, trunkR * 0.72);
+  const flare = new THREE.CylinderGeometry(trunkR * 1.02, trunkR * 1.75, 0.14, 7, 1, true);
+  flare.translate(0, 0.05, 0);
+  parts.push(flare);
+  if (leader) limb(top, new THREE.Vector3(0, leader, 0), trunkR * 0.7, trunkR * 0.15);
+  for (const tip of tips) {
+    const mid = top.clone().lerp(tip, 0.5).add(new THREE.Vector3((r() - 0.5) * 0.14, 0.1, (r() - 0.5) * 0.14));
+    limb(top, mid, trunkR * 0.55, trunkR * 0.36);
+    limb(mid, top.clone().lerp(tip, 0.95), trunkR * 0.36, trunkR * 0.12);
   }
   const m = mergeGeometries(parts)!;
-  parts.forEach((p) => p.dispose());
-  m.computeVertexNormals();
-  const p = m.attributes.position as THREE.BufferAttribute;
-  const cols = new Float32Array(p.count * 3);
-  for (let k = 0; k < p.count; k++) {
-    const s = THREE.MathUtils.clamp(0.55 + p.getY(k) * 0.35, 0.35, 1.1) * (0.9 + r() * 0.2);
-    cols[k * 3] = cols[k * 3 + 1] = cols[k * 3 + 2] = s;
-  }
-  m.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+  parts.forEach((g) => g.dispose());
   return m;
+}
+
+type TreeKind = "neem" | "rain" | "ashoka";
+
+/** one tree, about 2.8 units tall at scale 1: the street scales it 2–4× */
+function treeGeometry(kind: TreeKind, seed: number, cards: number, grow = 1) {
+  const r = rng(seed);
+  const clumps: Clump[] = [];
+  if (kind === "neem") {
+    // a rounded, dense crown on a short trunk
+    clumps.push({ x: 0, y: 1.95, z: 0, rx: 0.62, ry: 0.5, rz: 0.62 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + r() * 0.5;
+      const el = (r() - 0.35) * 1.1;
+      const d = 0.55 + r() * 0.18;
+      clumps.push({ x: Math.cos(a) * Math.cos(el) * d * 1.05, y: 1.95 + Math.sin(el) * d * 0.8, z: Math.sin(a) * Math.cos(el) * d * 1.05, rx: 0.4 + r() * 0.15, ry: 0.34 + r() * 0.1, rz: 0.4 + r() * 0.15 });
+    }
+    const tips = clumps.slice(1, 6).map((c) => new THREE.Vector3(c.x, c.y, c.z));
+    return { leaves: foliageGeometry(seed, clumps, cards, 0.55 * grow), wood: woodGeometry(seed, 1.05, 0.085, tips, 2.2) };
+  }
+  if (kind === "rain") {
+    // a wide umbrella on long, low limbs
+    clumps.push({ x: 0, y: 1.9, z: 0, rx: 0.8, ry: 0.34, rz: 0.8 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + r() * 0.4;
+      const d = 0.85 + r() * 0.45;
+      clumps.push({ x: Math.cos(a) * d, y: 1.72 + r() * 0.25 - (d - 0.85) * 0.25, z: Math.sin(a) * d * 0.95, rx: 0.48 + r() * 0.12, ry: 0.27 + r() * 0.08, rz: 0.48 + r() * 0.12 });
+    }
+    const tips = clumps.slice(1).filter((_, i) => i % 2 === 0).map((c) => new THREE.Vector3(c.x, c.y - 0.05, c.z));
+    return { leaves: foliageGeometry(seed, clumps, Math.round(cards * 1.2), 0.6 * grow), wood: woodGeometry(seed, 0.95, 0.11, tips) };
+  }
+  // ashoka: a tall, narrow column of drooping leaves
+  for (let i = 0; i < 9; i++) {
+    const f = i / 8;
+    const rad = 0.5 * Math.pow(1 - f * 0.75, 0.9);
+    clumps.push({ x: (r() - 0.5) * 0.08, y: 0.55 + f * 2.75, z: (r() - 0.5) * 0.08, rx: rad, ry: 0.34, rz: rad });
+  }
+  return { leaves: foliageGeometry(seed, clumps, Math.round(cards * 0.85), 0.42 * grow), wood: woodGeometry(seed, 0.4, 0.06, [], 3.1) };
+}
+
+/** a small potted plant or balcony shrub, about 1 unit across */
+function bushGeometry(seed: number, cards: number, size: number) {
+  const r = rng(seed);
+  const clumps: Clump[] = [{ x: 0, y: 0, z: 0, rx: 0.6, ry: 0.55, rz: 0.6 }];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + r();
+    clumps.push({ x: Math.cos(a) * 0.4, y: (r() - 0.3) * 0.5, z: Math.sin(a) * 0.4, rx: 0.4, ry: 0.38, rz: 0.4 });
+  }
+  return foliageGeometry(seed, clumps, cards, size);
 }
 
 /**
@@ -467,6 +680,18 @@ export class EvaraaScene {
   private raf = 0;
   private ro: ResizeObserver;
   private trash: { dispose: () => void }[] = [];
+  /** wind for the leaves: seconds, frozen under reduced motion */
+  private wind = { value: 0 };
+  private leafMaps?: { small: THREE.Texture; big: THREE.Texture };
+  /** potted plants, shared by every home that opens */
+  private plantKit?: { m: THREE.MeshStandardMaterial; depth: THREE.MeshDepthMaterial; g: THREE.BufferGeometry };
+  private plants() {
+    if (!this.plantKit) {
+      const f = this.foliage(this.leaves(true), 0x5f9448, 0);
+      this.plantKit = { ...f, g: this.keep(bushGeometry(31, 70, 0.75)) };
+    }
+    return this.plantKit;
+  }
 
   private floors: FloorRig[] = [];
   private crown = new THREE.Group();
@@ -583,6 +808,47 @@ export class EvaraaScene {
     this.trash.push(t);
     return t;
   }
+  private leaves(big = false) {
+    this.leafMaps ??= { small: this.keep(leafTexture(5)), big: this.keep(leafTexture(6, true)) };
+    return big ? this.leafMaps.big : this.leafMaps.small;
+  }
+  /** leaf cards: cut out with alpha-to-coverage (sharp, antialiased edges),
+      lit from both sides, and swaying a little in the wind */
+  private foliage(map: THREE.Texture, color = 0xffffff, sway = 1) {
+    const m = this.std({ map, color, vertexColors: true, roughness: 0.78, side: THREE.DoubleSide, alphaTest: 0.5, alphaToCoverage: true, envMapIntensity: 0.8 });
+    const wind = this.wind;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uWind = wind;
+      sh.vertexShader =
+        "uniform float uWind;\n" +
+        sh.vertexShader.replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+          #ifdef USE_INSTANCING
+            vec2 ph = instanceMatrix[3].xz * 0.13;
+          #else
+            vec2 ph = vec2(0.0);
+          #endif
+          float sway = sin(uWind * 1.1 + ph.x + ph.y) * 0.5 + sin(uWind * 2.6 + ph.x * 2.1 + position.y * 3.0) * 0.2;
+          transformed.xz += sway * ${(0.035 * sway).toFixed(4)} * max(position.y - 0.6, 0.0);
+          transformed += normal * sin(uWind * 3.3 + position.x * 9.0 + position.z * 7.0 + ph.x) * ${(0.012 * sway).toFixed(4)};`,
+        );
+      sh.fragmentShader = sh.fragmentShader
+        // the normals come from the crown's volume: keep them on both faces
+        .replace("#include <normal_fragment_begin>", THREE.ShaderChunk.normal_fragment_begin.replace("normal *= faceDirection;", ""))
+        // keep distant crowns dense: mipmaps would otherwise thin the leaves out
+        .replace(
+          "#include <alphatest_fragment>",
+          `#ifdef USE_MAP
+            { vec2 dw = fwidth(vMapUv) * 256.0; diffuseColor.a *= 1.0 + max(0.0, log2(max(dw.x, dw.y))) * 0.6; }
+          #endif
+          #include <alphatest_fragment>`,
+        );
+    };
+    const depth = this.keep(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide }));
+    return { m, depth };
+  }
+
   private basicGlow(color: number, day: number, night: number) {
     const m = this.keep(new THREE.MeshBasicMaterial({ color }));
     this.glows.push({ basic: m, color: new THREE.Color(color), day, night });
@@ -718,9 +984,10 @@ export class EvaraaScene {
     });
     this.scene.add(poleMesh, headMesh);
 
-    // trees: three crown shapes, instanced, casting shadows
+    // trees: neem, rain trees and avenue ashokas, as round Raipur; instanced
     const r = rng(11);
-    const pts: { p: THREE.Vector3; s: number }[] = [];
+    type Spot = { p: THREE.Vector3; s: number; kind: TreeKind; bloom?: string };
+    const spots: Spot[] = [];
     const clear = (x: number, z: number) =>
       ROADS.every((rd) => Math.abs((rd.axis === "x" ? z : x) - rd.at) > rd.width / 2 + 3) && !(Math.abs(x) < 24 && Math.abs(z) < 16);
     for (let i = 0; i < 420; i++) {
@@ -728,39 +995,71 @@ export class EvaraaScene {
       const d = 30 + Math.pow(r(), 0.7) * 260;
       const x = Math.cos(a) * d;
       const z = Math.sin(a) * d * 0.85;
-      if (clear(x, z)) pts.push({ p: new THREE.Vector3(x, 0, z), s: 2.2 + r() * 2.2 });
+      if (!clear(x, z)) continue;
+      const kind: TreeKind = r() < 0.62 ? "neem" : "rain";
+      // a few in flower: jacaranda and gulmohar, as in the renders
+      const bloom = kind === "rain" && r() < 0.16 ? (r() < 0.55 ? "#9a86d6" : "#e0643a") : undefined;
+      spots.push({ p: new THREE.Vector3(x, 0, z), s: 2.4 + r() * 1.9, kind, bloom });
     }
     for (const rd of ROADS)
       for (let s = -300; s <= 300; s += 11)
         for (const side of [-1, 1]) {
           const o = rd.width / 2 + 4.2;
-          pts.push({ p: rd.axis === "x" ? new THREE.Vector3(s, 0, rd.at + side * o) : new THREE.Vector3(rd.at + side * o, 0, s), s: 2.4 + r() * 1.2 });
+          const at = rd.axis === "x" ? new THREE.Vector3(s + (r() - 0.5) * 1.5, 0, rd.at + side * o) : new THREE.Vector3(rd.at + side * o, 0, s + (r() - 0.5) * 1.5);
+          spots.push({ p: at, s: 2.5 + r() * 1.0, kind: "neem" });
         }
-    for (let x = -50; x <= 50; x += 9) pts.push({ p: new THREE.Vector3(x, 0, 38), s: 2.2 }, { p: new THREE.Vector3(x, 0, -40), s: 2.2 });
-    const leaf = this.std({ vertexColors: true, roughness: 0.95 });
-    const bark = this.std({ color: 0x3b2d24, roughness: 1 });
-    const trunkG = this.keep(new THREE.CylinderGeometry(0.16, 0.26, 1, 6));
-    const variants = [crownGeometry(1), crownGeometry(2), crownGeometry(3)].map((g) => this.keep(g));
-    const groups: { p: THREE.Vector3; s: number }[][] = [[], [], []];
-    pts.forEach((t, i) => groups[i % 3].push(t));
-    const trunks = new THREE.InstancedMesh(trunkG, bark, pts.length);
+    for (let x = -51; x <= 51; x += 6) {
+      spots.push({ p: new THREE.Vector3(x, 0, 38), s: 2.3 + r() * 0.35, kind: "ashoka" }, { p: new THREE.Vector3(x, 0, -40), s: 2.3 + r() * 0.35, kind: "ashoka" });
+    }
+
+    // near trees get the full crown and cast shadows; far ones a lighter
+    // crown of fewer, larger cards, and no shadow
+    const NEAR = 75;
+    const kinds: TreeKind[] = ["neem", "rain", "ashoka"];
+    const shapes = kinds.flatMap((kind, ki) =>
+      [0, 1].flatMap((v) =>
+        [true, false].map((near) => {
+          const g = near ? treeGeometry(kind, 40 + ki * 7 + v, this.hi ? 120 : 70, 1.15) : treeGeometry(kind, 40 + ki * 7 + v, this.hi ? 32 : 24, 1.9);
+          return { kind, v, near, leaves: this.keep(g.leaves), wood: this.keep(g.wood) };
+        }),
+      ),
+    );
+    const { m: leafMat, depth } = this.foliage(this.leaves(), 0xffffff, this.reduced ? 0 : 1);
+    const ashokaMat = this.foliage(this.leaves(), 0xffffff, this.reduced ? 0 : 0.6);
+    ashokaMat.m.roughness = 0.55; // glossy leaves
+    const bark = this.std({ map: this.keep(barkTexture()), color: 0xb8aa9a, roughness: 0.95 });
+    const greens: Record<TreeKind, [number, number, number, number]> = {
+      neem: [0.23, 0.27, 0.4, 0.54],
+      rain: [0.2, 0.24, 0.38, 0.55],
+      ashoka: [0.27, 0.3, 0.42, 0.42],
+    };
     const yAxis = new THREE.Vector3(0, 1, 0);
     const tint = new THREE.Color();
-    let ti = 0;
-    groups.forEach((list, vi) => {
-      const crowns = new THREE.InstancedMesh(variants[vi], leaf, list.length);
-      crowns.castShadow = true;
-      crowns.receiveShadow = true;
+    const rot = new THREE.Quaternion();
+    const scl = new THREE.Vector3();
+    spots.forEach((t, i) => ((t as Spot & { v: number }).v = i % 2));
+    shapes.forEach((sh) => {
+      const list = spots.filter((t) => t.kind === sh.kind && (t as Spot & { v: number }).v === sh.v && Math.hypot(t.p.x, t.p.z) < NEAR === sh.near);
+      if (!list.length) return;
+      const mat = sh.kind === "ashoka" ? ashokaMat : { m: leafMat, depth };
+      const crowns = new THREE.InstancedMesh(sh.leaves, mat.m, list.length);
+      crowns.customDepthMaterial = mat.depth;
+      const wood = new THREE.InstancedMesh(sh.wood, bark, list.length);
+      const [h0, h1, sat, light] = greens[sh.kind];
       list.forEach((t, i) => {
-        const rot = new THREE.Quaternion().setFromAxisAngle(yAxis, r() * 6.28);
-        crowns.setMatrixAt(i, this.mm.compose(new THREE.Vector3(t.p.x, t.s * 1.35 + 1.4, t.p.z), rot, new THREE.Vector3(t.s, t.s * 0.95, t.s)));
-        crowns.setColorAt(i, tint.setHSL(0.24 + r() * 0.06, 0.35 + r() * 0.15, 0.3 + r() * 0.12));
-        trunks.setMatrixAt(ti++, this.mm.compose(new THREE.Vector3(t.p.x, t.s * 0.7, t.p.z), this.q, new THREE.Vector3(1, t.s * 1.4, 1)));
+        rot.setFromAxisAngle(yAxis, r() * Math.PI * 2);
+        scl.set(t.s * (0.92 + r() * 0.16), t.s * (0.9 + r() * 0.2), t.s * (0.92 + r() * 0.16));
+        this.mm.compose(t.p, rot, scl);
+        crowns.setMatrixAt(i, this.mm);
+        wood.setMatrixAt(i, this.mm);
+        if (t.bloom) tint.set(t.bloom).offsetHSL(0, 0, (r() - 0.5) * 0.06);
+        else tint.setHSL(h0 + r() * (h1 - h0), sat + (r() - 0.5) * 0.12, light + (r() - 0.5) * 0.1);
+        crowns.setColorAt(i, tint);
       });
-      this.scene.add(crowns);
+      crowns.castShadow = wood.castShadow = sh.near;
+      crowns.receiveShadow = wood.receiveShadow = true;
+      this.scene.add(crowns, wood);
     });
-    trunks.castShadow = true;
-    this.scene.add(trunks);
 
     // traffic
     const carN = this.hi ? 56 : 30;
@@ -822,8 +1121,9 @@ export class EvaraaScene {
     const stoneWarm = this.std({ color: 0xcdb99a, roughness: 0.7 });
     const bronze = this.std({ color: 0x3a2f26, roughness: 0.35, metalness: 0.85 });
     const railGlass = this.std({ color: 0xbfd6e2, transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
-    const shrub = this.std({ vertexColors: true, color: 0x6f9a58, roughness: 0.95 });
-    const shrubG = this.keep(crownGeometry(9));
+    const shrubF = this.foliage(this.leaves(), 0x86a866, 0);
+    const shrub = shrubF.m;
+    const shrubG = this.keep(bushGeometry(9, this.hi ? 90 : 50, 0.62));
     const glassFor = (t: THREE.Texture, k = 1) => {
       const m = this.std({ color: 0x0d1219, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: k, roughness: 0.06, metalness: 0.92, envMapIntensity: 1.15 });
       this.glassMats.push(m);
@@ -911,6 +1211,7 @@ export class EvaraaScene {
         sh.scale.set(0.75, 0.5, 0.75);
         sh.position.set(at.x, SLAB + 0.5, at.y);
         sh.castShadow = true;
+        sh.customDepthMaterial = shrubF.depth;
         skin.add(sh);
       }
       g.add(skin);
@@ -979,13 +1280,13 @@ export class EvaraaScene {
       white: std({ color: 0xfafafa, roughness: 0.25 }),
       ceramic: std({ color: 0xffffff, roughness: 0.08 }),
       rug: std({ map: T(rugTexture()), roughness: 1 }),
-      plant: std({ vertexColors: true, color: 0x6f9a58, roughness: 0.9 }),
+      plant: this.plants().m,
       pot: std({ color: 0xc8b9a2, roughness: 0.8 }),
       screen: std({ color: 0x050608, roughness: 0.05, metalness: 0.6 }),
       glass: std({ color: 0xcfe3ee, transparent: true, opacity: 0.12, roughness: 0.02, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }),
       lamp: T(new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe2b8).multiplyScalar(2.2) })),
     };
-    const plantG = T(crownGeometry(31));
+    const plantG = this.plants().g;
     const lampG = T(new THREE.SphereGeometry(1, 16, 12));
     const g = new THREE.Group();
     g.position.y = floorY(f) + SLAB;
@@ -1160,6 +1461,7 @@ export class EvaraaScene {
       leaf.scale.setScalar(0.55 * s);
       leaf.position.set(p.x, 0.95 * s, p.z);
       leaf.castShadow = true;
+      leaf.customDepthMaterial = this.plants().depth;
       unit.add(leaf);
     };
     const lamp = (a: number, b: number, y: number, r = 0.16) => {
@@ -1607,6 +1909,7 @@ export class EvaraaScene {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const now = this.clock.elapsedTime;
     this.sky.uniforms.time.value = now;
+    this.wind.value = now;
 
     if (this.tween) {
       const tw = this.tween;
