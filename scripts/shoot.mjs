@@ -9,7 +9,7 @@
  * BROWSER env var overrides the binary (defaults to Brave or Chrome on macOS).
  */
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const url = process.argv[2] ?? "http://localhost:3456/";
@@ -36,7 +36,20 @@ if (!bin) throw new Error("No Chromium browser found; set BROWSER");
 const size = process.argv.find((a) => a.startsWith("--size="))?.slice(7).split("x").map(Number);
 const W = size?.[0] ?? (mobile ? 390 : 1600);
 const H = size?.[1] ?? (mobile ? 844 : 900);
+/**
+ * The browser must never outlive this script. A crashed test once left one running overnight and drained the battery.
+ * Covers a normal end, an uncaught error, Ctrl+C, termination and a hang (MAX_MIN minutes, 10 by default).
+ * The small watcher covers the one case Node cannot: this script being force-killed.
+ */
+function guard(proc, dir) {
+  process.once("exit", () => { proc.kill("SIGKILL"); if (dir) try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch {} });
+  for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(s, () => process.exit(1));
+  setTimeout(() => { console.error("Time limit reached, closing the browser"); process.exit(1); }, (Number(process.env.MAX_MIN) || 10) * 60000).unref();
+  spawn("/bin/sh", ["-c", `while kill -0 ${process.pid} && kill -0 ${proc.pid}; do sleep 2; done 2>/dev/null; kill -9 ${proc.pid} 2>/dev/null`], { detached: true, stdio: "ignore" }).unref();
+}
+
 const port = 9333;
+const profile = `/tmp/dvpl-shoot-${Date.now()}`;
 const proc = spawn(bin, [
   "--headless=new",
   `--remote-debugging-port=${port}`,
@@ -44,9 +57,10 @@ const proc = spawn(bin, [
   "--enable-unsafe-swiftshader",
   "--hide-scrollbars",
   `--window-size=${W},${H}`,
-  `--user-data-dir=/tmp/dvpl-shoot-${Date.now()}`,
+  `--user-data-dir=${profile}`,
   "about:blank",
 ]);
+guard(proc, profile);
 
 let ws;
 for (let i = 0; i < 40; i++) {
